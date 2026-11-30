@@ -288,6 +288,18 @@ ${ctaBand({ heading: 'Book your photography session with confidence.', text: 'He
 }
 
 /* -------------------------------------------------------------- CORPORATE */
+// Founder and startup team photos (owner-supplied, Nov 2026), self-hosted
+// in public/img/ as startup-<name>-<w>.webp. Widths are real pixel widths.
+const STARTUP_PHOTOS = [
+  { f: 'founders-team-coffee-candid', w: 1333, h: 2000, sizes: [400, 800, 1333], alt: 'Three startup founders in blazers laughing over coffee, candid founder team photoshoot in Bangalore' },
+  { f: 'cofounders-team-portrait', w: 2000, h: 1333, sizes: [400, 800, 1600], alt: 'Three startup co-founders smiling in blazers, founder team photo for press and funding announcements' },
+  { f: 'founders-team-red-sofa', w: 1333, h: 2000, sizes: [400, 800, 1333], alt: 'Startup founding team on a red sofa in front of a city mural, founders photo for a funding announcement' },
+  { f: 'cofounders-wooden-steps', w: 1333, h: 2000, sizes: [400, 800, 1333], alt: 'Three co-founders posing on wooden steps, startup team portrait in Bangalore' },
+];
+const startupSrc = (x, w) => `/img/startup-${x.f}-${w}.webp`;
+const startupImg = (x, sizes, eager = false) =>
+  `<img src="${startupSrc(x, 800)}" srcset="${x.sizes.map((w) => `${startupSrc(x, w)} ${w}w`).join(', ')}" sizes="${sizes}" width="${x.w}" height="${x.h}" alt="${esc(x.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+
 export function corporate(ctx) {
   const P = '/Corporate-photoshoot';
   const page = ctx.page(P);
@@ -365,10 +377,31 @@ ${logoStrip(ctx, 'Teams and brands we have photographed')}
   </ol>
 </div></section>
 
+<section class="section" id="founders"><div class="wrap split">
+  <div>
+    <span class="eyebrow">Founders &amp; startup teams</span>
+    <h2>Founder photos for funding news and press</h2>
+    <p>Raising a round or announcing a launch? Publications, investors and your own announcement need a strong photo of the founding team. We photograph founders and startup teams together and individually, at your office or in our Banaswadi studio.</p>
+    <ul class="ticks">
+      <li>Founding-team group photos for funding announcements and press releases</li>
+      <li>Individual founder portraits for profiles, interviews and pitch decks</li>
+      <li>Candid and posed frames, in a consistent style across the team</li>
+    </ul>
+    <div class="actions"><a class="btn btn-primary" href="${waLink('a founder and startup team photoshoot')}" rel="noopener">${waIcon} Get a quote</a></div>
+  </div>
+  <div>${startupImg(STARTUP_PHOTOS[2], '(max-width: 860px) 100vw, 50vw')}</div>
+</div></section>
+
 <section class="section" id="portfolio"><div class="wrap">
   <div class="section-head"><span class="eyebrow">Portfolio</span><h2>Corporate headshots and portraits in Bangalore</h2></div>
-  <div class="gallery">${mixed.map(([pg, im]) => `<a href="${href(ctx.imagePageOf(pg, im.id) ?? pg)}">${img(im, { sizes: '(max-width: 640px) 100vw, 33vw' })}</a>`).join('')}</div>
+  <div class="gallery">${(() => {
+    const tiles = mixed.map(([pg, im]) => `<a href="${href(ctx.imagePageOf(pg, im.id) ?? pg)}">${img(im, { sizes: '(max-width: 640px) 100vw, 33vw' })}</a>`);
+    // Founder photos spread through the mix rather than in one block.
+    STARTUP_PHOTOS.forEach((x, k) => tiles.splice(Math.min(tiles.length, 1 + k * 6), 0, `<a href="${startupSrc(x, x.sizes.at(-1))}">${startupImg(x, '(max-width: 640px) 100vw, 33vw')}</a>`));
+    return tiles.join('');
+  })()}</div>
   <ul class="chips" style="margin-top:28px">
+    <li><a href="#founders">Founder &amp; startup team photos</a></li>
     <li><a href="/Innosolv-Headshots">Team headshots: Innosolv</a></li>
     <li><a href="/Studio-corporate-portrait-photography">Studio corporate portraits</a></li>
     <li><a href="/Corporate-event-photography-innosolv">Corporate event photography</a></li>
