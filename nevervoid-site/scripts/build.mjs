@@ -13,7 +13,7 @@ import { founderImg, FOUNDER_PHOTO, shareRow, subscribeForm, pinUrl, PIN_MARK, i
 import { home, headshots, corporate, branding, fitness, femaleFitness, clients, christmas, postCards } from '../src/templates/featured.js';
 import { resolve as resolveRedirect } from '../src/redirects.js';
 import { PAGE_COPY } from '../src/content/page-copy.js';
-import { fillPackageTokens } from '../src/packages.js';
+import { fillPackageTokens, PACKAGES, PRICES_UPDATED } from '../src/packages.js';
 import { faqHtml, faqLd } from '../src/lib.js';
 import { GROUPS, ARTICLES, LEGAL, KEYWORD_REDIRECTS, LEGACY, CASE_COLLISIONS } from '../src/site-map.js';
 
@@ -328,8 +328,8 @@ ${isLegal ? '' : ctaBand({ topic: topicFor(p), number: fitnessy ? SITE.phone : u
 // full-screen viewer, how-it-works steps and related galleries as cards.
 // Uses only existing copy and verified business facts.
 const GROUP_HUB = { headshots: '/Headshot-photographer-bangalore', corporate: '/Corporate-photoshoot', fitness: '/Fitness-Photography' };
-const hubFor = (g) => (g ? GROUP_HUB[g.key] ?? `/services#${g.key}` : '/services');
-const hubLabel = (g) => (g ? (GROUP_HUB[g.key] ? `All ${g.name.toLowerCase()}` : `All ${g.name.toLowerCase()} services`) : 'All services');
+const hubFor = (g) => (g && g.hub !== false ? GROUP_HUB[g.key] ?? `/services#${g.key}` : '/services');
+const hubLabel = (g) => (g && g.hub !== false ? (GROUP_HUB[g.key] ? `All ${g.name.toLowerCase()}` : `All ${g.name.toLowerCase()} services`) : 'All services');
 function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fitnessy, g }) {
   const desc = describe(p);
   const intro = lede || esc((desc.text || g?.blurb || '').replace(/\s*(?:Contact|Call|WhatsApp)(?: us)?:?\s*\+?[\d\s-]{10,}\.?\s*$/i, ''));
@@ -340,16 +340,24 @@ function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fi
     ? `${bookBtn(book, 'btn-primary')}${iconLinks({ topic, number: fitnessy ? SITE.phone : undefined, email: false })}`
     : `<a class="btn btn-primary" href="${waLink(topic, fitnessy ? SITE.phone : undefined)}" rel="noopener">${waIcon} Enquire on WhatsApp</a>${iconLinks({ topic, whatsapp: false, email: false })}`;
   const facts = [
-    p === '/About' ? [SITE.founder, 'founder and lead photographer'] : ims.length ? [String(ims.length), ims.length === 1 ? 'photo in this gallery' : 'photos in this gallery'] : null,
+    p === '/About' ? [SITE.founder, 'founder and lead photographer'] : g?.key === 'studio' ? null : ims.length ? [String(ims.length), ims.length === 1 ? 'photo in this gallery' : 'photos in this gallery'] : null,
     ['Banaswadi', 'studio, Bangalore'],
     [`Since ${SITE.foundingYear}`, `${yearsSince()}+ years of photography`],
   ].filter(Boolean);
-  const story = copyHtml || prose;
+  const isStudio = g?.key === 'studio';
+  const isAbout = p === '/About';
+  // About: show "Services we offer" as a real list.
+  const proseOut = isAbout
+    ? prose.replace(/<p>Services we offer:<\/p>\s*((?:<p>(?:(?!<\/p>)[\s\S]){1,200}<\/p>\s*)+?)<p>——<\/p>/, (m, items) => `<h2>Services we offer</h2><ul>${items.replace(/<p>([\s\S]*?)<\/p>\s*/g, '<li>$1</li>')}</ul>`)
+    : prose;
+  const story = copyHtml || proseOut;
   const kids = children(p);
   const sib = (g?.paths ?? []).filter((x) => x !== p && byPath.has(x));
-  const sibCards = sib.filter((x) => ctx.imagesOf(x)[0]).slice(0, 3);
+  const sibCards = (isStudio ? sib : sib.filter((x) => ctx.imagesOf(x)[0])).slice(0, isStudio ? 4 : 3);
   const sibChips = sib.filter((x) => !sibCards.includes(x)).slice(0, 10);
+  const STUDIO_BLURB = { '/About': 'The story behind Nevervoid and its founder.', '/Reviews': 'What clients say about their sessions.', '/Testimonials': 'Client stories and feedback.', '/Clients': 'Brands and teams we have photographed.', '/Press': 'Features and publications.' };
   const cardFor = (x) => {
+    if (isStudio) return `<a class="card card-text" href="${href(x)}"><div class="card-body"><h3>${esc(short(byPath.get(x).title))}</h3><p>${esc(STUDIO_BLURB[x] ?? '')}</p><div class="more">Read more →</div></div></a>`;
     const im = ctx.imagesOf(x)[0];
     return `<a class="card" href="${href(x)}">${im ? img(im, { sizes: '(max-width: 640px) 100vw, 33vw' }) : ''}<div class="card-body"><h3>${esc(short(byPath.get(x).title))}</h3><div class="more">View gallery →</div></div></a>`;
   };
@@ -376,13 +384,13 @@ ${story ? `<section class="section-tight gstory"><div class="wrap gstory-grid">
     <p class="meta"><a href="${href(hubFor(g))}">${esc(hubLabel(g))} →</a></p>
   </aside>
 </div></section>` : ''}
-${ims.length ? `<section class="section-tight ggallery" id="gallery"><div class="wrap">
-  <div class="ggallery-head"><div><span class="eyebrow">Portfolio</span><h2>${esc(h1)}: the gallery</h2></div><p class="meta">${ims.length} ${ims.length === 1 ? 'photo' : 'photos'} · tap any photo to view it full screen</p></div>
+${ims.length && !isAbout ? `<section class="section-tight ggallery" id="gallery"><div class="wrap">
+  <div class="ggallery-head"><div><span class="eyebrow">${isStudio ? 'From the studio' : 'Portfolio'}</span><h2>${isStudio ? esc({ '/Reviews': 'What clients say', '/Testimonials': 'Client testimonials', '/Press': 'In the press', '/Clients': 'Our clients' }[p] ?? h1) : `${esc(h1)}: the gallery`}</h2></div><p class="meta">${isStudio ? 'Tap any image to enlarge it' : `${ims.length} ${ims.length === 1 ? 'photo' : 'photos'} · tap any photo to view it full screen`}</p></div>
   ${galleryHtml(p, ims)}
 </div></section>` : ''}
 ${kids.length ? `<section class="section-tight"><div class="wrap"><div class="ggallery-head"><div><span class="eyebrow">Collection</span><h2>In this collection</h2></div></div><div class="cards">${kids.map((k) => cardFor(k.path)).join('')}</div></div></section>` : ''}
 ${copy?.faqs?.length ? `<section class="section-tight"><div class="wrap narrow"><h2>Questions</h2>${faqHtml(copy.faqs.map((f) => ({ q: f.q, a: `<p>${f.a}</p>` })))}</div></section>` : ''}
-<section class="section-tight gsteps"><div class="wrap">
+${isStudio ? '' : `<section class="section-tight gsteps"><div class="wrap">
   <div class="ggallery-head"><div><span class="eyebrow">How it works</span><h2>From first message to final photos</h2></div></div>
   <ol class="steps">
     <li><strong>Talk to us</strong><p>A quick chat on WhatsApp or the phone about what the photos are for.</p></li>
@@ -390,10 +398,10 @@ ${copy?.faqs?.length ? `<section class="section-tight"><div class="wrap narrow">
     <li><strong>Shoot day</strong><p>We guide every pose and expression and light every frame.</p></li>
     <li><strong>Your photos</strong><p>You pick your favourites, and we edit and deliver them.</p></li>
   </ol>
-</div></section>
-${sibCards.length ? `<section class="section-tight"><div class="wrap"><div class="ggallery-head"><div><span class="eyebrow">Explore</span><h2>More ${esc(g.name.toLowerCase())}</h2></div><a class="btn btn-ghost btn-sm" href="${href(hubFor(g))}">${esc(hubLabel(g))}</a></div><div class="cards">${sibCards.map(cardFor).join('')}</div>${sibChips.length ? `<ul class="chips" style="margin-top:20px">${sibChips.map((x) => `<li><a href="${href(x)}">${esc(short(byPath.get(x).title))}</a></li>`).join('')}</ul>` : ''}</div></section>` : ''}
+</div></section>`}
+${sibCards.length ? `<section class="section-tight"><div class="wrap"><div class="ggallery-head"><div><span class="eyebrow">Explore</span><h2>${isStudio ? 'More about the studio' : `More ${esc(g.name.toLowerCase())}`}</h2></div>${isStudio ? '' : `<a class="btn btn-ghost btn-sm" href="${href(hubFor(g))}">${esc(hubLabel(g))}</a>`}</div><div class="cards">${sibCards.map(cardFor).join('')}</div>${sibChips.length ? `<ul class="chips" style="margin-top:20px">${sibChips.map((x) => `<li><a href="${href(x)}">${esc(short(byPath.get(x).title))}</a></li>`).join('')}</ul>` : ''}</div></section>` : ''}
 ${ctaBand({ topic, number: fitnessy ? SITE.phone : undefined, book })}
-${ims.length ? GALLERY_VIEWER : ''}`;
+${ims.length && !isAbout ? GALLERY_VIEWER : ''}`;
   const ld = [breadcrumbLd(trail)];
   if (copy?.faqs?.length) ld.push(faqLd(copy.faqs.map((f) => ({ q: f.q, a: f.a }))));
   if (ims.length)
@@ -735,6 +743,47 @@ fs.writeFileSync(
 );
 // The old robots.txt advertised /sitemap-index.xml; keep that URL working.
 fs.writeFileSync(path.join(DIST, 'sitemap-index.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${SITE.origin}/sitemap.xml</loc><lastmod>${BUILD_DATE}</lastmod></sitemap></sitemapindex>\n`);
+// llms.txt: a plain summary of the business for AI assistants, built from the
+// same data as the pages (src/packages.js, src/config.js), so it never drifts.
+{
+  const H = PACKAGES.headshot, F = PACKAGES.fitness, X = PACKAGES.christmas, CQ = PACKAGES.corporate;
+  const u = (p) => `${SITE.origin}${p === '/' ? '/' : p}`;
+  const xmasOpen = new Date() <= new Date(`${X.lastDateIso}T23:59:59+05:30`);
+  const lines = [
+    `# ${SITE.name}`,
+    '',
+    `> ${SITE.name} is a Bangalore-based photography studio specialising in professional headshots, corporate team photography and fitness photography. Founded in ${SITE.foundingYear} by ${SITE.founder}.`,
+    '',
+    `- Studio: ${SITE.studioName}, ${fullAddress()}`,
+    `- Studio sessions in Banaswadi, Bangalore; corporate shoots on location at offices across Bangalore`,
+    `- Book or enquire: WhatsApp or call ${SITE.phoneDisplay} · ${SITE.email} · ${u('/contact')}`,
+    `- Prices and package details updated ${PRICES_UPDATED.text}`,
+    '',
+    '## Specialisations',
+    '',
+    `- [Professional headshots in Bangalore](${u('/Headshot-photographer-bangalore')}): LinkedIn, founders, executives, doctors, lawyers, consultants, actors. ${H.name} package ${H.priceText}: ${H.durationAdj} session, ${H.deliverables}, ${H.outfits}, delivery in ${H.delivery}.`,
+    `- [Corporate photography](${u('/Corporate-photoshoot')}): team and employee headshots at your office with a portable studio, leadership and founder portraits, corporate events, offices. ${CQ.quoteText}`,
+    `- [Fitness photography](${u('/Fitness-Photography')}): personal trainers, athletes, bodybuilding and physique, transformations, fitness portfolios. ${F.name} package ${F.priceText}: ${F.durationAdj} session, every photo supplied, best ${F.edited} edited, ${F.outfits}.`,
+    `- [Female fitness photoshoots](${u('/Fitness-bikini-photoshoots')})`,
+    `- [Personal branding portraits](${u('/Professional-branding-portraits')})`,
+    ...(xmasOpen ? [`- [Christmas photoshoot](${u('/christmas-photoshoot-bangalore')}): ${X.priceText}, ${X.durationAdj} session, ${X.edited} edited photos, all photos and an album; ${X.who.toLowerCase()}; sessions until ${X.lastDate}.`] : []),
+    '',
+    '## Other services',
+    '',
+    ...GROUPS.filter((g) => g.hub && !['headshots', 'corporate', 'fitness'].includes(g.key)).map((g) => `- ${g.name}: ${g.blurb} ${u(`/services#${g.key}`)}`),
+    '',
+    '## About',
+    '',
+    `- [About ${SITE.founder} and the studio](${u('/About')})`,
+    `- [Clients](${u('/Clients')}) · [Reviews](${u('/Reviews')})`,
+    '',
+    '## Guides',
+    '',
+    ...posts.map((p) => `- [${p.title}](${u(p.path)}): ${p.description}`),
+    '',
+  ];
+  fs.writeFileSync(path.join(DIST, 'llms.txt'), lines.join('\n'));
+}
 fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /_routes-data.json\n\nSitemap: ${SITE.origin}/sitemap.xml\n`);
 
 // ---------- migration data for the verifier/report ----------

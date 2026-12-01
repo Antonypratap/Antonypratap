@@ -5,6 +5,10 @@
 // Journal posts (Markdown) can use tokens such as {{headshot.priceText}},
 // replaced at build time from this file. Unknown tokens fail the build.
 
+// When prices or package details were last confirmed; shown on the pricing
+// sections and in llms.txt. Update this together with any price change.
+export const PRICES_UPDATED = { text: 'December 2026', iso: '2026-12-01' };
+
 export const PACKAGES = {
   headshot: {
     name: 'Headshot Studio',

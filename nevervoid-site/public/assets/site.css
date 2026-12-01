@@ -2677,3 +2677,16 @@ img {
 figure.ghero-photo {
   margin: 0;
 }
+.card-text {
+  border-top: 3px solid var(--accent);
+}
+.card-text .card-body {
+  padding: 24px 22px;
+}
+.card-text p {
+  color: var(--ink-2);
+}
+.price-updated {
+  margin-top: 14px;
+  font-size: 0.85rem;
+}

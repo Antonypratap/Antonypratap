@@ -2,7 +2,8 @@
 // (data/pages.json) so the ranking content survives; layout is new.
 import { SITE, waLink } from '../config.js';
 import { yearsSince } from '../content-fixes.js';
-import { PACKAGES, listText } from '../packages.js';
+import { PACKAGES, listText, PRICES_UPDATED } from '../packages.js';
+const updatedLine = () => `<p class="meta price-updated">Prices and package details updated <time datetime="${PRICES_UPDATED.iso}">${PRICES_UPDATED.text}</time>.</p>`;
 const HS_PKG = PACKAGES.headshot;
 const FIT_PKG = PACKAGES.fitness;
 const CORP_PKG = PACKAGES.corporate;
@@ -361,7 +362,7 @@ ${logoStrip(ctx, 'Teams and brands we have photographed')}
     ${offer('/Office-spaces', 'Offices & interiors', 'Workspaces, receptions and interiors for your website and listings.', office[1] ?? office[0])}
   </div>
   <div class="split" style="margin-top:48px;align-items:start">
-    <div class="price-card"><span class="eyebrow">Corporate headshots</span><div class="price">Custom quote</div><p>Every corporate shoot is quoted to your requirements. To prepare your quote we need:</p><ul class="ticks">${CORP_PKG.quoteNeeds.map((x) => `<li>${x[0].toUpperCase() + x.slice(1)}</li>`).join('')}</ul><a class="btn btn-primary" href="${waLink('corporate headshot photography')}" rel="noopener">${waIcon} Get a quote</a></div>
+    <div class="price-card"><span class="eyebrow">Corporate headshots</span><div class="price">Custom quote</div><p>Every corporate shoot is quoted to your requirements. To prepare your quote we need:</p><ul class="ticks">${CORP_PKG.quoteNeeds.map((x) => `<li>${x[0].toUpperCase() + x.slice(1)}</li>`).join('')}</ul><a class="btn btn-primary" href="${waLink('corporate headshot photography')}" rel="noopener">${waIcon} Get a quote</a>${updatedLine()}</div>
     <div class="price-card" style="background:var(--paper)"><span class="eyebrow">Individual headshots</span><div class="price">${HS_PKG.priceText} <small>studio session</small></div><p>Just you? Our studio headshot session includes every photo, ${HS_PKG.deliverables}, and delivery in ${HS_PKG.delivery}.</p><div class="actions" style="margin-top:8px">${bookBtn('headshots', 'btn-primary')}<a class="btn btn-ghost" href="/Headshot-photographer-bangalore#pricing">Headshot sessions</a></div></div>
   </div>
 </div></section>
@@ -817,6 +818,7 @@ export function headshots(ctx) {
       </ul>
       <p class="meta"><strong>Bring:</strong> ${listText(HS_PKG.bring)}.</p>
       <p class="meta"><strong>Payment terms:</strong> 50% transfer to book the slot · 40% on location post the shoot · 10% to receive all the photos from us.</p>
+      ${updatedLine()}
       <div class="actions" style="margin-top:8px">${bookBtn('headshots', 'btn-primary', 'Book your session')}${iconLinks({ topic: 'professional headshots', email: false })}</div>
     </div>
     <div class="price-card" style="background:var(--paper)">
@@ -972,6 +974,7 @@ export function fitness(ctx) {
     <div class="price">${FIT_PKG.priceText} <small>${FIT_PKG.durationAdj} studio session</small></div>
     <ul class="ticks">${FIT_PKG.includes.map((x) => `<li>${x}</li>`).join('')}</ul>
     <div class="actions" style="margin-top:8px">${bookBtn('fitness', 'btn-primary', 'Book your session')}${iconLinks({ topic: 'fitness photography', number: n, email: false })}</div>
+    ${updatedLine()}
   </div>
   <div class="price-card" style="background:var(--paper)">
     <span class="eyebrow">What to bring</span>
@@ -1167,6 +1170,7 @@ export function christmas(ctx) {
     <ul class="ticks">${XM_PKG.includes.map((x) => `<li>${x}</li>`).join('')}</ul>
     <p class="xmas-addon-line"><span class="addon-tag">Add-on</span> ${XM_ADD.name} <strong>${XM_ADD.priceText}</strong> <s>${XM_ADD.wasText}</s></p>
     <p class="xmas-deadline">Sessions until ${XM_PKG.lastDate}. Pick your date.</p>
+    ${updatedLine()}
     <div class="actions" style="margin-top:8px"><a class="btn btn-xmas" href="${waLink(topic)}" rel="noopener">${waIcon} Pick your date</a>${iconLinks({ topic, whatsapp: false, email: false })}</div>
   </div>
   <div>

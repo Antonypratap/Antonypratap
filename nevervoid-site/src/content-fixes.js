@@ -19,6 +19,9 @@ export const REMOVED = { '/Covid': '/' };
 
 export function fixRules(years) {
   return [
+    // ---- external sites retired by the owner (Dec 2026): NEdits, 101mobilephotography ----
+    { re: /Photo editing services are now available in detail on our new website (?:<a [^>]*>)?NEdits(?:<\/a>)?\.\s*/g, to: '' },
+    { re: /\s*I also run www\.101mobilephotography\.com for mobile photography tips and tutorials\./g, to: '' },
     // ---- phone numbers ----
     { re: /(\+?91[\s-]?)?96324[\s-]?92092/g, to: '9880000990' },
     { re: /(\+?91[\s-]?)?86607[\s-]?83566/g, to: '9880000990' },
@@ -59,6 +62,9 @@ export function fixRules(years) {
 // Covid-era blocks removed wherever they appear.
 const COVID_BLOCK = /^(✔\s*)?(safety first|no contact|the team is fully vaccinated.*|mask will be on at all times.*|the distance between the photographer and (you|the subject) will be more than six feet.*)$/i;
 
+// Paragraphs that only promote the retired NEdits and 101mobilephotography sites.
+const EXTERNAL_SITE_BLOCK = /nedits\.com|101mobilephotography|Mobile Photography website/i;
+
 export function applyFixes(pages, images = {}, years = yearsSince()) {
   const rules = fixRules(years);
   const log = [];
@@ -79,7 +85,8 @@ export function applyFixes(pages, images = {}, years = yearsSince()) {
       const before = p.blocks.length;
       q.blocks = p.blocks
         .filter((b) => !COVID_BLOCK.test(b.text.replace(/\s+\./g, '.').trim()))
-        .map((b) => ({ ...b, text: fix(p.path, 'copy', b.text), html: fix(p.path, 'copy-html', b.html) }));
+        .map((b) => ({ ...b, text: fix(p.path, 'copy', b.text), html: fix(p.path, 'copy-html', b.html) }))
+        .filter((b) => b.text.trim() && !EXTERNAL_SITE_BLOCK.test(b.text + ' ' + (b.html ?? '')));
       if (q.blocks.length !== before) log.push(`${p.path} removed ${before - q.blocks.length} Covid block(s)`);
       return q;
     });
