@@ -8,7 +8,7 @@ const FIT_PKG = PACKAGES.fitness;
 const CORP_PKG = PACKAGES.corporate;
 const XM_PKG = PACKAGES.christmas;
 const XM_ADD = XM_PKG.addon;
-import { iconLinks, bookBtn, reserveAction, ogUrl, imgUrl as imgUrlOf, imgAbs as imgAbsOf, esc, img, href, ctaBand, faqHtml, faqLd, waIcon, crumbs, breadcrumbLd, abs } from '../lib.js';
+import { founderImg, iconLinks, bookBtn, reserveAction, ogUrl, imgUrl as imgUrlOf, imgAbs as imgAbsOf, esc, img, href, ctaBand, faqHtml, faqLd, waIcon, crumbs, breadcrumbLd, abs } from '../lib.js';
 
 const gallery = (ctx, page, n = 24) =>
   `<div class="gallery">${ctx
@@ -109,7 +109,6 @@ export function home(ctx) {
   const corp = pick(ctx, ['N5P4mpP', 'GX9tjxT', 'NtD7JBW'], '/Corporate-photoshoot', 3);
   const fitImgs = ctx.imagesOf('/Fitness-Photography');
   const fit = pick(ctx, ['npqHvJ8', fitImgs[3]?.id, fitImgs[5]?.id].filter(Boolean), '/Fitness-Photography', 3);
-  const portrait = ctx.imagesOf('/About')[0];
   const long = ctx.blocksAfter('/', 'BEST PHOTOGRAPHY SERVICES FROM BANGALORE', 'HISTORY OF NEVERVOID PHOTOGRAPHY');
   const history = ctx.blocksAfter('/', 'HISTORY OF NEVERVOID PHOTOGRAPHY', 'Book your photography session with confidence!');
   const panel = (num, label, sub, link, im, eager) =>
@@ -216,7 +215,7 @@ ${featureBlock(ctx, {
     </ul>
     <p><a href="/About">About Antony Pratap →</a> · <a href="/Reviews">Client reviews →</a></p>
   </div>
-  <div>${img(portrait ?? hs[1], { alt: `${SITE.founder}, founder of Nevervoid Photography, Bangalore` })}</div>
+  <div>${founderImg('(max-width: 860px) 100vw, 50vw')}</div>
 </div></section>
 
 <section class="section dark" id="how"><div class="wrap">

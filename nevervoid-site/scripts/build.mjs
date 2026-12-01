@@ -9,7 +9,7 @@ import path from 'node:path';
 import { marked } from 'marked';
 import { SITE, waLink, fullAddress, mapsLink } from '../src/config.js';
 import { applyFixes, REMOVED, ALT_OVERRIDES, yearsSince } from '../src/content-fixes.js';
-import { shareRow, subscribeForm, pinUrl, PIN_MARK, iconLinks, PIN_ICON, PHONE_ICON as PHONE_ICON_, MAIL_ICON as MAIL_ICON_, bookBtn, layout, esc, img, href, abs, crumbs, breadcrumbLd, ctaBand, imgAbs, imgUrl, ogUrl, waIcon } from '../src/lib.js';
+import { founderImg, FOUNDER_PHOTO, shareRow, subscribeForm, pinUrl, PIN_MARK, iconLinks, PIN_ICON, PHONE_ICON as PHONE_ICON_, MAIL_ICON as MAIL_ICON_, bookBtn, layout, esc, img, href, abs, crumbs, breadcrumbLd, ctaBand, imgAbs, imgUrl, ogUrl, waIcon } from '../src/lib.js';
 import { home, headshots, corporate, branding, fitness, femaleFitness, clients, christmas, postCards } from '../src/templates/featured.js';
 import { resolve as resolveRedirect } from '../src/redirects.js';
 import { PAGE_COPY } from '../src/content/page-copy.js';
@@ -340,7 +340,7 @@ function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fi
     ? `${bookBtn(book, 'btn-primary')}${iconLinks({ topic, number: fitnessy ? SITE.phone : undefined, email: false })}`
     : `<a class="btn btn-primary" href="${waLink(topic, fitnessy ? SITE.phone : undefined)}" rel="noopener">${waIcon} Enquire on WhatsApp</a>${iconLinks({ topic, whatsapp: false, email: false })}`;
   const facts = [
-    ims.length ? [String(ims.length), ims.length === 1 ? 'photo in this gallery' : 'photos in this gallery'] : null,
+    p === '/About' ? [SITE.founder, 'founder and lead photographer'] : ims.length ? [String(ims.length), ims.length === 1 ? 'photo in this gallery' : 'photos in this gallery'] : null,
     ['Banaswadi', 'studio, Bangalore'],
     [`Since ${SITE.foundingYear}`, `${yearsSince()}+ years of photography`],
   ].filter(Boolean);
@@ -363,10 +363,10 @@ function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fi
     <div class="actions">${actions}</div>
     <ul class="gfacts">${facts.map(([k, v]) => `<li><strong>${esc(k)}</strong>${esc(v)}</li>`).join('')}</ul>
   </div>
-  ${lead ? `<a class="ghero-photo" href="${href(imagePageFor.get(`${p}|${lead.id}`) ?? p)}">${img(lead, { eager: true, sizes: '(max-width: 860px) 100vw, 42vw' })}</a>` : ''}
+  ${p === '/About' ? `<figure class="ghero-photo">${founderImg('(max-width: 860px) 100vw, 42vw', true)}</figure>` : lead ? `<a class="ghero-photo" href="${href(imagePageFor.get(`${p}|${lead.id}`) ?? p)}">${img(lead, { eager: true, sizes: '(max-width: 860px) 100vw, 42vw' })}</a>` : ''}
 </div></section>
 ${story ? `<section class="section-tight gstory"><div class="wrap gstory-grid">
-  <div class="prose">${copyHtml ? '' : `<span class="eyebrow">About this session</span>`}${story}</div>
+  <div class="prose">${copyHtml ? '' : `<span class="eyebrow">${p === '/About' ? `Meet ${esc(SITE.founder)}` : 'About this session'}</span>`}${story}</div>
   <aside class="gplan">
     <span class="eyebrow">Plan your shoot</span>
     <h2>Talk to us about your session</h2>
@@ -408,7 +408,7 @@ ${ims.length ? GALLERY_VIEWER : ''}`;
     title: pg.title,
     description: desc.text,
     descSource: desc.source,
-    ogImage: ogUrl(ims[0]),
+    ogImage: p === '/About' ? abs(FOUNDER_PHOTO.jpg) : ogUrl(ims[0]),
     body,
     ld,
     waTopic: topic,
