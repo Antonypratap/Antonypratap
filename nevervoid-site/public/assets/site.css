@@ -2690,3 +2690,83 @@ figure.ghero-photo {
   margin-top: 14px;
   font-size: 0.85rem;
 }
+
+/* ================= Fitness page: studio / gym switcher ================= */
+.ftabs-bar {
+  position: sticky;
+  top: 72px;
+  z-index: 20;
+  background: rgba(247, 244, 239, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+.ftabs-ask {
+  margin: 0 0 10px;
+  font: 600 0.74rem/1 var(--sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.ftabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 760px;
+}
+.ftab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.ftab:hover {
+  border-color: var(--ink-2);
+}
+.ftab[aria-selected='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+.ftab:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.ftab-k {
+  font: 600 1.08rem/1.2 var(--serif);
+}
+.ftab-v {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+@media (max-width: 640px) {
+  .ftabs-bar {
+    top: 60px;
+    padding: 12px 0;
+  }
+  .ftabs-ask {
+    display: none;
+  }
+  .ftabs {
+    gap: 8px;
+  }
+  .ftab {
+    padding: 10px 12px;
+  }
+  .ftab-k {
+    font-size: 0.98rem;
+  }
+  .ftab-v {
+    font-size: 0.78rem;
+  }
+}

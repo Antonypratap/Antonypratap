@@ -322,7 +322,7 @@ if (failures.length) {
   // Pinterest buttons: one per gallery photo, pointing at the photo page + largest file.
   const g = fs.readFileSync(path.join(DIST, 'Fitness-Photography.html'), 'utf8');
   const pins = [...g.matchAll(/class="pin-btn" href="([^"]+)"/g)].map((m) => new URL(m[1].replace(/&amp;/g, '&')));
-  const okPins = pins.length > 10 && pins.every((u) => u.searchParams.get('url')?.startsWith(ORIGIN + '/Fitness-Photography/i-') && /-1600\.webp$|\.webp$/.test(u.searchParams.get('media')) && u.searchParams.get('description'));
+  const okPins = pins.length > 10 && pins.every((u) => /^https?:\/\/[^/]+\/(Fitness-Photography|Fitness-bikini-photoshoots)\/i-[A-Za-z0-9]+$/.test(u.searchParams.get('url') ?? '') && /-1600\.webp$|\.webp$/.test(u.searchParams.get('media')) && u.searchParams.get('description'));
   console.log(`pinterest: ${pins.length} save buttons on the fitness gallery ${okPins ? 'OK' : 'FAIL'}`);
   if (!okPins) process.exitCode = 1;
 }

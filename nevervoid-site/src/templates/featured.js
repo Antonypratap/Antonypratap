@@ -897,15 +897,31 @@ export function fitness(ctx) {
   const ims = ctx.imagesOf(P);
   const hero = ctx.image('npqHvJ8') ?? ims[0];
   const n = SITE.phone;
-  const steps = [
+  const byId = (id) => ctx.image(id);
+  // Studio = plain backdrop photos; gym = photos among real equipment (owner, Dec 2026).
+  const STUDIO_FIT = [['npqHvJ8'], ['GfHrbGt'], ['khRpjst'], ['zZjbXPj'], ['HhWkBV2'], ['L7px33z'], ['nvmzksL'], ['SJ4Pn6Z'], ['zTp8sFn'], ['KNCMgR7'], ['g3JZhcD'], ['BgczRFg'], ['pMFWWhS'], ['jvvTqPV'], ['RFgzG7C'], ['6hZNRSV', '/Fitness-bikini-photoshoots']];
+  const GYM_FIT = ['QR55d2w', 'vZht6Js', 'rqVShgS', 'qS4RHdn', 'NMLN2ZD', 'Q9mw2d8', '55RdFmK', 'R9rmChG', '3N4jXTF', 'HVzGqwg', 'szGZXfM', 'cSWXd8F', '28Cw5qf', 'Dh6kGjw', 'gcJqTxs', 'DGWdp25', 'w2hvSbb', '7SNTp9M', '93Q9VBS', '4HsmDBg', 'RGTpjFQ', '65D2wJ8', 'XGD9HXT', 'HxkqqRT', 'QB4QR92', 'LP9pvWv'].map((id) => [id]);
+  const fitGallery = (list) =>
+    `<div class="gallery">${list
+      .map(([id, pg = P]) => [ctx.image(id), pg])
+      .filter(([im]) => im)
+      .map(([im, pg]) => `<a href="${href(ctx.imagePageOf(pg, im.id) ?? pg)}">${img(im, { sizes: '(max-width: 640px) 100vw, 33vw' })}</a>`)
+      .join('')}</div>`;
+  const gymQuoteLink = `https://wa.me/${n}?text=${encodeURIComponent("Hi, I'd like a quote for a gym photoshoot.\nGym name & location: \nPreferred date: \nPreferred time: \nNumber of people: ")}`;
+  const studioSteps = [
     ['Book your session', 'Choose a date and time that works for you.'],
-    ['Choice of location', 'Studio, or at your gym space?'],
     ['Prep guidance', 'We can let you know some tips on what to wear, bring, and how to prep.'],
-    ['Shoot day', `A ${FIT_PKG.durationAdj} session with ${FIT_PKG.posing}, under a studio lighting setup.`],
+    ['Shoot day', `A ${FIT_PKG.durationAdj} session at ${FIT_PKG.location} with ${FIT_PKG.posing}, under a studio lighting setup.`],
+    ['Delivery', 'Edited photos delivered within 4–5 days.'],
+  ];
+  const gymSteps = [
+    ['Message us on WhatsApp', 'Share your gym name and location, preferred date and time.'],
+    ['Get your quote', 'We reply on WhatsApp with a quote for your gym shoot.'],
+    ['Shoot day at your gym', `Training and portrait shots with ${FIT_PKG.posing}.`],
     ['Delivery', 'Edited photos delivered within 4–5 days.'],
   ];
   const faqs = [
-    { q: 'How much does a fitness photoshoot cost?', a: `<p>The ${FIT_PKG.name} package is ${FIT_PKG.priceText} for a ${FIT_PKG.durationAdj} session at ${FIT_PKG.location}. Every photo from the session is supplied, and you choose your best ${FIT_PKG.edited} for professional editing, with ${FIT_PKG.outfits}. <a href="#package">See what is included</a>.</p>` },
+    { q: 'How much does a fitness photoshoot cost?', a: `<p>Studio: the ${FIT_PKG.name} package is ${FIT_PKG.priceText} for a ${FIT_PKG.durationAdj} session at ${FIT_PKG.location}. Every photo from the session is supplied, and you choose your best ${FIT_PKG.edited} for professional editing, with ${FIT_PKG.outfits}. <a href="#package">See what is included</a>. At your gym: every gym shoot is quoted on WhatsApp; send your gym location, preferred date and time and we will reply with a quote. <a href="#gym">Gym shoots</a>.</p>` },
     { q: 'Where do fitness photoshoots happen?', a: '<p>In our studio in Banaswadi, or at your gym anywhere in Bangalore. The studio gives high-contrast, controlled lighting. Your gym adds equipment and context your clients recognise.</p>' },
     { q: 'When should I book a fitness photoshoot?', a: '<p>If you have just come out of a fitness competition and wish to record your body condition and muscle shape, book before your body gets back to the usual normal. Weight-loss champions should also get a photoshoot to celebrate their achievement.</p>' },
     { q: 'What should I bring?', a: `<p>Plan your shoot near your peak condition and bring ${listText(FIT_PKG.bring)}, with outfits for ${FIT_PKG.outfits}. You get ${FIT_PKG.posing}. See our <a href="/blog/how-to-prepare-for-a-fitness-photoshoot">fitness photoshoot preparation guide</a>.</p>` },
@@ -920,20 +936,36 @@ export function fitness(ctx) {
     <span class="eyebrow">Gym · Fitness · Bodybuilding · Transformation</span>
     <h1>Gym &amp; Fitness Photoshoot in Bangalore</h1>
     <p class="lede">Studio and on-site gym photoshoots that showcase your dedication. Whether you're a fitness coach, bodybuilder, or simply proud of your transformation, we help you capture it professionally.</p>
-    <ul class="badges"><li>${FIT_PKG.priceText} studio session</li><li>High-contrast lighting</li><li>Posing guidance</li><li>Hero &amp; motion shots</li></ul>
+    <ul class="badges"><li>Studio session ${FIT_PKG.priceText}</li><li>At your gym: quote on WhatsApp</li><li>Posing guidance</li><li>Hero &amp; motion shots</li></ul>
     <div class="actions">
-      ${bookBtn('fitness', 'btn-light', 'Book a fitness shoot')}
-      <a class="btn btn-ghost" href="#portfolio">See the portfolio</a>
+      ${bookBtn('fitness', 'btn-light', 'Book a studio session')}
+      <a class="btn btn-ghost" href="#gym">Shoot at your gym</a>
       ${iconLinks({ topic: 'fitness photography', number: n, email: false, cls: 'on-dark' })}
     </div>
   </div>
 </section>
 
+<section class="ftabs-bar" aria-label="Choose your fitness shoot"><div class="wrap">
+  <p class="ftabs-ask">Where would you like your shoot?</p>
+  <div class="ftabs" role="tablist">
+    <button class="ftab" role="tab" id="tab-studio" aria-controls="studio" aria-selected="true" data-tab="studio">
+      <span class="ftab-k">Studio portrait session</span>
+      <span class="ftab-v">Plain backdrop · ${FIT_PKG.priceText}</span>
+    </button>
+    <button class="ftab" role="tab" id="tab-gym" aria-controls="gym" aria-selected="false" data-tab="gym">
+      <span class="ftab-k">At your gym</span>
+      <span class="ftab-v">Real equipment · quote on WhatsApp</span>
+    </button>
+  </div>
+</div></section>
+
+<div class="fpanel" id="studio" role="tabpanel" aria-labelledby="tab-studio">
 <section class="section" id="why"><div class="wrap split">
   <div>
-    <p class="wwh-label">Why</p>
-    <h2>Professional fitness photoshoot</h2>
+    <p class="wwh-label">Studio session</p>
+    <h2>Fitness portraits on a clean studio backdrop</h2>
     <p>I'm a fitness lover myself. It is inspiring and motivating to see a body transformation, a workout routine, a weight-loss success or a yoga stance. Showcasing your hard work through photography is my job.</p>
+    <p>In the studio, the backdrop stays plain, so all the attention is on your physique: high-contrast lighting, clean grey, black or white backgrounds, and editorial edits.</p>
     <ul class="ticks">
       <li>Elevate your personal brand on Instagram and beyond</li>
       <li>Get images that reflect your commitment and growth</li>
@@ -949,23 +981,7 @@ export function fitness(ctx) {
       <li><span class="chip">Male &amp; female fitness shoots</span></li>
     </ul>
   </div>
-  <div>${img(ims[3] ?? hero)}</div>
-</div></section>
-
-<section class="section alt" id="what"><div class="wrap split rev">
-  <div>
-    <p class="wwh-label">What</p>
-    <h2>Real. Raw. Resilient. Our signature style</h2>
-    <p>We create powerful, dynamic images that bring out the best in your physique and personality.</p>
-    <ul class="ticks">
-      <li>High-contrast lighting setups</li>
-      <li>Studio and gym-based themes</li>
-      <li>Hero shots and motion captures</li>
-      <li>Editorial and minimalist edits</li>
-    </ul>
-    <p>We shoot physique and transformation shoots, gym and trainer/coach portfolios, and fitness brand content in our studio in Banaswadi or at your gym anywhere in Bangalore.</p>
-  </div>
-  <div>${img(ims[5] ?? hero)}</div>
+  <div>${img(byId('khRpjst') ?? hero)}</div>
 </div></section>
 
 <section class="section" id="package"><div class="wrap split" style="align-items:start">
@@ -984,14 +1000,60 @@ export function fitness(ctx) {
 </div></section>
 
 <section class="section dark" id="how"><div class="wrap">
-  <div class="section-head"><p class="wwh-label">How</p><h2>What to expect: how your fitness shoot works</h2></div>
-  <ol class="steps">${steps.map(([t, d]) => `<li><strong>${esc(t)}</strong><p>${esc(d)}</p></li>`).join('')}</ol>
+  <div class="section-head"><p class="wwh-label">How</p><h2>How your studio session works</h2></div>
+  <ol class="steps">${studioSteps.map(([t, d]) => `<li><strong>${esc(t)}</strong><p>${esc(d)}</p></li>`).join('')}</ol>
 </div></section>
 
 <section class="section" id="portfolio"><div class="wrap">
-  <div class="section-head"><span class="eyebrow">Portfolio</span><h2>Fitness &amp; bodybuilding photography in Bangalore</h2></div>
-  ${gallery(ctx, P, 36)}
-  <ul class="chips" style="margin-top:28px">
+  <div class="section-head"><span class="eyebrow">Studio portfolio</span><h2>Studio fitness portraits</h2></div>
+  ${fitGallery(STUDIO_FIT)}
+</div></section>
+</div>
+
+<div class="fpanel" id="gym" role="tabpanel" aria-labelledby="tab-gym">
+<section class="section"><div class="wrap split">
+  <div>
+    <p class="wwh-label">At your gym</p>
+    <h2>Fitness photoshoots at your gym</h2>
+    <p>Shoot where you train. Your gym adds the equipment, the space and the setting your clients and followers recognise, from barbells and cables to battle ropes and racks.</p>
+    <ul class="ticks">
+      <li>Training shots with real equipment, hero portraits and motion captures</li>
+      <li>Ideal for trainers, coaches and gyms building their brand</li>
+      <li>Anywhere in Bangalore</li>
+    </ul>
+  </div>
+  <div>${img(byId('QR55d2w') ?? hero)}</div>
+</div></section>
+
+<section class="section alt" id="gym-quote"><div class="wrap split" style="align-items:start">
+  <div class="price-card">
+    <span class="eyebrow">Gym photoshoot</span>
+    <div class="price">Quote on WhatsApp</div>
+    <p>Every gym shoot is quoted on WhatsApp. Send us these details and we will reply with your quote:</p>
+    <ul class="ticks"><li>Your gym's name and location</li><li>Preferred date</li><li>Preferred time</li><li>How many people, and what the photos are for</li></ul>
+    <div class="actions" style="margin-top:8px"><a class="btn btn-primary" href="${gymQuoteLink}" rel="noopener">${waIcon} Get a gym quote</a>${iconLinks({ topic: 'a gym photoshoot', number: n, whatsapp: false, email: false })}</div>
+  </div>
+  <div class="price-card" style="background:var(--paper)">
+    <span class="eyebrow">Before you message</span>
+    <ul class="ticks"><li>Check with your gym that a photoshoot is allowed at your chosen time</li><li>Quieter hours make for cleaner frames</li><li>Bring ${listText(FIT_PKG.bringKit)}, and your outfits</li></ul>
+    <p class="meta">Preparing? Read <a href="/blog/how-to-prepare-for-a-fitness-photoshoot">how to prepare for a fitness photoshoot</a>.</p>
+  </div>
+</div></section>
+
+<section class="section dark"><div class="wrap">
+  <div class="section-head"><p class="wwh-label">How</p><h2>How a gym shoot works</h2></div>
+  <ol class="steps">${gymSteps.map(([t, d]) => `<li><strong>${esc(t)}</strong><p>${esc(d)}</p></li>`).join('')}</ol>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Gym portfolio</span><h2>Gym photoshoots in Bangalore</h2></div>
+  ${fitGallery(GYM_FIT)}
+</div></section>
+</div>
+<script>(()=>{const tabs=[...document.querySelectorAll('.ftab')],panels=[...document.querySelectorAll('.fpanel')];if(!tabs.length)return;const show=(id,push)=>{tabs.forEach((t)=>{const on=t.dataset.tab===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});panels.forEach((p)=>{p.hidden=p.id!==id});if(push)history.replaceState(null,'','#'+id)};tabs.forEach((t,i)=>{t.addEventListener('click',()=>show(t.dataset.tab,true));t.addEventListener('keydown',(e)=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.tab,true)}})});const panelFor=(h)=>{const el=h&&document.getElementById(h);const p=el&&(el.classList.contains('fpanel')?el:el.closest('.fpanel'));return p?p.id:null};show(panelFor(location.hash.slice(1))||'studio',false);addEventListener('hashchange',()=>{const k=panelFor(location.hash.slice(1));if(k){show(k,false);const el=document.getElementById(location.hash.slice(1));if(el&&!el.classList.contains('fpanel'))requestAnimationFrame(()=>el.scrollIntoView())}})})()</script>
+
+<section class="section-tight"><div class="wrap">
+  <ul class="chips">
     <li><a href="/Fitness-bikini-photoshoots">Female fitness photoshoots</a></li>
     <li><a href="/Cult-Anniversary">Cult anniversary shoot</a></li>
     <li><a href="/Dance-photographer-bangalore">Dance photography</a></li>
