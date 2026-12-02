@@ -105,17 +105,14 @@ import {
 
 export interface ServerOptions {
   veyra: Veyra;
-  /** The AI reader, when one is configured: "Test the reader" asks it a tiny question. */
-  aiReader?: {
-    /** Model names, main first (System Configuration; never the key). */
-    readonly models?: readonly string[];
-    test(): Promise<{
-      ok: boolean;
-      ms: number;
-      model: string;
-      reason: string | null;
-      skipped: string[];
-    }>;
+  /**
+   * The cloud reader for scans (AWS Textract), when configured: "Test the reader" sends it one blank
+   * image. Its name and region only; never the keys.
+   */
+  cloudOcr?: {
+    readonly provider: string;
+    readonly region: string;
+    test(): Promise<{ ok: boolean; ms: number; reason: string | null }>;
   } | null;
   /**
    * Dev only: wipe Veyra's data and reset the ERP to the DEMO.md seed, or to an empty business
@@ -803,29 +800,25 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   // Whether the invoice reader works right now (a tiny request, no document): for whoever sets
   // Veyrafy up. Plain words first; the technical reason for the administrator.
   app.post('/api/v1/reader/check', may('imports.manage'), async () => {
-    if (!options.aiReader)
+    if (!options.cloudOcr)
       return {
         configured: false,
         ok: false,
         ms: 0,
         plain:
-          "Veyrafy's main reader isn't switched on, so invoices are read by the simpler reader.",
-        technical: 'VEYRA_AI_READER is not set',
+          "Scanned invoices are read on Veyrafy's own server. The cloud reader isn't switched on.",
+        technical: 'VEYRA_OCR is not textract',
       };
-    const r = await options.aiReader.test();
+    const cloud = options.cloudOcr;
+    const r = await cloud.test();
     return {
       configured: true,
       ok: r.ok,
       ms: r.ms,
       plain: r.ok
-        ? `Veyrafy's main reader is working (it answered in ${(r.ms / 1000).toFixed(1)} seconds)${
-            r.skipped.length ? ', using its backup because the first choice was busy' : ''
-          }.`
+        ? `The cloud reader for scans is working (it answered in ${(r.ms / 1000).toFixed(1)} seconds).`
         : readerProblem(r.reason ?? ''),
-      technical: [
-        ...r.skipped.map((m) => `model ${m}`),
-        ...(r.ok ? [`model ${r.model}: answered`] : []),
-      ].join('\n'),
+      technical: `${cloud.provider}, region ${cloud.region}: ${r.ok ? 'answered' : (r.reason ?? 'failed')}`,
     };
   });
 
@@ -1187,7 +1180,9 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     ...(options.readiness ? { readiness: options.readiness } : {}),
     send,
     suspensionChanged,
-    aiModels: options.aiReader?.models ?? [],
+    cloudOcr: options.cloudOcr
+      ? { provider: options.cloudOcr.provider, region: options.cloudOcr.region }
+      : null,
     limits: { maxUploadBytes, rateLimitsPerMinute: rateLimits },
   });
 
@@ -1226,13 +1221,25 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   return app;
 }
 
-/** What a failed reader test means, in plain words. */
-function readerProblem(reason: string): string {
-  if (/not found|refused|rejected/.test(reason))
-    return "Veyrafy's main reader isn't set up correctly. Check the reader settings with whoever set up Veyrafy.";
-  if (/quota|rate limit/.test(reason))
-    return "Veyrafy's main reader has reached its usage limit for now. Try again later, or raise the limit.";
-  if (/in time|could not be reached/.test(reason))
-    return "Veyrafy's main reader couldn't be reached just now. Try again in a minute.";
-  return "Veyrafy's main reader is busy just now. Try again in a minute.";
+/**
+ * What a failed reader test means, in plain words, from the AWS error. Scans are still read on
+ * Veyrafy's own server meanwhile, so nothing stops.
+ */
+export function readerProblem(reason: string): string {
+  const meanwhile = " Meanwhile, scans are read on Veyrafy's own server.";
+  if (
+    /UnrecognizedClient|InvalidSignature|SignatureDoesNotMatch|InvalidClientTokenId|security token|credential/i.test(
+      reason,
+    )
+  )
+    return `The cloud reader's AWS keys aren't accepted. Check AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY with whoever set up Veyrafy.${meanwhile}`;
+  if (/AccessDenied|not authorized/i.test(reason))
+    return `The cloud reader's AWS user isn't allowed to use Textract. It needs permission for textract:DetectDocumentText.${meanwhile}`;
+  if (/SubscriptionRequired|OptIn|not subscribed/i.test(reason))
+    return `Textract isn't switched on for this AWS account or region yet.${meanwhile}`;
+  if (/Throttling|ProvisionedThroughputExceeded|LimitExceeded|Rate exceeded/i.test(reason))
+    return `The cloud reader has reached its AWS limit for now. Try again in a minute, or ask AWS to raise it.${meanwhile}`;
+  if (/in time|ENOTFOUND|ECONNREFUSED|ECONNRESET|socket|network/i.test(reason))
+    return `The cloud reader couldn't be reached just now. Try again in a minute.${meanwhile}`;
+  return `The cloud reader didn't answer properly just now. Try again in a minute.${meanwhile}`;
 }

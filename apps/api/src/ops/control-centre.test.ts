@@ -8,7 +8,7 @@ import * as t from '../db/schema';
 import { createTestApp } from '../test/app';
 import { testSession, type TestSession } from '../test/auth';
 import { DEMO_NOW } from '../test/harness';
-import { costOf, NO_PRICING, stagesOf } from './control-centre';
+import { costOf, NO_PRICING, PricingSchema, stagesOf, TEXTRACT_MODEL } from './control-centre';
 
 /**
  * The Owner Control Centre: platform-admin only, every change audited, usage counted once per
@@ -376,7 +376,7 @@ describe('usage and cost', () => {
     expect(rows[0]).toMatchObject({ pages: 1, aiCalls: 0 });
     expect(rows[0]?.documentBytes).toBeGreaterThan(0);
 
-    // Make the reading an AI reading (as a Gemini reading records it) to price it.
+    // Make the reading a cloud reading (as an earlier Gemini reading recorded it) to price it.
     await a.veyra.db
       .update(t.processingUsage)
       .set({ aiModel: 'model-a', aiCalls: 2, aiInputTokens: 2_000_000, aiOutputTokens: 500_000 })
@@ -390,8 +390,8 @@ describe('usage and cost', () => {
         perInvoicePaise: number | null;
         aiInputTokens: number;
       };
-      geminiUsagePercent: number;
-      documentAi: { used: boolean; pages: number };
+      cloudReadingPercent: number;
+      textractPages: number;
       byMethod: { key: string }[];
       byModel: { key: string; aiPaise: number | null }[];
       ledger: { invoiceId: string; aiPaise: number | null }[];
@@ -404,8 +404,8 @@ describe('usage and cost', () => {
       unpricedReadings: 1,
       aiInputTokens: 2_000_000,
     });
-    expect(before.geminiUsagePercent).toBe(100);
-    expect(before.documentAi).toMatchObject({ used: false, pages: 0 });
+    expect(before.cloudReadingPercent).toBe(100);
+    expect(before.textractPages).toBe(0);
 
     const set = await call(a, operator, 'PUT', '/pricing', {
       reason: 'Provider price list, October',
@@ -457,6 +457,23 @@ describe('usage and cost', () => {
     expect(costOf(u, NO_PRICING)).toEqual({ aiPaise: null });
     expect(costOf({ ...u, aiCalls: 0, aiInputTokens: 0 }, NO_PRICING)).toEqual({ aiPaise: 0 });
     expect(costOf(u, { ...NO_PRICING, aiInputPer1MPaise: 333 })).toEqual({ aiPaise: 333 });
+  });
+
+  it('Textract is priced per page image, at the rate per 1,000 pages', () => {
+    const u = { aiModel: TEXTRACT_MODEL, aiCalls: 3, aiInputTokens: 0, aiOutputTokens: 0 };
+    expect(costOf(u, NO_PRICING)).toEqual({ aiPaise: null });
+    // ₹125 per 1,000 pages (made up): 3 pages = 37.5 paise, rounded.
+    expect(costOf(u, { ...NO_PRICING, textractPer1000PagesPaise: 12_500 })).toEqual({
+      aiPaise: 38,
+    });
+    // Token rates never apply to Textract readings.
+    expect(costOf(u, { ...NO_PRICING, aiInputPer1MPaise: 999 })).toEqual({ aiPaise: null });
+  });
+
+  it('rates saved before Textract still load, with its rate not set', () => {
+    const old: Partial<typeof NO_PRICING> = { ...NO_PRICING };
+    delete old.textractPer1000PagesPaise;
+    expect(PricingSchema.parse(old)).toEqual(NO_PRICING);
   });
 
   it('phases follow the invoice state', () => {

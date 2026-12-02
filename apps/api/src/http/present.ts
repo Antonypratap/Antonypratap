@@ -853,9 +853,10 @@ function auditEntry(e: typeof t.auditEvents.$inferSelect): ApiAuditEntry[] {
     case 'extraction.completed': {
       const unclear = (d.lowConfidence as string[] | undefined) ?? [];
       const how = readMethods((d.methods as string[] | undefined) ?? []);
-      // When the AI reader could not be used, say why (a wrong model name, a key, a quota).
-      const aiFallback = ((d.warnings as string[] | undefined) ?? []).find((w) =>
-        w.startsWith('The AI reader was '),
+      // When a cloud reader could not be used, say so (scans were read on Veyrafy's own server).
+      const aiFallback = ((d.warnings as string[] | undefined) ?? []).find(
+        (w) =>
+          w.startsWith('The AI reader was ') || w.startsWith('The cloud reader was unavailable'),
       );
       // A page stored sideways or upside down is turned upright before reading; say so.
       const turned = ((d.warnings as string[] | undefined) ?? []).filter((w) =>
@@ -1175,6 +1176,8 @@ export const fmt = {
  * whoever runs Veyrafy; people see what it means for them).
  */
 function readerNote(warning: string): string {
+  if (warning.startsWith('The cloud reader was unavailable'))
+    return "The cloud reader for scans wasn't available, so the scan was read on Veyrafy's own server. Some values may need your confirmation.";
   if (/too large/.test(warning))
     return "The file is too large for Veyrafy's main reader, so a simpler reader was used. Some values may need your confirmation.";
   if (/not found|refused|rejected|check VEYRA_|check GEMINI_/.test(warning))
@@ -1192,6 +1195,7 @@ function readMethods(methods: readonly string[]): string {
   const text: Record<string, string> = {
     pdf_text: "the PDF's text",
     tesseract: 'the scanned image',
+    // Earlier readings only (the Ollama assist and the Gemini reader are no longer used).
     ollama: 'an assistant, checked against the document text',
     fixture: 'the sample invoice data',
     ai_vision: 'the page itself, every value checked by Veyrafy',

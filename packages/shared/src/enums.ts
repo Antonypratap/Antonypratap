@@ -78,9 +78,9 @@ export type FieldStatus = (typeof FIELD_STATUSES)[number];
 export const EXTRACTOR_IDS = ['fixture', 'local_ocr', 'ollama', 'ai_vision'] as const;
 
 /**
- * How one value was read (Phase 3D): the PDF's own text layer, Tesseract OCR, an optional local
- * Ollama model (always grounded in the document text), the demo fixture extractor, or the AI
- * vision reader (the printed text it returns is re-parsed by Veyrafy's own parsers).
+ * How one value was read (Phase 3D): the PDF's own text layer, OCR (`tesseract`: Tesseract or AWS
+ * Textract, whose words are parsed the same way), or the demo fixture extractor. `ollama` and
+ * `ai_vision` are kept only for readings recorded before those readers were removed.
  */
 export const EXTRACTION_METHODS = [
   'pdf_text',

@@ -17,7 +17,7 @@ describe('privacy notice and terms', () => {
       'deleted 24\n          hours after you see your full results'.replace(/\s+/g, ' '),
     );
     for (const text of [
-      'Google Gemini',
+      'Amazon Web Services (Textract, Mumbai)',
       'veyra_challenge_used',
       'Digital Personal Data Protection Act, 2023',
       'Data Protection Board of India',

@@ -1,6 +1,6 @@
 /**
  * @veyra/extractor: the Extractor port and its implementations: the LocalDocumentExtractor (PDF
- * text layer + Tesseract OCR, optional grounded Ollama assist) and the FixtureExtractor (demo and
+ * text layer + OCR: Tesseract, or AWS Textract with Tesseract as its fallback) and the FixtureExtractor (demo and
  * tests only).
  */
 export const PACKAGE_NAME = '@veyra/extractor';
@@ -22,17 +22,23 @@ export {
   configureDocumentLimits,
   type ConfigurableDocumentLimits,
 } from './local/limits';
-export { OllamaAssist, OLLAMA_MAX_CONFIDENCE_BP, type OllamaOptions } from './local/ollama';
-export { TesseractOcr, type OcrEngine, type OcrLine, type OcrWord } from './local/ocr';
-export { DemoRoutedExtractor } from './routed';
 export {
-  AI_CONFIDENCE_BP,
-  GeminiExtractor,
-  describeTaxRow,
-  toExtraction,
-  type AiReading,
-  type GeminiOptions,
-} from './ai/gemini';
+  TesseractOcr,
+  newOcrMeter,
+  type OcrEngine,
+  type OcrLine,
+  type OcrMeter,
+  type OcrWord,
+} from './local/ocr';
+export {
+  FallbackOcr,
+  TEXTRACT_MAX_BYTES,
+  TextractOcr,
+  linesOf,
+  type TextractOptions,
+} from './local/textract';
+export { describeTaxRow } from './local/tax-row';
+export { DemoRoutedExtractor } from './routed';
 export {
   BUYER,
   DOCUMENT_SAMPLES,

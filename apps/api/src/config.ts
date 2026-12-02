@@ -88,19 +88,17 @@ export interface VeyraConfig {
   /** The demo's sample business (docs/DEMO.md §10): `brewery` unless set otherwise. */
   demoBusiness: 'brewery' | 'manufacturing';
   allowFixtureExtractor: boolean;
-  /** Local AI assist. Loopback or private network only, unless explicitly allowed. */
-  ollama: { baseUrl: string; model: string } | null;
   /**
-   * The AI vision reader (Gemini): off unless VEYRA_AI_READER=gemini with a GEMINI_API_KEY. It sends
-   * each document to Google, so production refuses it unless VEYRA_AI_ALLOW_PRODUCTION=true
-   * records that the client agreed.
+   * The cloud reader for scans and photos (AWS Textract): off unless VEYRA_OCR=textract with
+   * AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY. Only page images go to AWS, in `region` (Mumbai by
+   * default); Tesseract on Veyrafy's own server reads whenever AWS cannot. Production refuses it
+   * unless VEYRA_OCR_ALLOW_PRODUCTION=true records that the client agreed.
    */
-  ai: {
-    provider: 'gemini';
-    apiKey: Secret;
-    model: string;
-    /** Tried in turn when the main model is busy or not available. */
-    backupModels: string[];
+  cloudOcr: {
+    provider: 'textract';
+    region: string;
+    accessKeyId: Secret;
+    secretAccessKey: Secret;
   } | null;
   logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'silent';
   /** Proxy hops to trust for the client address (rate limiting). 0 = none. */
@@ -133,8 +131,8 @@ export interface VeyraConfig {
     resultsHours: number;
     /** New challenges per internet address per day. */
     perAddressLimit: number;
-    /** How prospects' documents are read: 'ai' (the AI reader, when it is on) or 'local'. */
-    reader: 'ai' | 'local';
+    /** How prospects' scans are read: 'cloud' (the cloud reader, when it is on) or 'local'. */
+    reader: 'cloud' | 'local';
     dailyLimit: number;
     /** "Book a walkthrough" opens this; null: the request is recorded and the team follows up. */
     bookingUrl: string | null;
@@ -219,7 +217,6 @@ const VARS = {
   VEYRA_SESSION_ABSOLUTE_HOURS: int(1, 24 * 30),
   // Never echoed.
   VEYRA_DEMO_PIN: z.string().regex(/^\d{4,12}$/),
-  VEYRA_OLLAMA_ALLOW_REMOTE: bool,
   VEYRA_DB_POOL_MAX: int(1, 200),
   VEYRA_DB_CONNECT_TIMEOUT_MS: int(100, 120_000),
   VEYRA_DB_STATEMENT_TIMEOUT_MS: int(100, 3_600_000),
@@ -229,17 +226,14 @@ const VARS = {
   VEYRA_DEMO: bool,
   VEYRA_DEMO_BUSINESS: z.enum(['brewery', 'manufacturing']),
   VEYRA_ALLOW_FIXTURE_EXTRACTOR: bool,
-  VEYRA_OLLAMA_URL: z.url({ protocol: /^https?$/ }),
-  VEYRA_AI_READER: z.enum(['off', 'gemini']),
-  // The model, then any backups, comma-separated: "main-model, backup-model".
-  VEYRA_AI_MODEL: z
-    .string()
-    .regex(/^\s*[a-z0-9][a-z0-9.-]{1,80}(\s*,\s*[a-z0-9][a-z0-9.-]{1,80}){0,3}\s*$/)
-    .transform((v) => v.split(',').map((m) => m.trim())),
-  VEYRA_AI_ALLOW_PRODUCTION: bool,
+  VEYRA_OCR: z.enum(['tesseract', 'textract']),
+  // An AWS region name; Mumbai (ap-south-1) keeps Indian clients' documents in India.
+  VEYRA_TEXTRACT_REGION: z.string().regex(/^[a-z]{2}(-[a-z]+)+-\d$/),
+  VEYRA_OCR_ALLOW_PRODUCTION: bool,
   // Never echoed.
-  GEMINI_API_KEY: z.string().min(20).max(200),
-  VEYRA_OLLAMA_MODEL: z.string().min(1).max(100),
+  AWS_ACCESS_KEY_ID: z.string().regex(/^[A-Z0-9]{16,128}$/),
+  // Never echoed.
+  AWS_SECRET_ACCESS_KEY: z.string().min(20).max(200),
   VEYRA_LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']),
   VEYRA_TRUST_PROXY: int(0, 10),
   VEYRA_MAX_UPLOAD_BYTES: int(1024, MAX_UPLOAD_BYTES),
@@ -268,7 +262,8 @@ const VARS = {
   VEYRA_CHALLENGE_RETENTION_DAYS: int(1, 365),
   VEYRA_CHALLENGE_RESULTS_HOURS: int(1, 720),
   VEYRA_CHALLENGE_PER_ADDRESS: int(1, 100),
-  VEYRA_CHALLENGE_READER: z.enum(['ai', 'local']),
+  // 'ai' is the earlier name of 'cloud'.
+  VEYRA_CHALLENGE_READER: z.enum(['cloud', 'ai', 'local']),
   VEYRA_CHALLENGE_DAILY_LIMIT: int(1, 10_000),
   VEYRA_CHALLENGE_NOTIFY_EMAIL: z.email().max(254),
   // Spreadsheet registers: Google's service-account JSON key (or base64 of it). Never echoed.
@@ -421,20 +416,17 @@ export function loadConfig(env: Env, defaults: { dataDir: string }): VeyraConfig
       problems.push('VEYRA_ALLOW_FIXTURE_EXTRACTOR must not be true in production');
   }
 
-  const aiReader = read('VEYRA_AI_READER') ?? 'off';
-  const geminiKey = read('GEMINI_API_KEY');
-  if (aiReader === 'gemini' && !geminiKey)
-    problems.push('GEMINI_API_KEY is required when VEYRA_AI_READER is gemini');
-  if (aiReader === 'gemini' && environment === 'production' && !read('VEYRA_AI_ALLOW_PRODUCTION'))
+  const ocr = read('VEYRA_OCR') ?? 'tesseract';
+  const textractRegion = read('VEYRA_TEXTRACT_REGION') ?? 'ap-south-1';
+  const awsKeyId = read('AWS_ACCESS_KEY_ID');
+  const awsSecret = read('AWS_SECRET_ACCESS_KEY');
+  if (ocr === 'textract' && (!awsKeyId || !awsSecret))
     problems.push(
-      'VEYRA_AI_READER sends invoices to Google: set VEYRA_AI_ALLOW_PRODUCTION=true only once the client has agreed',
+      'AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are required when VEYRA_OCR is textract',
     );
-
-  const ollamaUrl = read('VEYRA_OLLAMA_URL');
-  // AI and document data stay on this machine or network unless an operator decides otherwise.
-  if (ollamaUrl && !isLocalHost(new URL(ollamaUrl).hostname) && !read('VEYRA_OLLAMA_ALLOW_REMOTE'))
+  if (ocr === 'textract' && environment === 'production' && !read('VEYRA_OCR_ALLOW_PRODUCTION'))
     problems.push(
-      'VEYRA_OLLAMA_URL must be on this machine or a private network (set VEYRA_OLLAMA_ALLOW_REMOTE=true to send documents elsewhere)',
+      'VEYRA_OCR=textract sends scanned pages to AWS: set VEYRA_OCR_ALLOW_PRODUCTION=true only once the client has agreed',
     );
   const migrateOnStart = read('VEYRA_MIGRATE_ON_START') ?? environment !== 'production';
   const databaseUrl = deployed
@@ -509,18 +501,15 @@ export function loadConfig(env: Env, defaults: { dataDir: string }): VeyraConfig
     demo,
     demoBusiness: read('VEYRA_DEMO_BUSINESS') ?? 'brewery',
     allowFixtureExtractor,
-    ai:
-      aiReader === 'gemini' && geminiKey
+    cloudOcr:
+      ocr === 'textract' && awsKeyId && awsSecret
         ? {
-            provider: 'gemini',
-            apiKey: new Secret(geminiKey),
-            model: read('VEYRA_AI_MODEL')?.[0] ?? 'gemini-2.5-pro',
-            backupModels: read('VEYRA_AI_MODEL')?.slice(1) ?? [],
+            provider: 'textract',
+            region: textractRegion,
+            accessKeyId: new Secret(awsKeyId),
+            secretAccessKey: new Secret(awsSecret),
           }
         : null,
-    ollama: ollamaUrl
-      ? { baseUrl: ollamaUrl, model: read('VEYRA_OLLAMA_MODEL') ?? 'llama3.1' }
-      : null,
     logLevel: read('VEYRA_LOG_LEVEL') ?? (deployed ? 'info' : 'warn'),
     trustProxy: read('VEYRA_TRUST_PROXY') ?? 0,
     limits: {
@@ -548,7 +537,7 @@ export function loadConfig(env: Env, defaults: { dataDir: string }): VeyraConfig
           resultsHours: read('VEYRA_CHALLENGE_RESULTS_HOURS') ?? 24,
           dailyLimit: read('VEYRA_CHALLENGE_DAILY_LIMIT') ?? 20,
           perAddressLimit: read('VEYRA_CHALLENGE_PER_ADDRESS') ?? 3,
-          reader: read('VEYRA_CHALLENGE_READER') ?? 'ai',
+          reader: read('VEYRA_CHALLENGE_READER') === 'local' ? 'local' : 'cloud',
           bookingUrl: read('VEYRA_BOOKING_URL') ?? null,
           notifyEmail: read('VEYRA_CHALLENGE_NOTIFY_EMAIL') ?? null,
         }
@@ -760,6 +749,9 @@ function describe(name: VarName): string {
   if (name === 'VEYRA_DATA_KEYS')
     return 'comma-separated id:key pairs, each key 32 random bytes base64 (openssl rand -base64 32)';
   if (name === 'VEYRA_DATA_KEY_ACTIVE') return 'one of the ids in VEYRA_DATA_KEYS';
+  if (name === 'VEYRA_TEXTRACT_REGION') return 'an AWS region such as ap-south-1';
+  if (name === 'AWS_ACCESS_KEY_ID') return 'an AWS access key id (capital letters and digits)';
+  if (name === 'AWS_SECRET_ACCESS_KEY') return 'an AWS secret access key';
   if (name.endsWith('_URL')) return 'an http(s) URL';
   if (/(^|_)(PORT|BYTES|PAGES|SIDE|PIXELS|MINUTE|MINUTES|HOURS|MS|PROXY)$/.test(name))
     return 'a whole number in range';
@@ -778,7 +770,7 @@ export function describeConfig(c: VeyraConfig) {
     cookieSecure: c.auth.cookieSecure,
     cors: c.http.corsOrigins.length > 0,
     demo: c.demo,
-    aiReader: c.ai ? `${c.ai.provider}:${[c.ai.model, ...c.ai.backupModels].join(',')}` : 'off',
+    ocr: c.cloudOcr ? `${c.cloudOcr.provider}:${c.cloudOcr.region}` : 'tesseract',
     migrateOnStart: c.migrateOnStart,
     challenge: c.challenge !== null,
     email: c.email ? c.email.provider : 'off',
@@ -812,20 +804,6 @@ const DEV_ORIGINS = [
   'http://localhost:4173',
   'http://127.0.0.1:4173',
 ];
-
-/** Loopback, private (RFC 1918 / unique-local) or a single-label/.local/.internal host name. */
-export function isLocalHost(hostname: string): boolean {
-  const h = hostname.replace(/^\[|\]$/g, '').toLowerCase();
-  if (h === 'localhost' || h === '::1' || h.endsWith('.localhost')) return true;
-  if (/^(fc|fd)[0-9a-f]{2}:/.test(h)) return true;
-  const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(h);
-  if (m) {
-    const [a, b] = [Number(m[1]), Number(m[2])];
-    return a === 127 || a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
-  }
-  // Docker/compose service names and internal DNS; anything with a public-looking name is remote.
-  return !h.includes('.') || h.endsWith('.local') || h.endsWith('.internal');
-}
 
 /** The URL asks for TLS, or the database is on this machine (loopback or a Unix socket). */
 function tlsOrLocal(url: string): boolean {

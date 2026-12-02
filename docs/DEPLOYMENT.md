@@ -59,9 +59,11 @@ All configuration comes from environment variables, read and validated once at s
   example `https://veyra.toit.example`): state-changing requests from any other origin are refused.
   `VEYRA_CORS_ORIGINS` lists other origins allowed to call the API with credentials (normally
   none: the web app and the API share one origin). `*` is refused.
-- **Local AI:** `VEYRA_OLLAMA_URL` must be on the same machine or a private network;
-  `VEYRA_OLLAMA_ALLOW_REMOTE=true` is required to send document text anywhere else
-  (SECURITY.md §12).
+- **Reading scans:** `VEYRA_OCR=textract` sends images of scanned pages to AWS Textract in
+  `VEYRA_TEXTRACT_REGION` (default `ap-south-1`, Mumbai), with `AWS_ACCESS_KEY_ID` and
+  `AWS_SECRET_ACCESS_KEY` of an IAM user allowed `textract:DetectDocumentText` only. Production
+  refuses it unless `VEYRA_OCR_ALLOW_PRODUCTION=true`, set once the client agreed in writing
+  (SECURITY.md §12). Unset, everything is read on Veyrafy's own server (Tesseract).
 - **Pool:**
   - `VEYRA_DB_POOL_MAX` (default 10) is the number of connections per API process.
   - `VEYRA_DB_CONNECT_TIMEOUT_MS` (default 5 s) bounds a connection attempt.

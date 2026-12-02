@@ -55,24 +55,18 @@ npm run check        # format:check → lint → typecheck → test → db:verif
 
 Workspaces: `packages/{shared,india-tax,erp-connector,fake-erp,extractor}`, `apps/{api,web}`.
 
-## Reading invoices (local, free)
+## Reading invoices
 
 | Document | How it is read | Field `source` |
 |---|---|---|
 | PDF with a text layer | Its text, exactly (`pdfjs-dist`) | `pdf_text` |
-| Scanned PDF (image only), JPEG, PNG | Tesseract OCR (`tesseract.js`, WebAssembly) | `tesseract` |
-| Anything the parser could not find | Optional local model, grounded in the document text | `ollama` |
+| Scanned PDF (image only), JPEG, PNG | OCR: Tesseract (`tesseract.js`, WebAssembly) on this server, or AWS Textract when `VEYRA_OCR=textract` | `tesseract` |
 | Demo sample invoices in `fixtures/invoices/` (demo only) | Their scripted reading | `fixture` |
+
+Either OCR engine only returns words and where they are on the page; Veyrafy's own parser reads every value and the checks decide. With Textract, a page AWS cannot read is read by Tesseract instead, and each page AWS read is recorded for cost (docs/ARCHITECTURE.md §23). To compare the two on a test document: `AWS_ACCESS_KEY_ID=… AWS_SECRET_ACCESS_KEY=… npx tsx packages/extractor/src/cli/ocr-compare.ts invoice.pdf`.
 
 **Tesseract needs no installation.** `npm install` brings `tesseract.js` and its English model (`@tesseract.js-data/eng`); nothing is downloaded at run time and no system package is needed. The first OCR after start-up takes about a second longer while the engine loads; a page then takes 1–3 s.
 
-**Ollama (optional).** Install [Ollama](https://ollama.com), pull a model (e.g. `ollama pull llama3.1`), then start the API with:
-
-```sh
-VEYRA_OLLAMA_URL=http://127.0.0.1:11434 VEYRA_OLLAMA_MODEL=llama3.1 npm run demo
-```
-
-Without it, nothing changes: fields the parser cannot find are asked. With it, the model may only propose values for such fields, only by quoting text printed on the document, and every proposal is shown to the designated user to confirm (confidence capped at 0.50).
 
 **Limits.** PDF, JPEG, PNG only (type from the file's bytes); 20 MB per file; 20 pages per PDF; images up to 12,000 px a side and 40 MP; one invoice per file. What is unclear becomes a question; nothing is guessed. See [ARCHITECTURE §15](docs/ARCHITECTURE.md) for the trust and evidence model and the current limitations.
 

@@ -17,7 +17,6 @@ const PRODUCTION = {
   VEYRA_ENV: 'production',
   VEYRA_DATA_DIR: '/srv/veyra/data',
   VEYRA_ERP: 'fake',
-  VEYRA_OLLAMA_URL: 'http://ollama.internal:11434',
   DATABASE_URL: 'postgres://veyra:s3cret-db-pass@db.example.com:5432/veyra?sslmode=verify-full',
   VEYRA_ORGANIZATION_NAME: 'Toit',
   VEYRA_PUBLIC_ORIGIN: 'https://veyra.toit.example',
@@ -113,7 +112,7 @@ describe('configuration (Phase 6)', () => {
       ...PRODUCTION,
       VEYRA_API_PORT: '99999',
       VEYRA_ENV: 'prod',
-      VEYRA_OLLAMA_URL: 'ftp://user:hunter2@host',
+      VEYRA_TEXTRACT_REGION: 'hunter2',
       VEYRA_MAX_UPLOAD_BYTES: String(500 * 1024 * 1024),
       VEYRA_LOG_LEVEL: 'verbose',
     });
@@ -121,12 +120,12 @@ describe('configuration (Phase 6)', () => {
       expect.arrayContaining([
         'VEYRA_API_PORT is not valid (a whole number in range)',
         'VEYRA_ENV is not valid (one of development, staging, production)',
-        'VEYRA_OLLAMA_URL is not valid (an http(s) URL)',
+        'VEYRA_TEXTRACT_REGION is not valid (an AWS region such as ap-south-1)',
         'VEYRA_MAX_UPLOAD_BYTES is not valid (a whole number in range)',
         'VEYRA_LOG_LEVEL is not valid (one of fatal, error, warn, info, debug, silent)',
       ]),
     );
-    expect(e.message).not.toMatch(/99999|hunter2|verbose|ftp:/);
+    expect(e.message).not.toMatch(/99999|hunter2|verbose/);
   });
 
   it('VEYRA_ENV=production requires NODE_ENV=production', () => {
@@ -148,33 +147,49 @@ describe('configuration (Phase 6)', () => {
     );
   });
 
-  it('the AI reader: off by default, needs its key, and production needs the client agreement', () => {
+  it('the cloud reader (AWS Textract): off by default, needs its keys, production needs agreement', () => {
     const demo = { ...STAGING, VEYRA_DEMO: 'true', VEYRA_DEMO_PIN: '550912' };
-    expect(loadConfig(demo, defaults).ai).toBeNull();
-    const key = 'AIzaFakeKeyForTests0123456789';
-    const on = loadConfig({ ...demo, VEYRA_AI_READER: 'gemini', GEMINI_API_KEY: key }, defaults);
-    expect(on.ai).toMatchObject({ provider: 'gemini', model: 'gemini-2.5-pro' });
-    // A main model and backups, comma-separated.
+    expect(loadConfig(demo, defaults).cloudOcr).toBeNull();
+    // Made-up keys in AWS's format, built at run time so the secrets scan never sees one.
+    const keyId = ['AK', 'IA', 'FAKEKEYFORTESTS0'].join('');
+    const secret = ['fake', 'secret', 'for', 'tests', 'only', '0123456789'].join('/');
+    const aws = { VEYRA_OCR: 'textract', AWS_ACCESS_KEY_ID: keyId, AWS_SECRET_ACCESS_KEY: secret };
+    const on = loadConfig({ ...demo, ...aws }, defaults);
+    // Mumbai unless another region is chosen.
+    expect(on.cloudOcr).toMatchObject({ provider: 'textract', region: 'ap-south-1' });
     expect(
-      loadConfig(
-        {
-          ...demo,
-          VEYRA_AI_READER: 'gemini',
-          GEMINI_API_KEY: key,
-          VEYRA_AI_MODEL: 'main-model, backup-model',
-        },
-        defaults,
-      ).ai,
-    ).toMatchObject({ model: 'main-model', backupModels: ['backup-model'] });
-    expect(String(on.ai?.apiKey)).not.toContain(key);
-    expect(JSON.stringify(describeConfig(on))).not.toContain(key);
-    expect(problems({ ...demo, VEYRA_AI_READER: 'gemini' }).problems).toContain(
-      'GEMINI_API_KEY is required when VEYRA_AI_READER is gemini',
+      loadConfig({ ...demo, ...aws, VEYRA_TEXTRACT_REGION: 'ap-south-2' }, defaults).cloudOcr,
+    ).toMatchObject({ region: 'ap-south-2' });
+    expect(on.cloudOcr?.accessKeyId.reveal()).toBe(keyId);
+    for (const shown of [
+      String(on.cloudOcr?.secretAccessKey),
+      JSON.stringify(describeConfig(on)),
+    ]) {
+      expect(shown).not.toContain(secret);
+      expect(shown).not.toContain(keyId);
+    }
+    expect(describeConfig(on).ocr).toBe('textract:ap-south-1');
+    expect(problems({ ...demo, VEYRA_OCR: 'textract' }).problems).toContain(
+      'AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are required when VEYRA_OCR is textract',
+    );
+    expect(problems({ ...PRODUCTION, ...aws }).problems).toContain(
+      'VEYRA_OCR=textract sends scanned pages to AWS: set VEYRA_OCR_ALLOW_PRODUCTION=true only once the client has agreed',
     );
     expect(
-      problems({ ...PRODUCTION, VEYRA_AI_READER: 'gemini', GEMINI_API_KEY: key }).problems,
-    ).toContain(
-      'VEYRA_AI_READER sends invoices to Google: set VEYRA_AI_ALLOW_PRODUCTION=true only once the client has agreed',
+      loadConfig({ ...PRODUCTION, ...aws, VEYRA_OCR_ALLOW_PRODUCTION: 'true' }, defaults).cloudOcr,
+    ).not.toBeNull();
+    // Tesseract (the default) needs no keys.
+    expect(loadConfig({ ...demo, VEYRA_OCR: 'tesseract' }, defaults).cloudOcr).toBeNull();
+  });
+
+  it("the challenge reads in the cloud unless set to local ('ai' is the earlier name)", () => {
+    const on = { ...STAGING, VEYRA_CHALLENGE: 'true' };
+    expect(loadConfig(on, defaults).challenge?.reader).toBe('cloud');
+    expect(loadConfig({ ...on, VEYRA_CHALLENGE_READER: 'ai' }, defaults).challenge?.reader).toBe(
+      'cloud',
+    );
+    expect(loadConfig({ ...on, VEYRA_CHALLENGE_READER: 'local' }, defaults).challenge?.reader).toBe(
+      'local',
     );
   });
 
@@ -292,18 +307,6 @@ describe('configuration: security (Phase 6C)', () => {
     expect(c.database.migrationUrl?.reveal()).toMatch(/^postgres:\/\/owner:/);
     expect(JSON.stringify(c)).not.toMatch(/owner:y/);
   });
-
-  it('the local AI assist stays local unless an operator explicitly allows a remote one', () => {
-    for (const url of ['http://127.0.0.1:11434', 'http://ollama:11434', 'http://10.0.3.4:11434'])
-      loadConfig({ VEYRA_OLLAMA_URL: url }, defaults);
-    expect(problems({ VEYRA_OLLAMA_URL: 'https://ai.example.com' }).problems).toEqual([
-      'VEYRA_OLLAMA_URL must be on this machine or a private network (set VEYRA_OLLAMA_ALLOW_REMOTE=true to send documents elsewhere)',
-    ]);
-    loadConfig(
-      { VEYRA_OLLAMA_URL: 'https://ai.example.com', VEYRA_OLLAMA_ALLOW_REMOTE: 'true' },
-      defaults,
-    );
-  });
 });
 
 describe('configuration: hosted demo (Phase 7C)', () => {
@@ -347,13 +350,13 @@ describe('configuration: hosted demo (Phase 7C)', () => {
 });
 
 describe('the 5 Invoice Challenge settings', () => {
-  it('defaults: 20 a day, 3 per connection, 24 hours after the results, the AI reader if on', () => {
+  it('defaults: 20 a day, 3 per connection, 24 hours after the results, the cloud reader if on', () => {
     const c = loadConfig({ VEYRA_CHALLENGE: 'true' }, defaults);
     expect(c.challenge).toMatchObject({
       dailyLimit: 20,
       perAddressLimit: 3,
       resultsHours: 24,
-      reader: 'ai',
+      reader: 'cloud',
     });
   });
   it('keeps prospects’ documents on Veyrafy’s server when asked', () => {

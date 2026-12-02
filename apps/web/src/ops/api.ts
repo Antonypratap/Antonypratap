@@ -143,6 +143,7 @@ export interface ProcessingDetail {
   usage: UsageReading[];
 }
 export interface Pricing {
+  textractPer1000PagesPaise: Paise;
   aiInputPer1MPaise: Paise;
   aiOutputPer1MPaise: Paise;
   models: Record<string, { inputPer1MPaise: Paise; outputPer1MPaise: Paise }>;
@@ -170,9 +171,9 @@ export interface CentreCost {
   month: { from: string; to: string };
   pricing: Pricing;
   totals: CostBucket;
-  geminiPaise: Paise;
-  documentAi: { pages: number; paise: number; used: boolean };
-  geminiUsagePercent: number | null;
+  cloudReadingPaise: Paise;
+  textractPages: number;
+  cloudReadingPercent: number | null;
   byCustomer: CostBucket[];
   byMethod: CostBucket[];
   byModel: CostBucket[];
@@ -183,11 +184,9 @@ export interface CentreConfig {
   ai: {
     provider: string | null;
     configured: boolean;
-    model: string | null;
-    backupModels: string[];
+    region: string | null;
     reader: string;
     localOcr: boolean;
-    documentAi: boolean;
   };
   confidenceMinBp: number;
   confidenceRange: { min: number; max: number };

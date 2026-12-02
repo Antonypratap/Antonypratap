@@ -108,14 +108,21 @@ That is all. The website never connects to a database, so **do not** give it `DA
 The demo's sample business is a fictional brewery (DEMO.md §10). Nothing needs to be set for it;
 `VEYRA_DEMO_BUSINESS=manufacturing` would switch back to the older steel and parts business.
 
-**The AI reader (optional, demo only for now).** With `VEYRA_AI_READER=gemini` and `GEMINI_API_KEY`
-(from Google AI Studio, added as a Railway variable, never committed or pasted anywhere else), each
-uploaded invoice is read by Gemini. Gemini only copies the printed text; Veyrafy re-parses and checks
-every value, and falls back to the local reader if Gemini cannot be reached. `VEYRA_AI_MODEL` picks
-the model (default `gemini-2.5-pro`); a comma-separated list adds backups (`main-model,backup-model`),
-used at once when the main one is busy. ERP → Business system → *Test the reader* checks them. Because invoices then go to Google, a production instance
-refuses to start with it unless `VEYRA_AI_ALLOW_PRODUCTION=true`, which is set only once that client
-has agreed in writing.
+**The cloud reader for scans (optional).** With `VEYRA_OCR=textract`, `AWS_ACCESS_KEY_ID` and
+`AWS_SECRET_ACCESS_KEY` (an IAM user allowed `textract:DetectDocumentText` and nothing else; the keys
+are added as Railway variables, never committed or pasted anywhere else), images of scanned and
+photographed pages are read by AWS Textract in Mumbai (`VEYRA_TEXTRACT_REGION`, default
+`ap-south-1`). PDFs with their own text are never sent. Textract only returns words and where they
+are; Veyrafy parses and checks every value, and reads any page on its own server (Tesseract) when AWS
+cannot be reached. ERP → Business system → *Test the reader* sends AWS one blank image. Because
+scans then go to AWS, a production instance refuses to start with it unless
+`VEYRA_OCR_ALLOW_PRODUCTION=true`, which is set only once that client has agreed in writing. Set
+the Textract rate (per 1,000 pages) in the Control Centre's cost page to see what it costs.
+
+The Gemini reader and the Ollama assist have been removed: delete `VEYRA_AI_READER`,
+`GEMINI_API_KEY`, `VEYRA_AI_MODEL`, `VEYRA_AI_ALLOW_PRODUCTION`, `VEYRA_OLLAMA_URL`,
+`VEYRA_OLLAMA_MODEL` and `VEYRA_OLLAMA_ALLOW_REMOTE` from any service that still has them (they are
+ignored).
 
 ### 5.3 veyrafy-toit (Toit's real Veyrafy)
 
@@ -352,7 +359,7 @@ In **veyrafy-demo → Variables**, add:
 | `VEYRA_CHALLENGE_RESULTS_HOURS` | `24` (how long invoices are kept after the results are shown) |
 | `VEYRA_CHALLENGE_DAILY_LIMIT` | `20` (new challenges per day, all prospects together; the notify address is told once when it is reached) |
 | `VEYRA_CHALLENGE_PER_ADDRESS` | `3` (new challenges per internet connection per day, so one person cannot use up the day) |
-| `VEYRA_CHALLENGE_READER` | `ai` or `local`: `local` keeps prospects' documents on Veyrafy's server even when the demo reads with Gemini |
+| `VEYRA_CHALLENGE_READER` | `cloud` (default) or `local`: `local` keeps prospects' scans on Veyrafy's server even when the demo reads scans with Textract (`ai` is the earlier name of `cloud`) |
 | `VEYRA_PUBLIC_ORIGIN` | `https://demo.veyrafy.com` (links in the e-mail point here) |
 | `VEYRA_BOOKING_URL` | optional: your booking page, e.g. a Calendly 15-minute link |
 | `VEYRA_CHALLENGE_NOTIFY_EMAIL` | optional: where you are told about completions and walkthrough requests |
@@ -372,11 +379,11 @@ to a new service with its own PostgreSQL and volume and its own address, then po
 challenge address (`CHALLENGE_ADDRESS` in `apps/web/src/site/host.ts`) at it and switch the
 challenge off on the demo. Not done yet; it needs a new domain name and a release.
 
-**Before you switch it on**, decide how invoices are read. If the demo has the AI reader on
-(`VEYRA_AI_READER=gemini`), the prospect is told that Google Gemini reads their documents, and must
-agree to that before uploading. To keep prospects' documents on Veyrafy's own server, leave the
-AI reader off; the local reader is used instead (slower on scans and photos, and less accurate on
-them).
+**Before you switch it on**, decide how invoices are read. If the demo has the cloud reader on
+(`VEYRA_OCR=textract`), the prospect is told that Amazon Web Services (Textract, Mumbai) reads their
+scans, and must agree to that before uploading. To keep prospects' documents on Veyrafy's own
+server, set `VEYRA_CHALLENGE_READER=local`; Tesseract reads scans instead (slower, and less accurate
+on poor scans and photos).
 
 **You should see:**
 - `https://demo.veyrafy.com/5-invoice-challenge` shows the challenge.
@@ -488,7 +495,7 @@ start. Confirm in Railway's current documentation that this is how its health ch
 5. Remove the old key from both variables → **Deploy**.
 6. Keep the old key offline until every backup made before step 4 has expired, then destroy it.
 
-### 16.5 Backups and the AI reader (check, then write down the answer)
+### 16.5 Backups and the cloud reader (check, then write down the answer)
 
 - **Postgres backups** (postgres-toit → Backups): on? How often? How long are they kept? Who can
   restore them? Is the storage encrypted (check Railway's documentation)?
@@ -496,7 +503,9 @@ start. Confirm in Railway's current documentation that this is how its health ch
     Veyrafy).
 - **Volume backups**: they contain only ciphertext, which is useless without the keys. Keep the
   keys out of them.
-- **`VEYRA_AI_READER`** must be absent (or `off`) on veyrafy-toit unless Toit agreed in writing.
-  - On veyrafy-demo: if it was ever `gemini`, every invoice uploaded there was sent to Google.
+- **`VEYRA_OCR`** must be absent (or `tesseract`) on veyrafy-toit unless Toit agreed in writing to
+  scans going to AWS Textract in Mumbai.
+  - On veyrafy-demo: if `VEYRA_AI_READER` was ever `gemini`, every invoice uploaded there while it
+    was on was sent to Google.
   - Real client invoices must never go to the demo (SECURITY.md §21).
 

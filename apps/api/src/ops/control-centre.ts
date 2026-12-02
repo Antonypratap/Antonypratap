@@ -28,7 +28,12 @@ export const PRICING_KEY = 'platform.pricing';
 const Paise = z.number().int().min(0).max(1_000_000_000_000).nullable();
 export const PricingSchema = z
   .object({
-    /** Gemini, per million tokens, in paise. Null: not set (cost shown as "rate not set"). */
+    /**
+     * AWS Textract (the cloud reader for scans), per 1,000 page images, in paise. Null: not set
+     * (cost shown as "rate not set"). Absent in rates saved before Textract.
+     */
+    textractPer1000PagesPaise: Paise.default(null),
+    /** Gemini (earlier readings only), per million tokens, in paise. Null: not set. */
     aiInputPer1MPaise: Paise,
     aiOutputPer1MPaise: Paise,
     /** Per model, when a backup model is priced differently. */
@@ -44,6 +49,7 @@ export const PricingSchema = z
   .strict();
 export type Pricing = z.infer<typeof PricingSchema>;
 export const NO_PRICING: Pricing = {
+  textractPer1000PagesPaise: null,
   aiInputPer1MPaise: null,
   aiOutputPer1MPaise: null,
   models: {},
@@ -66,19 +72,30 @@ export interface ControlCentreDeps {
   commercial: CommercialAdmin;
   users: Users;
   environment: string;
-  aiModels: readonly string[];
+  /** The cloud reader for scans, when configured (never the keys). */
+  cloudOcr: { provider: string; region: string } | null;
   limits: { maxUploadBytes: number; rateLimitsPerMinute: Record<string, number> };
   readiness?: () => Promise<{ status: string; checks: unknown; jobs?: unknown }>;
   /** After a suspension or reactivation (the access check caches the status briefly). */
   suspensionChanged?: () => void;
 }
 
-/** Cost of one reading. AI null: tokens were used but no rate is set for them. */
+/** The model name recorded for readings that used AWS Textract (ai_calls = page images). */
+export const TEXTRACT_MODEL = 'aws-textract';
+
+/**
+ * Cost of one reading's cloud service. Null: it was used but no rate is set for it. Textract is
+ * billed per page image; Gemini (earlier readings) per token.
+ */
 export function costOf(
   u: Pick<UsageRow, 'aiModel' | 'aiCalls' | 'aiInputTokens' | 'aiOutputTokens'>,
   p: Pricing,
 ): { aiPaise: number | null } {
   if (u.aiCalls === 0 && u.aiInputTokens === 0 && u.aiOutputTokens === 0) return { aiPaise: 0 };
+  if (u.aiModel === TEXTRACT_MODEL) {
+    const rate = p.textractPer1000PagesPaise;
+    return { aiPaise: rate === null ? null : Math.round((u.aiCalls * rate) / 1000) };
+  }
   const m = u.aiModel ? p.models[u.aiModel] : undefined;
   const inRate = m?.inputPer1MPaise ?? p.aiInputPer1MPaise;
   const outRate = m?.outputPer1MPaise ?? p.aiOutputPer1MPaise;
@@ -266,11 +283,11 @@ export class ControlCentre {
               section: 'customers',
             });
     }
-    if (pricing.aiInputPer1MPaise === null || pricing.aiOutputPer1MPaise === null)
+    if (this.d.cloudOcr && pricing.textractPer1000PagesPaise === null)
       alerts.push({
         level: 'info',
-        title: 'AI rates not set',
-        detail: 'Set provider rates to see estimated AI cost.',
+        title: 'Textract rate not set',
+        detail: 'Set the AWS Textract rate per 1,000 pages to see what reading scans costs.',
         section: 'cost',
       });
     if (mrr.status === 'price_not_set')
@@ -807,15 +824,18 @@ export class ControlCentre {
       };
     };
     const totals = view(total);
-    const geminiReadings = rows.filter((r) => r.aiCalls > 0).length;
+    const cloudReadings = rows.filter((r) => r.aiCalls > 0).length;
+    const textract = byModel.get(TEXTRACT_MODEL);
     return {
       month,
       pricing,
       totals,
-      geminiPaise: totals.aiPaise,
-      /** No reading in this version uses Document AI (local OCR and Gemini only). */
-      documentAi: { pages: 0, paise: 0, used: false },
-      geminiUsagePercent: rows.length ? Math.round((geminiReadings / rows.length) * 100) : null,
+      /** What cloud reading cost this month (Textract, and Gemini for earlier readings). */
+      cloudReadingPaise: totals.aiPaise,
+      /** Page images read by AWS Textract this month. */
+      textractPages: textract?.aiCalls ?? 0,
+      /** Readings that used a cloud reader at all (the rest were read on Veyrafy's own server). */
+      cloudReadingPercent: rows.length ? Math.round((cloudReadings / rows.length) * 100) : null,
       byCustomer: rows.length
         ? [{ ...view(total), key: this.d.veyra.organizationId, name: org }]
         : [],
@@ -855,17 +875,16 @@ export class ControlCentre {
       this.d.veyra.retentionPolicy(),
       this.d.readiness ? this.d.readiness().catch(() => null) : Promise.resolve(null),
     ]);
-    const models = this.d.aiModels;
+    const cloud = this.d.cloudOcr;
     return {
       environment: this.d.environment,
       ai: {
-        provider: models.length ? 'Google Gemini' : null,
-        configured: models.length > 0,
-        model: models[0] ?? null,
-        backupModels: models.slice(1),
+        /** The cloud reader for scans, or null: everything is read on Veyrafy's own server. */
+        provider: cloud?.provider ?? null,
+        configured: cloud !== null,
+        region: cloud?.region ?? null,
         reader: settings.extractorMode,
         localOcr: true,
-        documentAi: false,
       },
       confidenceMinBp: settings.confidenceMinBp,
       confidenceRange: CONFIDENCE_RANGE,

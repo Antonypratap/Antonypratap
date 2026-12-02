@@ -153,7 +153,7 @@ export function timedOcr(engine: OcrEngine): OcrEngine {
     get version() {
       return engine.version;
     },
-    recognize: (png) => leaf('OCR', () => engine.recognize(png)),
+    recognize: (png, meter) => leaf('OCR', () => engine.recognize(png, meter)),
     close: () => engine.close(),
     warmUp: async () => {
       await engine.warmUp?.();

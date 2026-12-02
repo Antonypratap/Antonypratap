@@ -698,7 +698,7 @@ Veyrafy now reads real invoice documents (PDF, JPEG, PNG) locally and for free, 
 | Part | Where | Notes |
 |---|---|---|
 | Extraction contract | `packages/shared/src/schemas/extraction.ts` | Every field is `{ value, confidenceBp, evidence, source }`; the result names its extractor. New fields: `vendorPan`, `billingAddress`, `shipToAddress`, `cessPaise`, line `discountPaise`, `lineTotalPaise`. |
-| Local extractor | `packages/extractor/src/local/` | `pdf.ts` (pdf.js text layer; page image of scans), `ocr.ts` (tesseract.js, English model from npm), `image.ts` (header size checks, decode, rule removal), `layout.ts` (positioned segments), `parse.ts` (deterministic invoice parser), `ollama.ts` (optional assist), `local-extractor.ts`. |
+| Local extractor | `packages/extractor/src/local/` | `pdf.ts` (pdf.js text layer; page image of scans), `ocr.ts` (tesseract.js, English model from npm), `image.ts` (header size checks, decode, rule removal), `layout.ts` (positioned segments), `parse.ts` (deterministic invoice parser), `textract.ts` (optional AWS Textract OCR and its Tesseract fallback, §23), `tax-row.ts`, `local-extractor.ts`. (`ollama.ts` was removed in §23.) |
 | Demo routing | `packages/extractor/src/routed.ts` | Demo only: `fixtures/invoices/` sample files (recognised by SHA-256) keep their scripted reading; all other files are read for real. |
 | Storage | `extracted_fields.method` (migration `0002_extraction_method`); `extractions.extractor_id/version` from the result | Per-field read method; the full reading stays in `extractions.raw_json`. |
 | API | `POST /documents` (unchanged route) · `GET /documents/:id` now adds `failureReason` and `extraction: { extractor, version, pages, methods, warnings, readAt }` | Processing stays a background job on the existing SQLite `jobs` table. |
@@ -958,3 +958,18 @@ security, migration, rollback and limitations: **docs/ERP-API.md**.
 - **IMPLEMENTATION DECISION** The built-in records and the API connection are switched explicitly by the admin (`switchableErp`); switching changes no record on either side. Demo mode always uses the built-in records.
 - **TECHNICAL CONSTRAINT** `findPurchaseInvoice` returns a `RecordedPurchaseInvoice` (identity, date, total possibly unknown): a bill the ERP booked itself has no Veyrafy invoice and may carry no lines.
 
+
+## 23. Reading scans in the cloud (AWS Textract)
+
+Scanned PDF pages and photos can be read by AWS Textract instead of Tesseract (`VEYRA_OCR=textract`).
+Textract plugs into the existing `OcrEngine` port, so everything after OCR is the same for both
+engines: rotation, deskew and rule removal happen first, Textract's words become the same
+`OcrLine`s, and the same parser, second look and checks decide every value. The earlier Gemini
+reader and Ollama assist are removed.
+
+- **IMPLEMENTATION DECISION** OCR only, not "AI extraction": Textract's `DetectDocumentText` returns words and their boxes, never values. Nothing it returns is trusted as an invoice value until Veyrafy's own parser reads it from the words, so the "FAILED only for proven differences" rule is unchanged.
+- **IMPLEMENTATION DECISION** `FallbackOcr(primary, fallback)`: any page AWS cannot read (timeout after 30 s, throttling, bad keys, an image over 10 MB) is read by Tesseract on our own server. The reading carries a warning and the invoice's history says so; no invoice waits on AWS.
+- **IMPLEMENTATION DECISION** One `OcrMeter` per document counts page images AWS answered (`cloudCalls`) and pages that fell back (`fallbacks`). A reading that used AWS records `diagnostics.readers` `[…, 'textract']` and `diagnostics.ai = { model: 'aws-textract', calls }`, which become `processing_usage.ai_model` / `ai_calls`. The Control Centre prices them with `textractPer1000PagesPaise` (not set until the owner sets it; nothing is assumed). Earlier Gemini readings keep their token pricing.
+- **IMPLEMENTATION DECISION** Only page images leave the server; PDFs with a text layer never do. Region defaults to `ap-south-1` (Mumbai) so Indian clients' pages stay in India. Production refuses it without `VEYRA_OCR_ALLOW_PRODUCTION=true` (the client's written agreement). The 5 Invoice Challenge names "Amazon Web Services (Textract, Mumbai)" at consent, or reads locally with `VEYRA_CHALLENGE_READER=local`. The Client Invoice Verification API always reads locally.
+- **IMPLEMENTATION DECISION** `POST /api/v1/reader/check` sends AWS one blank 64×64 image and explains any AWS error in plain words (keys not accepted, missing `textract:DetectDocumentText` permission, throttling, unreachable).
+- **TECHNICAL CONSTRAINT** The second look re-reads small crops of unsure values; with Textract each crop is a billed page image. Field `source` stays `tesseract` ("read by OCR") for both engines; `extractor.version` names the engine (`1+textract-<sdk version>`).

@@ -17,11 +17,23 @@ export interface OcrLine {
   words: OcrWord[];
 }
 
-/** The OCR port used by the local extractor (Tesseract here; a fake in unit tests). */
+/**
+ * What reading one document cost outside Veyrafy's own server: calls to a cloud OCR service, and
+ * how many times that service could not be used and the page was read on our own server instead.
+ * One meter per document; engines that run locally never touch it.
+ */
+export interface OcrMeter {
+  cloudCalls: number;
+  fallbacks: number;
+}
+
+export const newOcrMeter = (): OcrMeter => ({ cloudCalls: 0, fallbacks: 0 });
+
+/** The OCR port used by the local extractor (Tesseract or AWS Textract; a fake in unit tests). */
 export interface OcrEngine {
   readonly name: string;
   readonly version: string;
-  recognize(png: Uint8Array): Promise<OcrLine[]>;
+  recognize(png: Uint8Array, meter?: OcrMeter): Promise<OcrLine[]>;
   close(): Promise<void>;
   /** Starts the engine ahead of the first document (optional). */
   warmUp?(): Promise<void>;

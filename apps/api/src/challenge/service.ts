@@ -69,7 +69,7 @@ export interface ChallengeServiceOptions {
   resultsHours?: number;
   /** New challenges per internet address per UTC day (one person cannot use up the day). */
   perAddressLimit?: number;
-  /** The reading service named to prospects ("Google Gemini"), or null: local reading only. */
+  /** The reading service named to prospects ("Amazon Web Services (Textract, Mumbai)"), or null: local reading only. */
   aiProvider: string | null;
   /** Where links in e-mails point (https://challenge.veyrafy.com). */
   publicOrigin: string | null;

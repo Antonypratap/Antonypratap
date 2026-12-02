@@ -7,10 +7,11 @@ import type { createApp } from '../app';
 import { DEMO_NOW } from '../test/harness';
 import { createTestApp } from '../test/app';
 import { testSession } from '../test/auth';
+import { scriptedExtractor, type ScriptedReading } from '../test/scripted-reading';
 
 /**
  * The receipt check end to end: the ERP's own goods-receipt JSON export is imported, an invoice
- * is read (a fake AI reading), matched to its record by invoice number and supplier, and compared
+ * is read (a scripted reading), matched to its record by invoice number and supplier, and compared
  * value by value. Every party, number and amount here is made up; the JSON has the same shape as
  * the ERP's export.
  */
@@ -70,8 +71,8 @@ function erpExport(opts: { rate?: string; pdf?: string } = {}) {
 }
 
 const p = (printed: string) => ({ printed, page: 1 });
-/** What the (fake) AI reads on the invoice. */
-let reading: Record<string, unknown>;
+/** What is printed on the invoice, as the (scripted) reader reads it. */
+let reading: ScriptedReading;
 const invoiceReading = (
   rate = '18.50',
   amount = '37,000.00',
@@ -104,10 +105,6 @@ const invoiceReading = (
     },
   ],
 });
-const fetch = (async () =>
-  new Response(
-    JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(reading) }] } }] }),
-  )) as unknown as typeof globalThis.fetch;
 
 type App = Awaited<ReturnType<typeof createApp>>;
 let app: App;
@@ -121,7 +118,7 @@ beforeAll(async () => {
     allowFixtureExtractor: false,
     nodeEnv: 'test',
     clock: () => DEMO_NOW,
-    ai: { apiKey: 'test-key-0123456789abcdef', model: 'gemini-test', fetch },
+    documentExtractor: scriptedExtractor(() => reading),
   });
   app.runner.stop();
 });
@@ -157,7 +154,7 @@ const detail = async (id: string) =>
   (
     await app.server.inject({ method: 'GET', url: `/api/v1/invoices/${id}` })
   ).json<ApiInvoiceDetail>();
-/** Uploads an invoice file (synthetic; the fake AI reading above is what it "says"). */
+/** Uploads an invoice file (synthetic; the scripted reading above is what it "says"). */
 async function upload(name: string): Promise<string> {
   const boundary = '----veyra-receipt-test';
   const payload = Buffer.concat([

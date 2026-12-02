@@ -112,10 +112,11 @@ export function PrivacyNotice() {
       <h3>Who reads the documents</h3>
       <p>
         Your invoices are read and checked on Veyrafy’s servers. If, before you upload, the
-        challenge tells you that <strong>Google Gemini</strong> reads the documents, they are also
-        sent to Google’s Gemini service for reading, under Google’s terms for that service; it
-        returns what is printed and Veyrafy checks every value itself. If it does not say so, no AI
-        service outside Veyrafy reads them.
+        challenge tells you that <strong>Amazon Web Services (Textract, Mumbai)</strong> reads the
+        documents, images of scanned or photographed pages are also sent to AWS Textract in its
+        Mumbai region, in India, for reading, under AWS’s terms for that service. It returns only
+        the words it sees and where they are; Veyrafy reads and checks every value itself. PDFs with
+        their own text are never sent. If it does not say so, no service outside Veyrafy reads them.
       </p>
       <h3>How long we keep it</h3>
       <ul>
@@ -164,7 +165,10 @@ export function PrivacyNotice() {
       <ul>
         <li>Our hosting provider (Railway), which runs Veyrafy’s servers and database.</li>
         <li>Our e-mail delivery provider (Resend), which sends the report e-mail.</li>
-        <li>Google (Gemini), only when named to you before you upload, as above.</li>
+        <li>
+          Amazon Web Services (Textract, Mumbai region), only when named to you before you upload,
+          as above.
+        </li>
       </ul>
       <p>
         These providers may process information outside India. They act on our instructions only.

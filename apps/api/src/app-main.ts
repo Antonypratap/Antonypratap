@@ -51,12 +51,11 @@ try {
     demoBusiness: config.demoBusiness,
     allowFixtureExtractor: config.allowFixtureExtractor,
     nodeEnv: process.env.NODE_ENV,
-    ollama: config.ollama,
-    ai: config.ai
+    cloudOcr: config.cloudOcr
       ? {
-          apiKey: config.ai.apiKey.reveal(),
-          model: config.ai.model,
-          backupModels: config.ai.backupModels,
+          region: config.cloudOcr.region,
+          accessKeyId: config.cloudOcr.accessKeyId.reveal(),
+          secretAccessKey: config.cloudOcr.secretAccessKey.reveal(),
         }
       : null,
     sheets: {
@@ -72,7 +71,7 @@ try {
       maxAgeMinutes: config.erpApi.maxAgeMinutes,
       sampleErp: config.erpApi.sampleErp,
     },
-    // Several invoices are read at once (the AI or OCR); checking and recording stay serial.
+    // Several invoices are read at once (OCR, here or in the cloud); checking and recording stay serial.
     readAhead: 3,
     log,
     limits: config.limits,

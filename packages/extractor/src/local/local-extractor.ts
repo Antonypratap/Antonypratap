@@ -5,15 +5,15 @@ import { skewNote, straighten } from './deskew';
 import { secondLook } from './second-look';
 import { rotationNote, uprightGray } from './orientation';
 import { wordsToSegments, type PageText } from './layout';
-import type { OllamaAssist } from './ollama';
-import { TesseractOcr, type OcrEngine } from './ocr';
+import { newOcrMeter, TesseractOcr, type OcrEngine } from './ocr';
 import { parseInvoice } from './parse';
 
 export interface LocalExtractorOptions {
-  /** Defaults to Tesseract (tesseract.js). Tests may pass a fake engine. */
+  /**
+   * Defaults to Tesseract (tesseract.js). AWS Textract (behind a Tesseract fallback) when
+   * configured. Tests may pass a fake engine.
+   */
   ocr?: OcrEngine;
-  /** Optional local Ollama assist, grounded in the document text. Off unless configured. */
-  ollama?: OllamaAssist | null;
 }
 
 /** What the file is, from its bytes: never from its name or a client-supplied MIME type. */
@@ -40,9 +40,9 @@ export function sniffDocument(
  * The real, local document extractor (Phase 3D). Free and offline:
  *
  * - PDF with a text layer → the text is read exactly (`pdf_text`).
- * - Scanned PDF pages, PNG and JPEG → Tesseract OCR (`tesseract`), after removing table rules.
- * - Optionally, a local Ollama model may propose values for fields the parser left empty, but
- *   only values that appear verbatim in the document text, at low confidence (`ollama`).
+ * - Scanned PDF pages, PNG and JPEG → OCR after removing table rules: Tesseract on Veyrafy's own
+ *   server, or AWS Textract when configured (with Tesseract as its fallback). Either way only the
+ *   words and their positions come back; Veyrafy parses and checks every value itself.
  *
  * The result is a proposal. The workflow validates it with `ExtractionResultSchema`, and the
  * deterministic core decides what is usable; nothing here matches, creates or approves anything.
@@ -51,11 +51,9 @@ export class LocalDocumentExtractor implements Extractor {
   readonly id = 'local_ocr' as const;
   readonly version = '1';
   readonly #ocr: OcrEngine;
-  readonly #ollama: OllamaAssist | null;
 
   constructor(options: LocalExtractorOptions = {}) {
     this.#ocr = options.ocr ?? new TesseractOcr();
-    this.#ollama = options.ollama ?? null;
   }
 
   async isAvailable(): Promise<{ ok: true }> {
@@ -103,10 +101,25 @@ export class LocalDocumentExtractor implements Extractor {
     let pages: PageText[];
     const warnings: string[] = [];
     let images = new Map<number, Gray>();
-    const diagnostics = { readers: [this.id], textPages: 0, imagePages: 0, rendered: false };
+    const diagnostics: {
+      readers: string[];
+      textPages: number;
+      imagePages: number;
+      rendered: boolean;
+      ai?: { model: string; calls: number; inputTokens: number; outputTokens: number };
+    } = { readers: [this.id], textPages: 0, imagePages: 0, rendered: false };
+    // One meter per document: the cloud reader's calls (billed per page image) and fallbacks.
+    const meter = newOcrMeter();
+    const engine = this.#ocr;
+    const ocr: OcrEngine = {
+      name: engine.name,
+      version: engine.version,
+      recognize: (png) => engine.recognize(png, meter),
+      close: () => engine.close(),
+    };
     if (mime === 'application/pdf') {
       const { readPdf } = await import('./pdf');
-      const read = await readPdf(bytes, this.#ocr);
+      const read = await readPdf(bytes, ocr);
       pages = read.pages;
       images = read.images;
       warnings.push(...read.warnings);
@@ -120,22 +133,29 @@ export class LocalDocumentExtractor implements Extractor {
       if (level.skewDeg) warnings.push(skewNote(1, level.skewDeg));
       const image = removeRules(level.image);
       images.set(1, image);
-      const lines = await this.#ocr.recognize(encodePng(image));
+      const lines = await ocr.recognize(encodePng(image));
       pages = [{ page: 1, segments: wordsToSegments(lines, 1) }];
       warnings.push('Read by OCR.');
       diagnostics.imagePages = 1;
     }
     const parsed = parseInvoice(pages);
     warnings.push(...parsed.warnings);
-    const looked = await secondLook(parsed.header, images, this.#ocr);
+    const looked = await secondLook(parsed.header, images, ocr);
     if (looked) warnings.push(looked);
-    let { header, lines } = parsed;
-    if (this.#ollama) {
-      const assisted = await this.#ollama.fill({ header, lines }, pages);
-      header = assisted.header;
-      lines = assisted.lines;
-      warnings.push(...assisted.warnings);
+    const { header, lines } = parsed;
+    if (meter.cloudCalls > 0) {
+      diagnostics.readers.push('textract');
+      diagnostics.ai = {
+        model: 'aws-textract',
+        calls: meter.cloudCalls,
+        inputTokens: 0,
+        outputTokens: 0,
+      };
     }
+    if (meter.fallbacks > 0)
+      warnings.push(
+        `The cloud reader was unavailable for ${meter.fallbacks === 1 ? 'one image' : `${meter.fallbacks} images`}, so ${meter.fallbacks === 1 ? 'it was' : 'they were'} read on Veyrafy's own server instead.`,
+      );
     return ExtractionResultSchema.parse({
       extractor: { id: this.id, version: `${this.version}+${this.#ocr.name}-${this.#ocr.version}` },
       header,

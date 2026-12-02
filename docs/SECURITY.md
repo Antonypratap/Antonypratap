@@ -34,7 +34,7 @@ Words used precisely:
  Browser ──HTTPS──▶ Reverse proxy (TLS, edge limits) ──▶ Veyrafy API ──▶ PostgreSQL
  (untrusted)          deployment responsibility          │   │   └──▶ Document storage (local disk)
                                                          │   └──────▶ ERP connector ──▶ ERP
-                                                         └──────────▶ Ollama (optional, local)
+                                                         └──────────▶ AWS Textract (optional, Mumbai)
 ```
 
 1. **Browser → API.** Everything from the browser is untrusted: bodies, files, headers, cookies.
@@ -46,8 +46,8 @@ Words used precisely:
    ids. No web server serves the storage folder.
 4. **API → ERP.** Only the ERP connector talks to the ERP, and only the connector will hold ERP
    credentials (section 11). The ERP's answers are untrusted input to Veyrafy's rules.
-5. **API → extractor/AI.** Document text goes to the local extractor and, if configured, to Ollama.
-   What comes back is untrusted (section 12).
+5. **API → extractor/OCR.** Documents are read by the local extractor. If configured, images of
+   scanned pages also go to AWS Textract. What comes back is untrusted (section 12).
 6. **Operator.** Whoever holds shell or secret-store access is fully trusted. That trust is outside
    what the application can control.
 
@@ -377,44 +377,39 @@ purchase register (ARCHITECTURE.md §21).
 
 ## 12. AI and Document Data Handling
 
-Veyrafy reads invoices with AI-assisted extraction. Where document data goes depends on the
-configuration:
+Where document data goes depends on the configuration:
 
 **LOCAL PROCESSING (default; the only mode Veyrafy ships with)**
 
 - **pdf.js** (text layer) and **Tesseract** (OCR, WebAssembly, bundled English model) run inside
   the API process. Nothing is downloaded at run time and nothing leaves the host.
-- **Ollama** (optional, off unless `VEYRA_OLLAMA_URL` is set) is a model on the same machine or
-  private network.
-  - It receives the document's extracted text for fields the parser could not find.
-  - The configuration **refuses** an Ollama URL that is not loopback or private (RFC 1918,
-    unique-local, `localhost`, single-label, `.local` or `.internal` names), unless
-    `VEYRA_OLLAMA_ALLOW_REMOTE=true`.
 - **FixtureExtractor** returns scripted readings of the demo's sample invoices. It is for tests
   and demos only; production refuses it at startup.
 
-**EXTERNAL PROCESSING (Gemini; off unless configured)**
+**EXTERNAL PROCESSING (AWS Textract for scans; off unless configured)**
 
-- With `VEYRA_AI_READER=gemini` and `GEMINI_API_KEY`, each uploaded invoice (the original file, or
-  its pages as images) is sent to Google's Gemini API to be read. That **sends the whole invoice
-  off the host**: supplier and buyer names, GSTINs, PAN, bank details, amounts.
-- It is for the demo only by default: a production instance refuses to start with it unless
-  `VEYRA_AI_ALLOW_PRODUCTION=true`, set only after that client agreed in writing.
-- Use a **paid** (billing-enabled) Gemini API key. Check Google's current Gemini API terms for how
-  paid and free usage data is handled before sending real invoices.
-- The key is a secret: Railway variables only, never in Git, logs or chat. Restrict it in Google
-  Cloud to the Generative Language API, and set a budget alert.
-- The request carries the key in a header, never the URL. Google's error messages are logged
-  (they never contain the key or the document); people see plain wording only.
-- A busy or failing AI service never loses an invoice: the local reader reads it instead.
-- An Ollama URL that is not local requires the explicit `VEYRA_OLLAMA_ALLOW_REMOTE=true`, which
-  also sends invoice text off the host.
+- With `VEYRA_OCR=textract`, images of scanned and photographed pages (after straightening and
+  removing table rules) are sent to AWS Textract's `DetectDocumentText` in `VEYRA_TEXTRACT_REGION`
+  (default `ap-south-1`, Mumbai, so pages stay in India). Those images **show everything printed**:
+  supplier and buyer names, GSTINs, PAN, bank details, amounts. PDFs with their own text layer are
+  never sent.
+- A production instance refuses to start with it unless `VEYRA_OCR_ALLOW_PRODUCTION=true`, set only
+  after that client agreed in writing.
+- Textract's synchronous API does not keep the document; check AWS's current terms and opt the
+  account out of AWS AI-service content use (an organization AI opt-out policy) before real
+  invoices are sent.
+- The keys belong to an IAM user whose only permission is `textract:DetectDocumentText`. They are
+  secrets: Railway variables only, never in Git, logs or chat. Set an AWS budget alert.
+- AWS error names and messages are logged (they never contain the keys or the document); people see
+  plain wording only.
+- A busy or failing AWS never loses an invoice: the page is read on Veyrafy's own server instead,
+  and the invoice's history says so.
+- AWS returns only words and their positions. Veyrafy's own parser reads every value from them, as
+  for Tesseract.
 
 **Model output is untrusted.**
 
 - Every extracted value carries its source.
-- Ollama may only fill fields the parser found nothing for, only by quoting text printed on the
-  document. Its confidence is capped at 0.50, so a person always confirms it.
 - The deterministic rules decide, with no tolerance and no guessing, and a person answers what is
   unclear (ARCHITECTURE §15).
 
@@ -597,14 +592,13 @@ Each item must be done and checked before a real customer's data goes in:
       accounts.
 - [ ] Backups are encrypted, access-restricted, and a restore was tested this month.
 - [ ] Log shipping destination reviewed (logs are redacted but contain ids and routes).
-- [ ] Ollama, if used, is local (no `VEYRA_OLLAMA_ALLOW_REMOTE`), unless the customer agreed in
-      writing.
 - [ ] Retention period agreed with the customer (section 18), and backup retention known.
 - [ ] Data keys generated, set (`VEYRA_DATA_KEYS`, `VEYRA_DATA_KEY_ACTIVE`) and backed up offline
       apart from data backups; existing files encrypted with `security:encrypt-existing`; then
       `VEYRA_ENCRYPT_REQUIRE=true` (section 23).
 - [ ] `VEYRA_SECRETS_KEY` set and backed up the same way, if the ERP API connection is used.
-- [ ] `VEYRA_AI_READER` is off, unless the customer agreed in writing to documents going to Google.
+- [ ] `VEYRA_OCR` is `tesseract` (or unset), unless the customer agreed in writing to scans going
+      to AWS Textract in Mumbai.
 - [ ] `npm run audit:deps` passes on the release commit.
 - [ ] Incident contacts and the procedures in section 19 are known to whoever operates the service.
 - [ ] Remaining risks (section 21) reviewed and accepted by the customer where they apply.
@@ -666,7 +660,7 @@ These are known and **not** addressed by Phase 6C:
 | Encrypting existing data: dry run changes nothing, verified encryption, database-held invoices moved out, idempotent re-run, key rotation of files and credentials, checksum mismatch left untouched, counts-only report and audit | `apps/api/src/security/encrypt-existing.test.ts` |
 | ERP credentials: encryption, tampering, rotation with previous keys, re-encryption | `apps/api/src/erp-api/secrets.test.ts`, `src/erp-api/sync.test.ts` |
 | What deletion removes from a reading | `apps/api/src/workflow/redact.test.ts` |
-| Configuration: secrets wrapped, cookie/origin/session rules, DB TLS, Ollama locality | `apps/api/src/config.test.ts` |
+| Configuration: secrets wrapped, cookie/origin/session rules, DB TLS, cloud reader agreement | `apps/api/src/config.test.ts` |
 | Least-privilege database role | `apps/api/src/db/least-privilege.test.ts` |
 | Browser: PIN checked by the server, CSRF token in memory only, no web storage or URL tokens | `apps/web/src/access/session.test.ts` |
 

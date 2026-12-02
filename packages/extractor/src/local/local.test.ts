@@ -7,7 +7,6 @@ import { checkImageSize, imageSize } from './image';
 import type { PageText, Segment } from './layout';
 import { LocalDocumentExtractor, sniffDocument } from './local-extractor';
 import { PDFJS_WASM_DIR, PDFJS_WASM_FILES, pdfDecodersAvailable } from './pdf';
-import { OLLAMA_MAX_CONFIDENCE_BP, OllamaAssist } from './ollama';
 import { parseAmount, parseDate, parseInvoice } from './parse';
 
 const DOCS = new URL('../../../../fixtures/documents/', import.meta.url);
@@ -337,46 +336,6 @@ describe('real documents (fixtures/documents): what is confident is correct', ()
     const r = await read('D06-unreadable-total.pdf');
     expect(r.header.totalPaise.value).toBeNull();
     expect(r.header.taxablePaise.value).toBe(1_125_000);
-  });
-});
-
-describe('optional Ollama assist: grounded, capped, never decisive', () => {
-  const pages: PageText[] = [minimalPage([seg('Ref: KTH-9999 dated 26/09/2026', 300, 40)])];
-  const base = parseInvoice(pages);
-  const ollama = (response: unknown, ok = true) =>
-    new OllamaAssist({
-      baseUrl: 'http://127.0.0.1:11434',
-      model: 'test',
-      fetch: (async () =>
-        ({
-          ok,
-          status: ok ? 200 : 500,
-          json: async () => ({ response: JSON.stringify(response) }),
-        }) as Response) as typeof fetch,
-    });
-
-  it('a quoted value printed on the document is proposed below the threshold, marked ollama', async () => {
-    const r = await ollama({ invoiceNumber: 'KTH-9999', invoiceDate: '26/09/2026' }).fill(
-      base,
-      pages,
-    );
-    expect(r.header.invoiceNumber).toMatchObject({ value: 'KTH-9999', source: 'ollama' });
-    expect(r.header.invoiceNumber.confidenceBp).toBeLessThanOrEqual(OLLAMA_MAX_CONFIDENCE_BP);
-    expect(r.header.invoiceDate.value).toBe('2026-09-26');
-  });
-
-  it('a value that is not printed is discarded (no invention)', async () => {
-    const r = await ollama({ invoiceNumber: 'KTH-1234', totalPaise: '9,999.00' }).fill(base, pages);
-    expect(r.header.invoiceNumber.value).toBeNull();
-    expect(r.header.totalPaise.value).toBeNull();
-  });
-
-  it('fields the parser found (or found ambiguous) are never touched; failures only warn', async () => {
-    const r = await ollama({ vendorName: 'Someone Else Ltd' }).fill(base, pages);
-    expect(r.header.vendorName.value).toBe('Shakti Steel Suppliers Pvt Ltd');
-    const down = await ollama({}, false).fill(base, pages);
-    expect(down.header).toEqual(base.header);
-    expect(down.warnings.join(' ')).toMatch(/not available/);
   });
 });
 

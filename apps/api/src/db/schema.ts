@@ -856,7 +856,7 @@ export const challenges = pgTable(
     gstin: text('gstin'),
     /** When the prospect agreed to how their invoices are processed and kept. */
     consentAt: isoTimestamp('consent_at').notNull(),
-    /** The reading service named to the prospect at consent ("Google Gemini"), or null: none. */
+    /** The reading service named to the prospect at consent ("Amazon Web Services (Textract, Mumbai)"), or null: none. */
     aiProvider: text('ai_provider'),
     invoicesSubmitted: integer('invoices_submitted').notNull().default(0),
     invoicesProcessed: integer('invoices_processed').notNull().default(0),

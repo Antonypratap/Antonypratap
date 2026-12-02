@@ -417,7 +417,7 @@ function Overview() {
           to={`${href('processing')}`}
         />
         <Tile
-          label="AI cost this month"
+          label="Cloud reading cost this month"
           value={inr(o.cost.aiPaise)}
           note="Estimate · internal only"
           to={href('cost')}
@@ -1150,13 +1150,13 @@ function ReadingTable({
             {withInvoice && <th>Invoice</th>}
             <th>Method</th>
             <th className={styles.num}>Pages</th>
-            <th>Gemini model</th>
+            <th>Cloud service</th>
             <th className={styles.num}>Calls</th>
             <th className={styles.num}>Input tokens</th>
             <th className={styles.num}>Output tokens</th>
             <th className={styles.num}>Duration</th>
             <th className={styles.num}>Size</th>
-            <th className={styles.num}>AI cost</th>
+            <th className={styles.num}>Cloud cost</th>
           </tr>
         </thead>
         <tbody>
@@ -1239,16 +1239,15 @@ function Cost() {
         <>
           {data.totals.unpricedReadings > 0 && (
             <p className={styles.notice} role="status">
-              {data.totals.unpricedReadings} reading(s) used AI with no rate set: AI cost is shown
-              as &ldquo;Rate not set&rdquo; until you set provider rates below.
+              {data.totals.unpricedReadings} reading(s) used a cloud reader with no rate set: their
+              cost is shown as &ldquo;Rate not set&rdquo; until you set the rates below.
             </p>
           )}
           <div className={styles.tiles}>
-            <Tile label="AI cost (Gemini)" value={inr(data.geminiPaise)} />
             <Tile
-              label="Document AI cost"
-              value={inr(data.documentAi.paise)}
-              note="Not used by this version"
+              label="Reading scans (AWS Textract)"
+              value={inr(data.cloudReadingPaise)}
+              note={`${num(data.textractPages)} page images`}
             />
             <Tile label="Infrastructure estimate" value={inr(data.totals.infrastructurePaise)} />
             <Tile label="Total estimated cost" value={inr(data.totals.totalPaise)} />
@@ -1259,24 +1258,15 @@ function Cost() {
               note={`${data.totals.readings} readings · ${num(data.totals.pages)} pages`}
             />
             <Tile
-              label="Gemini usage"
-              value={pct(data.geminiUsagePercent)}
-              note="Readings that called Gemini"
-            />
-            <Tile
-              label="Gemini tokens"
-              value={num(data.totals.aiInputTokens + data.totals.aiOutputTokens)}
-              note={`${num(data.totals.aiInputTokens)} in · ${num(data.totals.aiOutputTokens)} out · ${data.totals.aiCalls} calls`}
+              label="Read in the cloud"
+              value={pct(data.cloudReadingPercent)}
+              note="Readings that sent pages to AWS; the rest were read on our own server"
             />
           </div>
           <CostTable title="Cost by customer" rows={data.byCustomer} first="Customer" />
           <CostTable title="Cost by processing method" rows={data.byMethod} first="Method" />
-          <CostTable title="Gemini usage by model" rows={data.byModel} first="Model" />
-          <PricingForm
-            pricing={data.pricing}
-            models={data.byModel.map((m) => m.key)}
-            onDone={reload}
-          />
+          <CostTable title="Cloud reading by service" rows={data.byModel} first="Service" />
+          <PricingForm pricing={data.pricing} onDone={reload} />
           <section aria-labelledby="ledger-title">
             <h2 id="ledger-title" className={styles.h2}>
               Latest readings (per invoice)
@@ -1352,29 +1342,10 @@ const toPaise = (text: string): Paise | undefined => {
 };
 const toRupees = (v: Paise) => (v === null ? '' : (v / 100).toFixed(2));
 
-function PricingForm({
-  pricing,
-  models,
-  onDone,
-}: {
-  pricing: Pricing;
-  models: string[];
-  onDone: () => void;
-}) {
-  const allModels = [...new Set([...Object.keys(pricing.models), ...models])];
+function PricingForm({ pricing, onDone }: { pricing: Pricing; onDone: () => void }) {
   const [v, setV] = useState({
-    aiIn: toRupees(pricing.aiInputPer1MPaise),
-    aiOut: toRupees(pricing.aiOutputPer1MPaise),
+    textract: toRupees(pricing.textractPer1000PagesPaise),
     infra: toRupees(pricing.infrastructurePerInvoicePaise),
-    models: Object.fromEntries(
-      allModels.map((m) => [
-        m,
-        {
-          in: toRupees(pricing.models[m]?.inputPer1MPaise ?? null),
-          out: toRupees(pricing.models[m]?.outputPer1MPaise ?? null),
-        },
-      ]),
-    ) as Record<string, { in: string; out: string }>,
   });
   const [reason, setReason] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -1401,30 +1372,18 @@ function PricingForm({
       onSubmit={(ev) => {
         ev.preventDefault();
         const parsed = {
-          aiInputPer1MPaise: toPaise(v.aiIn),
-          aiOutputPer1MPaise: toPaise(v.aiOut),
+          textractPer1000PagesPaise: toPaise(v.textract),
           infrastructurePerInvoicePaise: toPaise(v.infra),
         };
-        const modelRates = Object.entries(v.models)
-          .map(([m, r]) => [m, toPaise(r.in), toPaise(r.out)] as const)
-          .filter(([, i, o]) => i !== null || o !== null);
-        if (
-          Object.values(parsed).some((x) => x === undefined) ||
-          modelRates.some(([, i, o]) => i === undefined || o === undefined)
-        ) {
+        if (Object.values(parsed).some((x) => x === undefined)) {
           setProblem('Enter rupee amounts with at most two decimals, or leave a rate empty.');
           return;
         }
+        // The Gemini rates of earlier readings are kept as they are, so those stay priced.
         const next: Pricing = {
-          aiInputPer1MPaise: parsed.aiInputPer1MPaise ?? null,
-          aiOutputPer1MPaise: parsed.aiOutputPer1MPaise ?? null,
+          ...pricing,
+          textractPer1000PagesPaise: parsed.textractPer1000PagesPaise ?? null,
           infrastructurePerInvoicePaise: parsed.infrastructurePerInvoicePaise ?? null,
-          models: Object.fromEntries(
-            modelRates.map(([m, i, o]) => [
-              m,
-              { inputPer1MPaise: i ?? null, outputPer1MPaise: o ?? null },
-            ]),
-          ),
         };
         setBusy(true);
         setProblem(null);
@@ -1446,40 +1405,9 @@ function PricingForm({
         the audit log.
       </p>
       <div className={styles.inline}>
-        {field('Gemini input', v.aiIn, (s) => setV({ ...v, aiIn: s }), 'per 1M tokens')}
-        {field('Gemini output', v.aiOut, (s) => setV({ ...v, aiOut: s }), 'per 1M tokens')}
+        {field('AWS Textract', v.textract, (s) => setV({ ...v, textract: s }), 'per 1,000 pages')}
         {field('Infrastructure', v.infra, (s) => setV({ ...v, infra: s }), 'per invoice')}
       </div>
-      {allModels.length > 0 && (
-        <>
-          <p className={styles.muted}>Per model (optional; overrides the rates above):</p>
-          {allModels.map((m) => (
-            <div key={m} className={styles.inline}>
-              <span className={styles.mono}>{m}</span>
-              {field(
-                'Input',
-                v.models[m]?.in ?? '',
-                (s) =>
-                  setV({
-                    ...v,
-                    models: { ...v.models, [m]: { in: s, out: v.models[m]?.out ?? '' } },
-                  }),
-                'per 1M',
-              )}
-              {field(
-                'Output',
-                v.models[m]?.out ?? '',
-                (s) =>
-                  setV({
-                    ...v,
-                    models: { ...v.models, [m]: { in: v.models[m]?.in ?? '', out: s } },
-                  }),
-                'per 1M',
-              )}
-            </div>
-          ))}
-        </>
-      )}
       <div className={styles.inline}>
         <label className={styles.field}>
           <span>Reason (required, recorded)</span>
@@ -1882,25 +1810,21 @@ function Config() {
       <div className={styles.configGrid}>
         <section className={styles.panel} aria-labelledby="ai-title">
           <h2 id="ai-title" className={styles.h2}>
-            AI reading
+            Reading scans
           </h2>
           <dl className={styles.dl}>
-            <dt>Provider</dt>
-            <dd>{c.ai.provider ?? 'None configured'}</dd>
-            <dt>Model</dt>
-            <dd className={styles.mono}>{c.ai.model ?? '—'}</dd>
-            <dt>Backup models</dt>
-            <dd className={styles.mono}>{c.ai.backupModels.join(', ') || '—'}</dd>
-            <dt>API key</dt>
+            <dt>Cloud reader</dt>
+            <dd>{c.ai.provider ?? "None: read on Veyrafy's own server"}</dd>
+            <dt>Region</dt>
+            <dd className={styles.mono}>{c.ai.region ?? '—'}</dd>
+            <dt>AWS keys</dt>
             <dd>
               <Badge tone={c.ai.configured ? 'good' : 'neutral'}>
                 {c.ai.configured ? 'configured' : 'not configured'}
               </Badge>
             </dd>
             <dt>Local OCR fallback</dt>
-            <dd>{c.ai.localOcr ? 'On' : 'Off'}</dd>
-            <dt>Document AI</dt>
-            <dd>Not used by this version</dd>
+            <dd>{c.ai.localOcr ? 'On (Tesseract)' : 'Off'}</dd>
             <dt>Reader setting</dt>
             <dd className={styles.mono}>{c.ai.reader}</dd>
           </dl>

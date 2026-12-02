@@ -697,7 +697,7 @@ describe('filenames and the AI boundary', () => {
     expect(String(file.headers['content-disposition'])).not.toMatch(/\.\.\/|<script/);
   });
 
-  it('real extraction makes no outbound request without Ollama, and logs ids, not invoice contents', async () => {
+  it('real extraction makes no outbound request without the cloud reader, and logs ids, not invoice contents', async () => {
     const lines: string[] = [];
     const log = createLogger(
       { level: 'debug', environment: 'staging' },

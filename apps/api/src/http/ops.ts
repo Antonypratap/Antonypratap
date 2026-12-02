@@ -42,8 +42,8 @@ export interface OpsDeps {
   send: <S extends z.ZodType>(schema: S, value: z.input<S>) => z.output<S>;
   /** After a suspension or reactivation: the access check reads the status afresh. */
   suspensionChanged?: () => void;
-  /** AI model names, main first (never the key). */
-  aiModels?: readonly string[];
+  /** The cloud reader for scans, when configured: its name and region (never the keys). */
+  cloudOcr?: { provider: string; region: string } | null;
   limits?: { maxUploadBytes: number; rateLimitsPerMinute: Record<string, number> };
   /** The 5 Invoice Challenge, when this deployment runs it. */
   challenge?: ChallengeService;
@@ -62,7 +62,7 @@ export function registerOps(app: FastifyInstance, d: OpsDeps): void {
     commercial,
     users: d.users,
     environment: d.environment,
-    aiModels: d.aiModels ?? [],
+    cloudOcr: d.cloudOcr ?? null,
     limits: d.limits ?? { maxUploadBytes: 0, rateLimitsPerMinute: {} },
     ...(d.readiness ? { readiness: d.readiness } : {}),
     ...(d.suspensionChanged ? { suspensionChanged: d.suspensionChanged } : {}),
