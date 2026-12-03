@@ -7,7 +7,7 @@ import * as t from '../db/schema';
 import { DEMO_NOW } from '../test/harness';
 import { createTestApp } from '../test/app';
 import { ApiClients } from './clients';
-import type { VerificationView } from './service';
+import { matchPercent, type VerificationView } from './service';
 
 /**
  * The Client Invoice Verification API end to end, through the real local reader (pdf.js and
@@ -180,6 +180,7 @@ describe('POST /api/v1/verify: outcomes', () => {
       processing_status: 'completed',
       status: 'PASSED',
       review_required: false,
+      match_percent: 100,
       scope: 'invoice_vs_reference',
       failed_fields: [],
       unverified_fields: [],
@@ -243,6 +244,9 @@ describe('POST /api/v1/verify: outcomes', () => {
     });
     expect(v.status).toBe('REVIEW_REQUIRED');
     expect(v.review_required).toBe(true);
+    // An unread total is not a match: the percentage is below 100, though nothing failed.
+    expect(v.match_percent).toBeLessThan(100);
+    expect(v.match_percent).toBeGreaterThan(0);
     expect(v.unverified_fields.map((f) => f.field)).toContain('header.totalPaise');
     expect(v.failed_fields).toEqual([]);
   });
@@ -557,5 +561,18 @@ describe('isolation from the product', () => {
       await staging.close();
       rmSync(d, { recursive: true, force: true });
     }
+  });
+});
+
+describe('match percentage (for display)', () => {
+  it('counts only compared checks, and reads 100 only when every one matched', () => {
+    const c = (result: string) => ({ result });
+    expect(matchPercent([])).toBeNull();
+    expect(matchPercent([c('not_compared')])).toBeNull();
+    expect(matchPercent([c('passed'), c('passed'), c('not_compared')])).toBe(100);
+    expect(matchPercent([c('passed'), c('failed')])).toBe(50);
+    expect(matchPercent([c('passed'), c('passed'), c('unverified')])).toBe(66);
+    // 199 of 200 matched is 99, never rounded up to 100.
+    expect(matchPercent([...Array(199).fill(c('passed')), c('failed')])).toBe(99);
   });
 });

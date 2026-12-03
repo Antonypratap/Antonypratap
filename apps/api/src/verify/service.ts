@@ -79,6 +79,11 @@ export interface VerificationView {
   /** The result in plain words (null until completed). */
   summary: string | null;
   review_required: boolean | null;
+  /**
+   * Of the checks that compared a value, the share that matched, 0–100 (null until completed, or
+   * when nothing could be compared). Rounded down, so 100 means every one matched.
+   */
+  match_percent: number | null;
   scope: string;
   checks: VerificationOutcome['checks'];
   failed_fields: VerificationOutcome['failed_fields'];
@@ -95,6 +100,18 @@ const ERROR_TEXT: Record<string, string> = {
   UNSUPPORTED_DOCUMENT: 'The file could not be read as an invoice (unsupported or damaged).',
   PROCESSING_FAILED: 'Veyrafy could not complete this verification. Submit it again later.',
 };
+
+/**
+ * Of the checks that compared a value (passed, failed, or not read with certainty), the share that
+ * passed. A check that was not compared does not count either way. Rounded down, so it reads 100
+ * only when every compared value matched.
+ */
+export function matchPercent(checks: readonly { result: string }[]): number | null {
+  const compared = checks.filter((c) => c.result !== 'not_compared');
+  if (compared.length === 0) return null;
+  const passed = compared.filter((c) => c.result === 'passed').length;
+  return Math.floor((passed * 100) / compared.length);
+}
 
 export class VerificationService {
   constructor(private readonly o: VerifyOptions) {}
@@ -363,6 +380,7 @@ export class VerificationService {
           ))
         : null,
       review_required: result ? result.review_required : null,
+      match_percent: result ? matchPercent(result.checks) : null,
       scope: result?.scope ?? 'invoice_vs_reference',
       checks: result?.checks ?? [],
       failed_fields: result?.failed_fields ?? [],
