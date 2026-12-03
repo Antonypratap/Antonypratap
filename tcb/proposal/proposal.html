@@ -1,0 +1,160 @@
+<!doctype html><html lang="en-NZ"><head><meta charset="utf-8"><title>Website proposal: TCB Logistics</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#1C1218;font-size:10pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:18mm 18mm 16mm;position:relative;page-break-after:always;overflow:hidden}
+.page:last-child{page-break-after:auto}
+h1,h2,h3{font-family:"Barlow Semi Condensed",sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.1}
+.eyebrow{font-size:7.5pt;letter-spacing:.28em;text-transform:uppercase;color:#C8600F;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #E6DFDA;padding-bottom:9mm}
+.from b{font-family:"Barlow Semi Condensed",sans-serif;font-weight:600;font-size:15pt;display:block;margin-bottom:2px}
+.from span,.meta span{display:block;color:#6E6169;font-size:8.5pt}
+.fill{background:#FFF1E3;color:#C8600F;padding:0 4px}
+.meta{text-align:right}
+.meta b{font-weight:600;color:#1C1218}
+.title{margin:9mm 0 6mm}
+.title h1{font-size:26pt;margin-top:3mm}
+.top{padding-bottom:6mm}.for{margin-bottom:5mm}
+.title h1 em{font-style:normal;font-weight:600;color:#E9731A}
+.title p{color:#6E6169;font-size:10.5pt;margin-top:4mm;max-width:150mm}
+.for{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-bottom:7mm;font-size:9pt}
+.for div{border-top:1px solid #E6DFDA;padding-top:3mm}
+.for b{display:block;font-weight:600;margin-bottom:1mm}
+.client{display:flex;gap:4mm;align-items:flex-start}.client img{width:24mm;height:auto;flex:none;margin-top:1mm}
+.items td.comp{color:#C8600F;font-weight:600}
+.preview{border-radius:2px;overflow:hidden;height:53mm;background:#120610}
+.preview img{width:100%;display:block}
+.cap{font-size:8pt;color:#6E6169;margin-top:2.5mm}
+h2{font-size:17pt;margin:0 0 4mm}
+table{width:100%;border-collapse:collapse}
+.items td,.items th{padding:2.7mm 0;border-bottom:1px solid #E6DFDA;vertical-align:top;text-align:left}
+.items th{font-size:7.5pt;letter-spacing:.2em;text-transform:uppercase;color:#6E6169;font-weight:600;border-bottom:1px solid #1C1218}
+.items td:last-child,.items th:last-child{text-align:right;white-space:nowrap;width:30mm}
+.items td b{display:block;font-weight:600;font-size:10pt}
+.items td span{display:block;color:#6E6169;font-size:8.6pt;margin-top:1mm;line-height:1.5}
+.tot td{padding:2mm 0;text-align:right}
+.tot td:first-child{color:#6E6169}
+.tot .grand td{font-family:"Barlow Semi Condensed",sans-serif;font-size:15pt;border-top:1px solid #1C1218;padding-top:3mm;color:#1C1218}
+.tot{width:85mm;margin-left:auto;margin-top:1mm}
+.opt td{padding:2.4mm 0;border-bottom:1px solid #E6DFDA;font-size:9pt}.opt td:first-child{padding-right:5mm}
+.opt td:last-child{text-align:right;white-space:nowrap}
+.opt td span{color:#6E6169}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:9mm;margin-top:5mm}
+.box h3{font-size:12.5pt;margin-bottom:2.5mm}
+.box ul{list-style:none}
+.box li{font-size:8.8pt;padding:1.6mm 0 1.6mm 4mm;border-bottom:1px solid #EFE9E4;position:relative;color:#33262E}
+.box li::before{content:"";position:absolute;left:0;top:3.4mm;width:1.6mm;height:1.6mm;background:#E9731A;border-radius:50%}
+.pay{margin-top:9mm}.pay h3{font-size:12.5pt;margin-bottom:3mm}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.steps div{background:#F6F2EC;padding:4mm}.steps b{font-family:"Barlow Semi Condensed",sans-serif;font-weight:600;font-size:22pt;color:#E9731A;display:block;line-height:1}.steps span{display:block;font-size:8.8pt;margin-top:2mm;line-height:1.4}.steps em{display:block;font-style:normal;font-size:8pt;color:#6E6169;margin-top:1.5mm}.pay p{font-size:8.3pt;color:#6E6169;margin-top:3mm;line-height:1.5}
+.sign{margin-top:8mm;display:grid;grid-template-columns:1fr 1fr;gap:12mm}
+.sign div{border-top:1px solid #1C1218;padding-top:2mm;font-size:8.5pt;color:#6E6169;height:12mm}
+.foot{position:absolute;left:18mm;right:18mm;bottom:10mm;display:flex;justify-content:space-between;font-size:7.5pt;color:#9A8C94;border-top:1px solid #E6DFDA;padding-top:3mm}
+</style></head><body>
+<style>
+.cmp{width:100%;border-collapse:collapse;margin-top:3mm;font-size:8.8pt}
+.cmp th,.cmp td{padding:1.4mm 2.5mm;border-bottom:1px solid #E6DFDA;text-align:left;vertical-align:top}
+.cmp th{font-family:"Barlow Semi Condensed",sans-serif;font-size:12pt;font-weight:600;background:#F6F2EC}
+.cmp td:first-child{color:#6E6169;width:38mm}
+.cmp .price td{font-family:"Barlow Semi Condensed",sans-serif;font-size:13pt;color:#1C1218}
+.opthead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #E9731A;padding-bottom:3mm;margin-bottom:4mm}
+.opthead h2{font-size:22pt;margin:0}.opthead h2 em{font-style:normal;color:#E9731A}
+.opthead p{font-size:9pt;color:#6E6169;max-width:95mm;text-align:right}
+.mini{font-size:8.6pt;color:#6E6169;margin-top:2mm}
+.box li b{font-weight:600}
+.items td,.items th{padding:2.2mm 0}
+.monthly{background:#F6F2EC;padding:4mm 5mm;margin-top:5mm;border-radius:2px}
+.monthly h3{font-size:12.5pt;margin-bottom:2mm}
+.monthly .row{display:flex;justify-content:space-between;align-items:baseline}
+.monthly .row b{font-family:"Barlow Semi Condensed",sans-serif;font-size:16pt;color:#1C1218}
+</style></head><body>
+
+<!-- PAGE 1: overview -->
+<section class="page">
+  <div class="top">
+    <div class="from"><b>Antony Pratap</b><span>Web design &amp; development</span><span class="fill">[your email] · [your phone]</span><span class="fill">[NZBN / GST number]</span></div>
+    <div class="meta"><span>Proposal <b>TCB-2026-002</b></span><span>Date <b>3 December 2026</b></span><span>Valid until <b>2 January 2027</b></span></div>
+  </div>
+  <div class="title" style="margin:6mm 0 4mm">
+    <div class="eyebrow">Website proposal · two options</div>
+    <h1>Website options for <em>TCB Logistics.</em></h1>
+    <p>Upgrade and look after your current website, or replace it with a completely new, modern site. Both stay on WordPress, so your team can keep editing.</p>
+  </div>
+  <div class="for">
+    <div class="client"><img src="tcb-logo.png" alt=""><span><b>Prepared for</b>TCB Logistics · Transco Customs Brokerage<br>1/177 Montgomerie Road, Māngere, Auckland 2022</span></div>
+    <div><b>Provided by TCB (both options)</b>Content and changes (using our website update sheet), logo, photos and videos, WordPress access, hosting, domain, email and software licences.</div>
+  </div>
+
+  <h2 style="margin-bottom:1mm">At a glance</h2>
+  <table class="cmp">
+    <tr><td></td><th>Option A<br><span style="font-family:Inter;font-size:8.5pt;font-weight:500;color:#6E6169">Upgrade &amp; maintain current site</span></th><th>Option B<br><span style="font-family:Inter;font-size:8.5pt;font-weight:500;color:#6E6169">Completely new website</span></th></tr>
+    <tr><td>Best for</td><td>Keeping today’s look, fixing what matters and keeping it up to date</td><td>A stronger, more polished presence that matches TCB’s size and services</td></tr>
+    <tr><td>Design</td><td>Current design kept, with a refreshed logo and tidied pages</td><td>New premium design, built from scratch around TCB’s brand</td></tr>
+    <tr><td>Pages</td><td>Current pages updated, plus up to 8 new pages</td><td>About 28 pages: every service, industry and company page</td></tr>
+    <tr><td>Functionality</td><td>Forms fixed, mobile fixes, speed and security upgrades</td><td>New quote system, animations, maps, full mobile and tablet layouts</td></tr>
+    <tr><td>Timeline</td><td>2–3 weeks</td><td>3–4 weeks</td></tr>
+    <tr class="price"><td>One-off cost</td><td>NZ$2,800 + GST</td><td>NZ$5,600 + GST</td></tr>
+    <tr class="price"><td>Ongoing care</td><td>NZ$180 / month + GST (included in this option)</td><td>Optional: NZ$180 / month + GST</td></tr>
+  </table>
+
+  <div class="box" style="margin-top:5mm"><h3>How we work (both options)</h3>
+    <ul style="display:grid;grid-template-columns:1fr 1fr;column-gap:9mm">
+      <li>All work is done on a copy of your site, never on the live site</li>
+      <li>You review every page before anything goes live</li>
+      <li>A full backup is taken before launch, so changes can be reversed</li>
+      <li>Two rounds of changes included at each review stage</li></ul></div>
+  <div class="foot"><span>Antony Pratap · Proposal TCB-2026-002</span><span>Page 1 of 3</span></div>
+</section>
+
+<!-- PAGE 2: option A -->
+<section class="page">
+  <div class="opthead"><h2>Option A · <em>Upgrade &amp; maintain</em></h2><p>Update and improve your existing website, upgrade its setup where needed, and look after it every month.</p></div>
+  <table class="items">
+    <tr><th>Included</th><th>NZ$ excl. GST</th></tr>
+    <tr><td><b>Content and branding updates</b><span>New logo across the site. Text, section and page changes from your update sheet. Menu and footer updated.</span></td><td>900</td></tr>
+    <tr><td><b>New pages</b><span>Up to 8 new pages from your sheet, for example separate pages for individual services, Terms of Trade and Privacy Policy. Built in your current design.</span></td><td>800</td></tr>
+    <tr><td><b>Photos and video</b><span>New photos and videos placed where you choose, sized and compressed so pages stay fast.</span></td><td>300</td></tr>
+    <tr><td><b>Setup and functionality upgrade</b><span>WordPress, theme and plugins updated. Enquiry and booking forms tested and sent to bookings@tcbl.co.nz. Security tightened (unused access points closed). Speed and mobile layout fixes. Page titles and descriptions for Google.</span></td><td>800</td></tr>
+    <tr><td><b>Testing and go-live</b><span>Checked on computer, tablet and phone, backed up, then launched. 30 days of fixes after launch.</span></td><td>Included</td></tr>
+  </table>
+  <table class="tot"><tr><td>One-off subtotal</td><td>2,800.00</td></tr><tr><td>GST (15%)</td><td>420.00</td></tr><tr class="grand"><td>Total NZ$</td><td>3,220.00</td></tr></table>
+
+  <div class="monthly">
+    <div class="row"><h3>Monthly website care</h3><b>NZ$180 / month + GST</b></div>
+    <div class="cols" style="margin-top:2mm"><div class="box"><ul>
+      <li>WordPress, theme and plugin updates</li><li>Monthly backups, kept for 3 months</li><li>Security and uptime monitoring</li></ul></div>
+      <div class="box"><ul><li>Up to 2 hours of content updates a month (text, photos, news)</li><li>Short monthly report</li><li>Starts after launch; cancel with 30 days’ notice</li></ul></div></div>
+  </div>
+  <div class="box" style="margin-top:5mm"><h3>Good to know</h3><ul>
+    <li>Your current design and layout stay as they are; this option improves and updates them rather than redesigning.</li>
+    <li>Some parts of your site use Elementor Pro, currently licensed through your previous provider. If that licence is removed, we will rebuild those parts with free tools at no extra cost.</li>
+    <li>Requests beyond 8 new pages or the monthly hours are quoted before any work starts.</li></ul></div>
+  <div class="foot"><span>Antony Pratap · Proposal TCB-2026-002</span><span>Page 2 of 3</span></div>
+</section>
+
+<!-- PAGE 3: option B + terms -->
+<section class="page">
+  <div class="opthead"><h2>Option B · <em>New website</em></h2><p>A completely new, modern and professional website for a stronger online presence.</p></div>
+  <table class="items">
+    <tr><th>Included</th><th>NZ$ excl. GST</th></tr>
+    <tr><td><b>Discovery and design</b><span>Review of your current site and leading competitors, new page structure, premium design in TCB’s orange and plum brand, design approval before build.</span></td><td>1,200</td></tr>
+    <tr><td><b>Website build (about 28 pages)</b><span>Home; 10 service pages (one for each of your services); industry pages; About, Facilities, Values, Health &amp; Safety, Careers, News; Contact, Get a Quote; Terms and Privacy. Phone, tablet and computer layouts.</span></td><td>3,200</td></tr>
+    <tr><td><b>Functionality</b><span>Quote form that pre-selects the service, enquiry form, both sent to bookings@tcbl.co.nz. Global presence map (Auckland and Bangalore), subtle animations, news section.</span></td><td>600</td></tr>
+    <tr><td><b>Installation, testing, launch and training</b><span>Built on a staging copy, tested on every screen size, launched on your hosting with redirects from old page addresses. One-hour training. 30 days of fixes.</span></td><td>600</td></tr>
+    <tr><td><b>Logo files for web</b><span>Your logo prepared for the website in high-resolution and transparent versions.</span></td><td class="comp">Complimentary</td></tr>
+  </table>
+  <table class="tot"><tr><td>Subtotal</td><td>5,600.00</td></tr><tr><td>GST (15%)</td><td>840.00</td></tr><tr class="grand"><td>Total NZ$</td><td>6,440.00</td></tr></table>
+  <p class="mini">Optional monthly care after launch, as described in Option A: NZ$180 / month + GST. Works without Elementor Pro, so no extra licence is needed.</p>
+
+  <div class="pay"><h3>Payment terms (both options)</h3>
+    <div class="steps">
+      <div><b>30%</b><span>Deposit to start</span><em>A: NZ$966.00 · B: NZ$1,932.00 incl. GST</em></div>
+      <div><b>40%</b><span>On preview/demo of the completed site</span><em>A: NZ$1,288.00 · B: NZ$2,576.00 incl. GST</em></div>
+      <div><b>30%</b><span>On handover: the site goes live</span><em>A: NZ$966.00 · B: NZ$1,932.00 incl. GST</em></div>
+    </div>
+    <p>Invoices are due within 7 days. The site goes live once the final payment is received. If the preview is not approved within 14 days of being ready, the 40% stage is invoiced as complete. Monthly care is invoiced monthly in advance.</p>
+  </div>
+  <div class="sign"><div>Option chosen:  A  /  B  — accepted for TCB Logistics: name, signature, date</div><div>Antony Pratap: signature, date</div></div>
+  <div class="foot"><span>Prices in New Zealand dollars. Proposal valid for 30 days.</span><span>Page 3 of 3</span></div>
+</section>
+</body></html>
