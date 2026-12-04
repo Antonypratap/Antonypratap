@@ -1,0 +1,27 @@
+{
+  "header": {
+    "vendorName": "Shakti Steel Suppliers Pvt Ltd",
+    "vendorGstin": "29AAFCS5678K1ZK",
+    "invoiceNumber": "SSS/26-27/0501",
+    "invoiceDate": "2026-09-27",
+    "poNumber": "PO-2026-0110",
+    "taxable": "6,250.00",
+    "cgst": "562.50",
+    "sgst": "562.50",
+    "igst": null,
+    "total": "7,375.00"
+  },
+  "lines": [
+    {
+      "description": "MS Steel Rod 12mm",
+      "hsn": "7214",
+      "quantity": "100",
+      "uom": "KGS",
+      "rate": "62.50",
+      "amount": "6,250.00",
+      "gstRate": "18%"
+    }
+  ],
+  "expected": "PASSED",
+  "note": "Synthetic sample (made-up supplier). Everything matches its GRN."
+}

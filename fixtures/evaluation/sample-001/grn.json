@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "invoice_info": {
+        "grn_id": "9001",
+        "grn_no": "501",
+        "po_id": "7701",
+        "dc_no": "SSS/26-27/0501",
+        "grn_date": "28/09/2026",
+        "invoice_date": "2026-09-27",
+        "invoice_amount": 7375,
+        "vendor_name": "Shakti Steel Suppliers Pvt Ltd",
+        "vendor_code": "V-1",
+        "vendor_gstin_number": "29AAFCS5678K1ZK"
+      },
+      "items": [
+        {
+          "item_name": "MS Steel Rod 12mm",
+          "hsn_sac_code": "7214",
+          "uom": "KGS",
+          "quantity": "100",
+          "basic_rate": "62.50",
+          "basic_amount": "6250.00",
+          "other_charges": [
+            { "code": "GTC0000001", "value": "562.50" },
+            { "code": "GTC0000002", "value": "562.50" }
+          ]
+        }
+      ]
+    }
+  ]
+}
