@@ -1,0 +1,282 @@
+/* The cost calculator: the homepage's own tokens and section pattern (see Outcome.module.css). */
+.section {
+  padding-block: var(--section-y);
+  border-top: 1px solid var(--color-line);
+}
+
+.head {
+  max-width: 46rem;
+}
+.eyebrow {
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.title {
+  margin-top: var(--space-4);
+  font-size: var(--text-h2);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+.lede {
+  margin-top: var(--space-5);
+  max-width: 40rem;
+  font-size: var(--text-lede);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
+}
+
+/* Inputs left, results right; stacked on narrow screens. */
+.calculator {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  align-items: stretch;
+}
+
+.inputs {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  padding: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.control {
+  display: grid;
+  gap: var(--space-3);
+}
+.controlHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.label {
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-2);
+}
+.value {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+.scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xsmall);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-4);
+}
+.note {
+  font-size: var(--text-xsmall);
+  color: var(--color-ink-3);
+}
+
+/*
+ * The slider: a thin track filled in the brand green up to the value, and a thumb large enough to
+ * take with a thumb on a phone (the input itself is 44px tall, so the whole row is the target).
+ */
+.range {
+  --fill: 50%;
+  --thumb: 1.375rem;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.range:focus {
+  outline: none;
+}
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--color-accent) 0 var(--fill),
+    var(--color-line-strong) var(--fill) 100%
+  );
+}
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-line-strong);
+}
+.range::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((6px - var(--thumb)) / 2);
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px rgb(13 15 18 / 0.18);
+}
+.range::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px rgb(13 15 18 / 0.18);
+}
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--focus-ring);
+}
+.range:focus-visible::-moz-range-thumb {
+  box-shadow: var(--focus-ring);
+}
+.range:active::-webkit-slider-thumb {
+  background: var(--color-accent-soft);
+}
+
+/* Results: the same tone as "With Veyrafy" in the Outcome section. */
+.results {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  padding: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+  border: 1px solid var(--color-accent-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+}
+.resultsTitle {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.figures {
+  display: grid;
+  gap: var(--space-5);
+}
+.figure,
+.focal {
+  display: grid;
+  gap: var(--space-1);
+}
+.figures dd {
+  margin: 0;
+}
+.figure {
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-accent-line);
+}
+.figure dt,
+.focal dt {
+  font-size: var(--text-small);
+  color: var(--color-ink-2);
+}
+.assumption {
+  display: block;
+  font-size: var(--text-xsmall);
+  color: var(--color-ink-3);
+}
+.figure dd {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+  font-variant-numeric: tabular-nums;
+}
+.per {
+  margin-left: 0.3em;
+}
+.unit,
+.per {
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  color: var(--color-ink-3);
+}
+.focal dd {
+  font-family: var(--font-display);
+  font-size: var(--text-metric);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-heading);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+  /* The widest value (₹36,00,000 a month) fits without the block changing height. */
+  min-height: 1.1em;
+  overflow-wrap: anywhere;
+}
+.disclaimers {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-xsmall);
+  line-height: var(--leading-body);
+  color: var(--color-ink-3);
+}
+
+/* A restrained next step, under the calculator. */
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+  padding: clamp(1.25rem, 0.9rem + 1.2vw, 2rem) clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+.ctaCopy {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 40rem;
+}
+.ctaTitle {
+  font-size: var(--text-h3);
+  line-height: var(--leading-heading);
+}
+.ctaText {
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
+}
+
+@media (max-width: 960px) {
+  .calculator {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .inputs {
+    gap: var(--space-6);
+  }
+  .controlHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+  .cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cta > a {
+    justify-content: center;
+  }
+}
