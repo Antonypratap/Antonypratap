@@ -37,6 +37,7 @@
 
 .link {
   padding: var(--space-2) var(--space-3);
+  white-space: nowrap;
   border-radius: var(--radius-sm);
   font-size: var(--text-small);
   color: var(--color-ink-2);
@@ -98,6 +99,16 @@
 .sheetCta {
   width: 100%;
   margin-top: var(--space-8);
+}
+
+/* Between the menu button and wide screens: tighter spacing, so the four links fit on one line. */
+@media (max-width: 1000px) {
+  .bar {
+    gap: var(--space-4);
+  }
+  .link {
+    padding-inline: var(--space-2);
+  }
 }
 
 @media (max-width: 860px) {

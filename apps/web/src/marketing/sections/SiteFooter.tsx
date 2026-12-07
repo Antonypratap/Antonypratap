@@ -11,6 +11,7 @@ const COLUMNS = [
       { href: '#the-problem', label: 'The problem' },
       { href: '#why-now', label: 'Why now' },
       { href: '#how-it-works', label: 'How it works' },
+      { href: '#cost-calculator', label: 'Cost calculator' },
       { href: '#who-its-for', label: 'Who it’s for' },
       { href: '#built-for-india', label: 'Built for India' },
       { href: '#faq', label: 'Questions' },

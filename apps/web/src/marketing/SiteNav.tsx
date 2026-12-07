@@ -5,6 +5,7 @@ import styles from './SiteNav.module.css';
 const LINKS = [
   { href: '#the-problem', label: 'The problem' },
   { href: '#how-it-works', label: 'How it works' },
+  { href: '#cost-calculator', label: 'Cost calculator' },
   { href: '#who-its-for', label: 'Who it’s for' },
 ];
 /** The website's way in for clients; prospects use the Book a Demo button. */
