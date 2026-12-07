@@ -138,7 +138,7 @@ curl https://<your-veyrafy-host>/api/v1/verify \
 | --- | --- | --- |
 | `invoice` | no | One file: PDF, JPEG or PNG, checked by its content, at most 20 MB. Without it, the invoice is taken from `images` in `reference_json`, as above. When both are sent, this file is used. |
 | `reference_json` | yes | Your record as JSON, in the export shape above (without `reference_id`), with **exactly one** record. |
-| `reference_id` | yes | Your own identifier for this check. |
+| `reference_id` | no | Your own identifier for this check. Without it, the record's `invoice_info.grn_id` is used. |
 
 ```sh
 curl https://<your-veyrafy-host>/api/v1/verify \
@@ -154,7 +154,10 @@ Any other part, a second file, or a file under another name is refused with `400
 **For both:**
 
 - `reference_id`: your own identifier for this check, 1–128 characters from
-  `A–Z a–z 0–9 . _ : / -`. Returned unchanged.
+  `A–Z a–z 0–9 . _ : / -`. Returned unchanged. When it is not sent, Veyrafy uses the identifiers
+  your export already carries, in this order: a top-level `transactionId` (beside `data`), then
+  the record's `invoice_info.grn_id`. So an export can be sent exactly as the ERP produces it. With
+  none of the three, the request is refused.
 - Header `Idempotency-Key` (optional, recommended): 1–128 characters from `A–Z a–z 0–9 . _ : -`.
 - `dc_no` is compared with the invoice number printed on the invoice; `invoice_amount` with its
   total; `vendor_gstin_number` (optional, recommended) with the supplier's GSTIN printed on it.

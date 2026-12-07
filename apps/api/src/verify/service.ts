@@ -113,6 +113,38 @@ export function matchPercent(checks: readonly { result: string }[]): number | nu
   return Math.floor((passed * 100) / compared.length);
 }
 
+/**
+ * The client's reference for a verification: `reference_id` when sent. Otherwise the identifiers
+ * an ERP's own export already carries, so it can be sent as it is: a top-level `transactionId`
+ * (Innosolv's relay), else the record's `invoice_info.grn_id`. Empty when none is there.
+ */
+export function referenceIdOf(referenceId: unknown, reference: unknown): string {
+  const text = (v: unknown): string =>
+    typeof v === 'string' ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '';
+  const given = text(referenceId);
+  if (given) return given;
+  let body: unknown = reference;
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      return '';
+    }
+  }
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) return '';
+  const o = body as Record<string, unknown>;
+  const transaction = text(o.transactionId);
+  if (transaction) return transaction;
+  const record = Array.isArray(o.data) ? (o.data as unknown[])[0] : o;
+  const info =
+    record !== null && typeof record === 'object'
+      ? (record as Record<string, unknown>).invoice_info
+      : undefined;
+  return info !== null && typeof info === 'object'
+    ? text((info as Record<string, unknown>).grn_id)
+    : '';
+}
+
 export class VerificationService {
   constructor(private readonly o: VerifyOptions) {}
 
@@ -132,12 +164,12 @@ export class VerificationService {
       idempotencyKey: string | undefined;
     },
   ): Promise<{ view: VerificationView; replayed: boolean }> {
-    const referenceId = typeof input.referenceId === 'string' ? input.referenceId.trim() : '';
+    const referenceId = referenceIdOf(input.referenceId, input.reference);
     if (!REFERENCE_ID.test(referenceId))
       throw new ApiRequestError(
         400,
         'INVALID_REQUEST',
-        'reference_id is required: 1–128 characters (letters, digits and . _ : / -).',
+        'reference_id is required (or transactionId, or invoice_info.grn_id): 1–128 characters (letters, digits and . _ : / -).',
         { field: 'reference_id' },
       );
     if (input.idempotencyKey !== undefined && !IDEMPOTENCY_KEY.test(input.idempotencyKey))

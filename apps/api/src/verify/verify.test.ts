@@ -7,7 +7,7 @@ import * as t from '../db/schema';
 import { DEMO_NOW } from '../test/harness';
 import { createTestApp } from '../test/app';
 import { ApiClients } from './clients';
-import { matchPercent, type VerificationView } from './service';
+import { matchPercent, referenceIdOf, type VerificationView } from './service';
 
 /**
  * The Client Invoice Verification API end to end, through the real local reader (pdf.js and
@@ -280,8 +280,13 @@ describe('POST /api/v1/verify: validation', () => {
     expect(
       wrong.json<{ error: { details: { issues: unknown[] } } }>().error.details.issues.length,
     ).toBeGreaterThan(0);
-    expect((await submit({ referenceId: null })).json()).toMatchObject({
-      error: { code: 'INVALID_REQUEST' },
+    // No reference id, no transactionId and no GRN id: nothing to identify the verification by.
+    const noIds = JSON.parse(JSON.stringify(reference())) as {
+      data: { invoice_info: Record<string, unknown> }[];
+    };
+    delete noIds.data[0]?.invoice_info.grn_id;
+    expect((await submit({ referenceId: null, reference: noIds })).json()).toMatchObject({
+      error: { code: 'INVALID_REQUEST', details: { field: 'reference_id' } },
     });
     expect((await submit({ referenceId: '../../etc/passwd x' })).statusCode).toBe(400);
     expect((await submit({ idempotencyKey: 'bad key with spaces' })).statusCode).toBe(400);
@@ -348,6 +353,47 @@ describe('the invoice sent as base64 inside the reference', () => {
     expect(row?.referenceJson ?? '').not.toContain('JVBERi0');
   });
 
+  it("an ERP's export sent as it is: its transactionId, else its GRN id, is the reference", async () => {
+    // Innosolv's relay sends `transactionId` beside `data`, and no reference_id.
+    const relay = await json(
+      { transactionId: 'TX-2026-0077', ...withImages([doc('D01-clean-text.pdf')]) },
+      'relay-1',
+    );
+    expect(relay.statusCode, relay.body).toBe(202);
+    expect(relay.json<VerificationView>().reference_id).toBe('TX-2026-0077');
+    await app.runner.drain();
+    const v = (await get(relay.json<VerificationView>().verification_id)).json<VerificationView>();
+    expect(v).toMatchObject({ reference_id: 'TX-2026-0077', status: 'PASSED' });
+    // Neither: the record's own GRN id (by JSON, and by multipart without a reference_id field).
+    const byGrn = await json(withImages([doc('D01-clean-text.pdf')]), 'relay-2');
+    expect(byGrn.json<VerificationView>().reference_id).toBe('9001');
+    const form = await submit({ referenceId: null, idempotencyKey: 'relay-3' });
+    expect(form.statusCode, form.body).toBe(202);
+    expect(form.json<VerificationView>().reference_id).toBe('9001');
+    // A reference_id, when sent, always wins.
+    const both = await json(
+      {
+        reference_id: 'PO-7701/INV-501-R',
+        transactionId: 'TX-2026-0078',
+        ...withImages([doc('D01-clean-text.pdf')]),
+      },
+      'relay-4',
+    );
+    expect(both.json<VerificationView>().reference_id).toBe('PO-7701/INV-501-R');
+  });
+
+  it('the reference is found the same way whatever form the request takes', () => {
+    const record = { invoice_info: { grn_id: 9001 } };
+    expect(referenceIdOf(' R-1 ', { transactionId: 'TX' })).toBe('R-1');
+    expect(referenceIdOf(undefined, { transactionId: 77, data: [record] })).toBe('77');
+    expect(referenceIdOf('', { data: [record] })).toBe('9001');
+    expect(referenceIdOf(undefined, record)).toBe('9001');
+    expect(referenceIdOf(undefined, JSON.stringify({ data: [record] }))).toBe('9001');
+    expect(referenceIdOf(undefined, '{not json')).toBe('');
+    expect(referenceIdOf(undefined, { data: [{ invoice_info: {} }] })).toBe('');
+    expect(referenceIdOf(undefined, null)).toBe('');
+  });
+
   it('a single record sent without the `data` wrapper is the same verification', async () => {
     const [record] = withImages([doc('D01-clean-text.pdf')]).data;
     const res = await json({ reference_id: 'PO-7701/INV-501-U', ...record }, 'json-unwrapped');
@@ -403,8 +449,12 @@ describe('the invoice sent as base64 inside the reference', () => {
     const big = new Uint8Array(600 * 1024);
     big.set(new TextEncoder().encode('%PDF-1.4'));
     expect((await json({ ...id, ...withImages([big]) })).statusCode).toBe(413);
-    // No reference id, or not an object at all.
-    expect((await json(withImages([doc('D01-clean-text.pdf')]))).statusCode).toBe(400);
+    // No reference id, transactionId or GRN id; or not an object at all.
+    const anonymous = withImages([doc('D01-clean-text.pdf')]) as {
+      data: { invoice_info: Record<string, unknown> }[];
+    };
+    delete anonymous.data[0]?.invoice_info.grn_id;
+    expect((await json(anonymous)).statusCode).toBe(400);
     expect((await json([1, 2, 3])).statusCode).toBe(400);
   });
 
