@@ -15,6 +15,6 @@
   "dependencies": {
     "@veyra/india-tax": "*",
     "@veyra/shared": "*",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   }
 }
