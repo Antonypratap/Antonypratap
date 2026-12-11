@@ -5,7 +5,7 @@ date: 2026-11-02
 author: Antony Pratap
 category: Fitness
 image: Fitness-Photography
-related: /Fitness-Photography, /Fitness-bikini-photoshoots, /Professional-branding-portraits
+related: /Fitness-Photography, /Female-fitness-photoshoot, /Professional-branding-portraits
 ---
 
 A fitness photoshoot records months, sometimes years, of work. A little planning makes sure the photos show it. This is how we help clients prepare for a [gym and fitness photoshoot in Bangalore](/Fitness-Photography), whether you are a coach building your brand, a competitor after a show, or someone proud of a transformation.

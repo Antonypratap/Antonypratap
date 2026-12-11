@@ -17,6 +17,14 @@ export const yearsSince = (date = new Date()) => date.getFullYear() - SITE.found
 // Pages removed at the owner's request: 301 to the destination.
 export const REMOVED = { '/Covid': '/' };
 
+// Pages moved to a new URL at the owner's request: the old URL (and its image
+// pages) 301 to the new one. Owner, Dec 2026: no "bikini" anywhere, URL included.
+export const RENAMED = { '/Fitness-bikini-photoshoots': '/Female-fitness-photoshoot' };
+export const renamePath = (s) => {
+  for (const [a, b] of Object.entries(RENAMED)) if (s === a || s?.startsWith(a + '/')) return b + s.slice(a.length);
+  return s;
+};
+
 export function fixRules(years) {
   return [
     // ---- external sites retired by the owner (Dec 2026): NEdits, 101mobilephotography ----
@@ -41,8 +49,9 @@ export function fixRules(years) {
     // Corporate work has no fixed price (owner, 14 Nov 2026): always a custom quote.
     { re: /^The pricing or packages differ upon the requirements for headshots as per the client's need\. One look which is one style with one set of costumes could be a shirt and blazer or a shirt combination and would cost 8,899 Indian Rupees\. Some prefer two costumes and different looks or styles, the pricing for that will be customised\.$/, to: "Corporate and team headshots are always custom quoted. Tell us the location, the date and time, how many people, how many looks or outfits, and how many days, and we will send you a quote.", paths: ['/Headshot-photographer-bangalore'] },
     { re: /^Corporate photoshoot - Nevervoid Photography - Bangalore$/, to: 'Corporate Photoshoot in Bangalore | Team Headshots, Events & Offices - Nevervoid Photography', paths: ['/Corporate-photoshoot'] },
-    // ---- female fitness (owner, 3 Nov 2026: "female fitness", not "bikini"; URL kept for SEO) ----
-    { re: /^Fitness Bikini Photoshoots - Nevervoid Photography - Bangalore$/, to: "Female Fitness Photoshoot in Bangalore | Women's Gym Photography - Nevervoid Photography", paths: ['/Fitness-bikini-photoshoots'] },
+    // ---- female fitness (owner, Dec 2026: "female fitness enthusiasts"; no "bikini" anywhere, URL moved) ----
+    { re: /href="\/Fitness-bikini-photoshoots/g, to: 'href="/Female-fitness-photoshoot' },
+    { re: /^Fitness Bikini Photoshoots - Nevervoid Photography - Bangalore$/, to: 'Photoshoots for Female Fitness Enthusiasts in Bangalore | Nevervoid Photography', paths: ['/Fitness-bikini-photoshoots'] },
     // ---- cancellation & refunds (owner, 3 Nov 2026: state the final payment) ----
     { re: /40% has to be made on location as soon as the photoshoot session is complete\.$/, to: '40% has to be made on location as soon as the photoshoot session is complete. The remaining 10% is paid to receive the edited photos, which completes the project.', paths: ['/Cancelation-and-refunds'] },
     { re: /^T he photographer/, to: 'The photographer', paths: ['/Cancelation-and-refunds'] },
@@ -81,7 +90,7 @@ export function applyFixes(pages, images = {}, years = yearsSince()) {
   const fixed = pages
     .filter((p) => !(p.path in REMOVED))
     .map((p) => {
-      const q = { ...p, title: fix(p.path, 'title', p.title), description: fix(p.path, 'description', p.description), ogTitle: fix(p.path, 'ogTitle', p.ogTitle) };
+      const q = { ...p, path: renamePath(p.path), imagePages: p.imagePages?.map(renamePath), title: fix(p.path, 'title', p.title), description: fix(p.path, 'description', p.description), ogTitle: fix(p.path, 'ogTitle', p.ogTitle) };
       const before = p.blocks.length;
       q.blocks = p.blocks
         .filter((b) => !COVID_BLOCK.test(b.text.replace(/\s+\./g, '.').trim()))
@@ -92,6 +101,7 @@ export function applyFixes(pages, images = {}, years = yearsSince()) {
     });
   for (const im of Object.values(images)) {
     const a = fix(im.pages?.[0] ?? '', 'alt', im.alt);
+    if (im.pages) im.pages = im.pages.map(renamePath);
     im.alt = a;
   }
   return { pages: fixed, log };

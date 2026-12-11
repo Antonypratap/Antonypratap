@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { marked } from 'marked';
 import { SITE, waLink, fullAddress, mapsLink } from '../src/config.js';
-import { applyFixes, REMOVED, ALT_OVERRIDES, yearsSince } from '../src/content-fixes.js';
+import { applyFixes, REMOVED, RENAMED, renamePath, ALT_OVERRIDES, yearsSince } from '../src/content-fixes.js';
 import { founderImg, FOUNDER_PHOTO, shareRow, subscribeForm, pinUrl, PIN_MARK, iconLinks, PIN_ICON, PHONE_ICON as PHONE_ICON_, MAIL_ICON as MAIL_ICON_, bookBtn, layout, esc, img, href, abs, crumbs, breadcrumbLd, ctaBand, imgAbs, imgUrl, ogUrl, waIcon } from '../src/lib.js';
 import { home, headshots, corporate, branding, fitness, femaleFitness, clients, christmas, postCards } from '../src/templates/featured.js';
 import { resolve as resolveRedirect } from '../src/redirects.js';
@@ -78,6 +78,21 @@ function allowedOn(im, page) {
   if (/screenshot/i.test(im.file)) return page === '/Press';
   if (FRAME_MOCKUPS.has(im.id)) return /frame|framing|printing|Framed/i.test(page);
   return true;
+}
+
+// Old URLs of renamed pages (and their image pages) -> new URLs.
+function renamedLegacy() {
+  const raw = read('data/pages.json');
+  const out = {};
+  for (const [from, to] of Object.entries(RENAMED)) {
+    out[from] = to;
+    out[from.toLowerCase()] = to;
+    for (const ip of raw.find((p) => p.path === from)?.imagePages ?? []) {
+      const np = renamePath(ip);
+      out[ip] = imagePageFor.has(`${to}|${np.split('/i-').pop()}`) ? np : to;
+    }
+  }
+  return out;
 }
 
 // ---------- image pages ----------
@@ -606,10 +621,10 @@ function notFound() {
 }
 
 // ---------- assemble ----------
-const FEATURED = { '/': home, '/Headshot-photographer-bangalore': headshots, '/Corporate-photoshoot': corporate, '/Professional-branding-portraits': branding, '/Fitness-Photography': fitness, '/Fitness-bikini-photoshoots': femaleFitness, '/Clients': clients };
+const FEATURED = { '/': home, '/Headshot-photographer-bangalore': headshots, '/Corporate-photoshoot': corporate, '/Professional-branding-portraits': branding, '/Fitness-Photography': fitness, '/Female-fitness-photoshoot': femaleFitness, '/Clients': clients };
 const out = [];
 for (const p of pages) {
-  if (FEATURED[p.path]) out.push({ ...FEATURED[p.path](ctx), template: 'featured', h1: null, descSource: p.path === '/Fitness-Photography' ? 'shortened (was ~600 chars)' : p.path === '/Corporate-photoshoot' || p.path === '/Fitness-bikini-photoshoots' ? 'new (rewritten)' : 'existing' });
+  if (FEATURED[p.path]) out.push({ ...FEATURED[p.path](ctx), template: 'featured', h1: null, descSource: p.path === '/Fitness-Photography' ? 'shortened (was ~600 chars)' : p.path === '/Corporate-photoshoot' || p.path === '/Female-fitness-photoshoot' ? 'new (rewritten)' : 'existing' });
   else if (p.path === '/browse') out.push(browsePage());
   else out.push(genericPage(p.path));
 }
@@ -622,7 +637,7 @@ const imgOut = imagePages.map(imagePage);
   const lowerEarly = {};
   for (const p of servedEarly) if (!/\/i-[A-Za-z0-9]+$/.test(p) && !(p.toLowerCase() in lowerEarly)) lowerEarly[p.toLowerCase()] = p;
   Object.assign(lowerEarly, CASE_COLLISIONS);
-  const legacyEarly = { ...LEGACY, ...REMOVED };
+  const legacyEarly = { ...LEGACY, ...REMOVED, ...renamedLegacy() };
   for (const [kw, dest] of Object.entries(KEYWORD_REDIRECTS)) legacyEarly[`/keyword/${kw}`] = dest;
   linkRoutes = { pages: servedEarly, legacy: legacyEarly, lower: lowerEarly };
 }
@@ -715,7 +730,7 @@ for (const p of served) {
   if (!(k in lower)) lower[k] = p;
 }
 for (const [k, v] of Object.entries(CASE_COLLISIONS)) lower[k] = v; // measured on SmugMug
-const legacy = { ...LEGACY, ...REMOVED };
+const legacy = { ...LEGACY, ...REMOVED, ...renamedLegacy() };
 for (const [kw, dest] of Object.entries(KEYWORD_REDIRECTS)) legacy[`/keyword/${kw}`] = dest;
 const STATIC = new Set(['/sitemap.xml']);
 for (const [k, v] of Object.entries(legacy)) if (!served.has(v) && !STATIC.has(v)) throw new Error(`legacy redirect ${k} -> ${v}: destination not built`);
@@ -764,7 +779,7 @@ fs.writeFileSync(path.join(DIST, 'sitemap-index.xml'), `<?xml version="1.0" enco
     `- [Professional headshots in Bangalore](${u('/Headshot-photographer-bangalore')}): LinkedIn, founders, executives, doctors, lawyers, consultants, actors. ${H.name} package ${H.priceText}: ${H.durationAdj} session, ${H.deliverables}, ${H.outfits}, delivery in ${H.delivery}.`,
     `- [Corporate photography](${u('/Corporate-photoshoot')}): team and employee headshots at your office with a portable studio, leadership and founder portraits, corporate events, offices. ${CQ.quoteText}`,
     `- [Fitness photography](${u('/Fitness-Photography')}): personal trainers, athletes, bodybuilding and physique, transformations, fitness portfolios. ${F.name} package ${F.priceText}: ${F.durationAdj} session, every photo supplied, best ${F.edited} edited, ${F.outfits}.`,
-    `- [Female fitness photoshoots](${u('/Fitness-bikini-photoshoots')})`,
+    `- [Photoshoots for female fitness enthusiasts](${u('/Female-fitness-photoshoot')})`,
     `- [Personal branding portraits](${u('/Professional-branding-portraits')})`,
     ...(xmasOpen ? [`- [Christmas photoshoot](${u('/christmas-photoshoot-bangalore')}): ${X.priceText}, ${X.durationAdj} session, ${X.edited} edited photos, all photos and an album; ${X.who.toLowerCase()}; sessions until ${X.lastDate}.`] : []),
     '',

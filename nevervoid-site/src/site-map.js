@@ -45,7 +45,7 @@ export const GROUPS = [
     cards: 6,
     paths: [
       '/Fitness-Photography',
-      '/Fitness-bikini-photoshoots',
+      '/Female-fitness-photoshoot',
       '/Cult-Anniversary',
       '/Dance-photographer-bangalore',
       '/Dance-photography',

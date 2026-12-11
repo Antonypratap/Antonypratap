@@ -576,10 +576,10 @@ ${ctaBand({ heading: 'Build a brand people recognise.', text: 'Tell us what you 
 }
 
 /* ---------------------------------------------------------- FEMALE FITNESS */
-// URL kept as /Fitness-bikini-photoshoots (indexed); the owner's wording is
+// URL kept as /Female-fitness-photoshoot (indexed); the owner's wording is
 // "female fitness", which is what the page now says everywhere.
 export function femaleFitness(ctx) {
-  const P = '/Fitness-bikini-photoshoots';
+  const P = '/Female-fitness-photoshoot';
   const page = ctx.page(P);
   const ims = ctx.imagesOf(P);
   const byId = (id) => ctx.image(id);
@@ -593,7 +593,7 @@ export function femaleFitness(ctx) {
     { q: 'Do you provide hair and makeup?', a: '<p>We do not provide makeup and styling at the moment. If you would like it, book a makeup artist for the morning of your shoot.</p>' },
     { q: 'How soon will I get my photos?', a: '<p>Edited photos are delivered within 4–5 days.</p>' },
   ];
-  const trail = [['/Fitness-Photography', 'Fitness photography'], [P, 'Female fitness photoshoot']];
+  const trail = [['/Fitness-Photography', 'Fitness photography'], [P, 'Female fitness enthusiasts']];
   const gal = (list) => list.map((im) => `<a href="${href(ctx.imagePageOf(P, im.id) ?? P)}">${img(im, { sizes: '(max-width: 640px) 100vw, 33vw' })}</a>`).join('');
   const body = `
 <section class="hero">
@@ -601,8 +601,8 @@ export function femaleFitness(ctx) {
   <div class="wrap">
     ${crumbs(trail).replace('class="crumbs"', 'class="crumbs" style="color:#cfc7bb"')}
     <span class="eyebrow">Women's fitness · Gym · Studio · Transformation</span>
-    <h1>Female Fitness Photoshoot in Bangalore</h1>
-    <p class="lede">Strong, confident photos of your training and your progress, shot in our Banaswadi studio or at your gym. For athletes, coaches, trainers and every woman proud of the work she has put in.</p>
+    <h1>Photoshoots for Female Fitness Enthusiasts in Bangalore</h1>
+    <p class="lede">Strong, confident photos of your training and your progress, shot in our Banaswadi studio or at your gym. For female fitness enthusiasts, athletes, coaches and trainers, and every woman proud of the work she has put in.</p>
     <ul class="badges"><li>${FIT_PKG.priceText} studio session</li><li>Posing guidance</li><li>Black &amp; white or colour</li><li>Delivered in 4–5 days</li></ul>
     <div class="actions">
       ${bookBtn('fitness', 'btn-light', 'Book your shoot')}
@@ -695,13 +695,13 @@ ${ctaBand({ heading: 'Show the strength you have built.', text: 'Tell us your go
   return {
     path: P,
     title: page.title,
-    description: "Female fitness photoshoots in Bangalore for athletes, trainers, coaches and transformations. Studio in Banaswadi or at your gym. Guided posing, delivered in 4–5 days.",
+    description: "Photoshoots for female fitness enthusiasts in Bangalore: athletes, trainers, coaches and transformations. Studio in Banaswadi or at your gym, with posing guidance.",
     ogImage: ogUrl(hero),
     body,
     waTopic: 'female fitness photoshoot',
     ld: [
       breadcrumbLd(trail),
-      { '@type': 'Service', '@id': abs(P) + '#service', name: 'Female fitness photoshoot in Bangalore', serviceType: "Women's fitness photography", ...reserveAction('fitness'), offers: { '@type': 'Offer', name: FIT_PKG.name, price: String(FIT_PKG.price), priceCurrency: 'INR', url: abs('/Fitness-Photography') }, provider: { '@id': `${SITE.origin}/#business` }, areaServed: { '@type': 'City', name: SITE.locality } },
+      { '@type': 'Service', '@id': abs(P) + '#service', name: 'Photoshoots for female fitness enthusiasts in Bangalore', serviceType: "Women's fitness photography", ...reserveAction('fitness'), offers: { '@type': 'Offer', name: FIT_PKG.name, price: String(FIT_PKG.price), priceCurrency: 'INR', url: abs('/Fitness-Photography') }, provider: { '@id': `${SITE.origin}/#business` }, areaServed: { '@type': 'City', name: SITE.locality } },
       { '@type': 'ImageGallery', name: 'Female fitness photography in Bangalore', url: abs(P), image: ims.map((im) => ({ '@type': 'ImageObject', contentUrl: imgAbsOf(im), name: im.alt, creator: { '@id': `${SITE.origin}/#business` } })) },
       faqLd(faqs),
     ],
@@ -899,7 +899,7 @@ export function fitness(ctx) {
   const n = SITE.phone;
   const byId = (id) => ctx.image(id);
   // Studio = plain backdrop photos; gym = photos among real equipment (owner, Dec 2026).
-  const STUDIO_FIT = [['npqHvJ8'], ['GfHrbGt'], ['khRpjst'], ['zZjbXPj'], ['HhWkBV2'], ['L7px33z'], ['nvmzksL'], ['SJ4Pn6Z'], ['zTp8sFn'], ['KNCMgR7'], ['g3JZhcD'], ['BgczRFg'], ['pMFWWhS'], ['jvvTqPV'], ['RFgzG7C'], ['6hZNRSV', '/Fitness-bikini-photoshoots']];
+  const STUDIO_FIT = [['npqHvJ8'], ['GfHrbGt'], ['khRpjst'], ['zZjbXPj'], ['HhWkBV2'], ['L7px33z'], ['nvmzksL'], ['SJ4Pn6Z'], ['zTp8sFn'], ['KNCMgR7'], ['g3JZhcD'], ['BgczRFg'], ['pMFWWhS'], ['jvvTqPV'], ['RFgzG7C'], ['6hZNRSV', '/Female-fitness-photoshoot']];
   const GYM_FIT = ['QR55d2w', 'vZht6Js', 'rqVShgS', 'qS4RHdn', 'NMLN2ZD', 'Q9mw2d8', '55RdFmK', 'R9rmChG', '3N4jXTF', 'HVzGqwg', 'szGZXfM', 'cSWXd8F', '28Cw5qf', 'Dh6kGjw', 'gcJqTxs', 'DGWdp25', 'w2hvSbb', '7SNTp9M', '93Q9VBS', '4HsmDBg', 'RGTpjFQ', '65D2wJ8', 'XGD9HXT', 'HxkqqRT', 'QB4QR92', 'LP9pvWv'].map((id) => [id]);
   const fitGallery = (list) =>
     `<div class="gallery">${list
@@ -1054,7 +1054,7 @@ export function fitness(ctx) {
 
 <section class="section-tight"><div class="wrap">
   <ul class="chips">
-    <li><a href="/Fitness-bikini-photoshoots">Female fitness photoshoots</a></li>
+    <li><a href="/Female-fitness-photoshoot">Female fitness enthusiasts</a></li>
     <li><a href="/Cult-Anniversary">Cult anniversary shoot</a></li>
     <li><a href="/Dance-photographer-bangalore">Dance photography</a></li>
     <li><a href="/Professional-branding-portraits">Personal branding portraits</a></li>

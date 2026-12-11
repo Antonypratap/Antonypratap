@@ -7,7 +7,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { createServer } from './serve.mjs';
 import { KEYWORD_REDIRECTS, LEGACY } from '../src/site-map.js';
-import { applyFixes, REMOVED } from '../src/content-fixes.js';
+import { applyFixes, REMOVED, RENAMED, renamePath } from '../src/content-fixes.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -69,6 +69,14 @@ const rows = [];
 const built = new Map(manifest.pages.map((p) => [p.path, p]));
 for (const old of oldPages) {
   const r = await follow(old.path);
+  if (old.path in RENAMED) {
+    const to = RENAMED[old.path];
+    const nb = built.get(to);
+    const ok = r.status === 200 && r.chain.length === 1 && r.chain[0] === 301 && r.final === to && nb?.title === fixedTitle.get(to);
+    if (!ok) fail(old.path, `renamed page should 301 to ${to} with title "${fixedTitle.get(to)}", got ${r.chain.join('>')} ${r.status} ${r.final} "${nb?.title}"`);
+    rows.push({ existing: ORIGIN + old.path, gsc: gscFor(old.path), title: old.title, dest: ORIGIN + to, redirect: '301 redirect (page moved at owner request)', verify: ok ? 'PASS' : 'FAIL', note: `moved to ${to}; title "${fixedTitle.get(to)}"` });
+    continue;
+  }
   if (old.path in REMOVED) {
     const ok = r.status === 200 && r.chain.length === 1 && r.chain[0] === 301 && r.final === REMOVED[old.path];
     if (!ok) fail(old.path, `removed page should 301 to ${REMOVED[old.path]}, got ${r.chain.join('>')} ${r.status} ${r.final}`);
@@ -105,7 +113,7 @@ for (const old of oldPages) {
     // For paths that differ only in case from another page, the case variant
     // legitimately lands on the other page (documented in src/site-map.js).
     const collision = oldPages.some((o) => o.path !== old.path && o.path.toLowerCase() === old.path.toLowerCase());
-    if (r.status !== 200 || r.chain.length > 1 || (!collision && r.final !== old.path)) fail(v, `variant -> ${r.chain.join('>')} ${r.status} ${r.final}`);
+    if (r.status !== 200 || r.chain.length > 1 || (!collision && r.final !== renamePath(old.path))) fail(v, `variant -> ${r.chain.join('>')} ${r.status} ${r.final}`);
   }
 }
 
@@ -128,8 +136,10 @@ for (const old of oldPages)
     if (r.status !== 200) fail(ip, `image page -> ${r.status}`);
     else if (r.chain.length) {
       imgRedirect++;
-      const gallery = ip.slice(0, ip.lastIndexOf('/i-'));
-      if (r.final.toLowerCase() !== gallery.toLowerCase()) fail(ip, `image page redirected to ${r.final}, not its gallery ${gallery}`);
+      const gallery = renamePath(ip.slice(0, ip.lastIndexOf('/i-')));
+      const moved = renamePath(ip) !== ip;
+      if (r.chain.length > 1) fail(ip, `image page took ${r.chain.length} redirects`);
+      if (r.final.toLowerCase() !== gallery.toLowerCase() && !(moved && r.final === renamePath(ip))) fail(ip, `image page redirected to ${r.final}, not its gallery ${gallery}`);
     } else imgOk++;
   }
 // image-size variants, e.g. /Gallery/i-ID/A
@@ -199,7 +209,7 @@ for (const loc of locs) {
   if (r.status !== 200 || r.chain.length) fail(loc, `sitemap URL -> ${r.chain.join('>')} ${r.status}`);
   if (/noindex/.test(/<meta name="robots" content="([^"]+)">/.exec(r.body)?.[1] ?? '')) fail(loc, 'noindex page in sitemap');
 }
-for (const old of oldPages) if (!(old.path in REMOVED) && !locs.includes(ORIGIN + (old.path === '/' ? '' : encodeURI(old.path))) && !locs.includes(ORIGIN + old.path)) fail(old.path, 'preserved page missing from new sitemap');
+for (const old of oldPages) { const np = renamePath(old.path); if (!(old.path in REMOVED) && !locs.includes(ORIGIN + (np === '/' ? '' : encodeURI(np))) && !locs.includes(ORIGIN + np)) fail(old.path, 'preserved page missing from new sitemap'); }
 const imageEntries = (sm.match(/<image:loc>/g) ?? []).length;
 
 server.close();
@@ -322,7 +332,7 @@ if (failures.length) {
   // Pinterest buttons: one per gallery photo, pointing at the photo page + largest file.
   const g = fs.readFileSync(path.join(DIST, 'Fitness-Photography.html'), 'utf8');
   const pins = [...g.matchAll(/class="pin-btn" href="([^"]+)"/g)].map((m) => new URL(m[1].replace(/&amp;/g, '&')));
-  const okPins = pins.length > 10 && pins.every((u) => /^https?:\/\/[^/]+\/(Fitness-Photography|Fitness-bikini-photoshoots)\/i-[A-Za-z0-9]+$/.test(u.searchParams.get('url') ?? '') && /-1600\.webp$|\.webp$/.test(u.searchParams.get('media')) && u.searchParams.get('description'));
+  const okPins = pins.length > 10 && pins.every((u) => /^https?:\/\/[^/]+\/(Fitness-Photography|Female-fitness-photoshoot)\/i-[A-Za-z0-9]+$/.test(u.searchParams.get('url') ?? '') && /-1600\.webp$|\.webp$/.test(u.searchParams.get('media')) && u.searchParams.get('description'));
   console.log(`pinterest: ${pins.length} save buttons on the fitness gallery ${okPins ? 'OK' : 'FAIL'}`);
   if (!okPins) process.exitCode = 1;
 }
@@ -358,7 +368,7 @@ if (failures.length) {
   const must = {
     'Headshot-photographer-bangalore.html': [H.priceText, H.duration, H.delivery, `Plus ${H.officeBackground} additional photos with digitally edited office backgrounds`, 'Up to 2 outfit changes', 'space to change'],
     'Fitness-Photography.html': [F.priceText, '1-hour session', `best ${F.edited} photos`, F.outfits, 'Body oil', 'Water spray', 'assistant'],
-    'Fitness-bikini-photoshoots.html': [F.priceText, F.outfits],
+    'Female-fitness-photoshoot.html': [F.priceText, F.outfits],
     'index.html': [H.priceText, H.delivery, F.priceText],
   };
   for (const [f, needles] of Object.entries(must)) {

@@ -18,6 +18,8 @@ export function resolve(pathname, routes) {
   if (p.endsWith('.html')) {
     const clean = p === '/index.html' ? '/' : p.slice(0, -5);
     if (routes.pages.has(clean)) return { status: 301, location: encodeURI(clean) };
+    const moved = routes.legacy[clean] ?? routes.legacy[clean.toLowerCase()];
+    if (moved) return { status: 301, location: moved };
   }
   if (routes.pages.has(p)) return null;
   // Trailing slash -> none (SmugMug used a 302 here; we upgrade to 301).
@@ -27,7 +29,7 @@ export function resolve(pathname, routes) {
     const r = resolve(t, routes);
     if (r) return r;
   }
-  const legacy = routes.legacy[p] ?? routes.legacy[p.replace(/\/+$/, '')];
+  const legacy = routes.legacy[p] ?? routes.legacy[p.replace(/\/+$/, '')] ?? routes.legacy[p.toLowerCase().replace(/\/+$/, '')];
   if (legacy) return { status: 301, location: legacy };
   const lower = routes.lower[p.toLowerCase().replace(/\/+$/, '')];
   if (lower && lower !== p) return { status: 301, location: encodeURI(lower) };
@@ -37,6 +39,12 @@ export function resolve(pathname, routes) {
   // Image page not captured in the crawl -> its gallery (better than a 404).
   const orphan = /^(.*)\/i-[A-Za-z0-9]+$/.exec(p);
   if (orphan && orphan[1]) {
+    // Image page of a gallery that moved: same photo at the new gallery URL, or the gallery.
+    const movedTo = routes.legacy[orphan[1]] ?? routes.legacy[orphan[1].toLowerCase()];
+    if (movedTo) {
+      const np = movedTo + p.slice(orphan[1].length);
+      return { status: 301, location: encodeURI(routes.pages.has(np) ? np : movedTo) };
+    }
     const g = routes.pages.has(orphan[1]) ? orphan[1] : routes.lower[orphan[1].toLowerCase()];
     if (g) return { status: 301, location: encodeURI(g) };
   }

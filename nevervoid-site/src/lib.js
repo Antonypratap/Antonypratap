@@ -169,7 +169,7 @@ function footer() {
       ])}
       ${col('Fitness', [
         ['/Fitness-Photography', 'Gym & fitness photoshoot'],
-        ['/Fitness-bikini-photoshoots', 'Female fitness photoshoots'],
+        ['/Female-fitness-photoshoot', 'Female fitness enthusiasts'],
         ['/Dance-photographer-bangalore', 'Dance photography'],
         ['/Modelling-portfolio-photography', 'Modelling portfolios'],
       ])}
