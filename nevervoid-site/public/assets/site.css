@@ -857,6 +857,13 @@ p {
   }
   .photo-stage > img {
     max-height: 70svh;
+    min-height: 0;
+    /* edge to edge on phones so landscape photos use the full width */
+    width: 100vw;
+    max-width: 100vw;
+    height: auto;
+    margin: 0 calc(50% - 50vw);
+    border-radius: 0;
   }
 }
 
@@ -2768,5 +2775,70 @@ figure.ghero-photo {
   }
   .ftab-v {
     font-size: 0.78rem;
+  }
+}
+
+/* ================= Photo viewer: bigger photos on phones, tap to zoom ================= */
+.xlb::backdrop {
+  background: rgba(0, 0, 0, 0.96);
+}
+.xlb[open] {
+  background: #000;
+}
+.xlb-hint {
+  display: none;
+}
+@media (max-width: 760px) {
+  .xlb img {
+    max-width: 100vw;
+    max-height: calc(100vh - 140px);
+    border-radius: 0;
+  }
+  .xlb-p,
+  .xlb-n {
+    top: auto;
+    bottom: 22px;
+    transform: none;
+  }
+  .xlb-p {
+    left: calc(50% - 64px);
+  }
+  .xlb-n {
+    right: calc(50% - 64px);
+  }
+  .xlb.can-zoom .xlb-hint {
+    display: block;
+    position: fixed;
+    top: 24px;
+    left: 16px;
+    right: 80px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .xlb.zoom[open] {
+    display: block;
+    overflow: auto;
+    place-items: normal;
+  }
+  .xlb.zoom img {
+    display: block;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+  }
+  .xlb.zoom .xlb-hint,
+  .xlb.zoom .xlb-p,
+  .xlb.zoom .xlb-n {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .xlb img {
+    max-width: 100vw;
+    max-height: 100vh;
+    border-radius: 0;
   }
 }
