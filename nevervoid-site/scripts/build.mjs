@@ -500,7 +500,7 @@ ${ctaBand({ topic: topicFor(gallery), number: groupOf.get(gallery)?.key === 'fit
 // ---------- new pages ----------
 function servicesHub() {
   const body = `
-<section class="page-hero"><div class="wrap">${crumbs([['/services', 'Services']])}<span class="eyebrow">What we do</span><h1>Photography services in Bangalore</h1><p class="lede">Professional headshots and fitness photography are our specialities. Here is everything else we shoot, edit and print.</p></div></section>
+<section class="page-hero"><div class="wrap">${crumbs([['/services', 'Services']])}<span class="eyebrow">What we do</span><h1>Photography services in Bangalore</h1><p class="lede">Professional headshots, corporate photography and fitness photography are our specialities. Here is everything else we shoot, edit and print.</p></div></section>
 ${GROUPS.filter((g) => g.hub)
   .map(
     (g) => `<section class="section-tight" id="${g.key}"><div class="wrap"><div class="section-head" style="margin-bottom:24px"><h2>${esc(g.name)}</h2><p>${esc(g.blurb)}</p></div><div class="cards">${g.paths
@@ -521,6 +521,20 @@ ${GROUPS.filter((g) => g.hub)
     }${g.extra ? `<ul class="chips" style="margin-top:12px">${g.extra.map(([u, t]) => `<li><a href="${href(u)}">${esc(t)}</a></li>`).join('')}</ul>` : ''}</div></section>`,
   )
   .join('')}
+<section class="section-tight" id="studio"><div class="wrap"><div class="section-head" style="margin-bottom:24px"><h2>Studio, reviews &amp; locations</h2><p>Who we are, what clients say, and where we shoot.</p></div><ul class="chips">${[
+    ['/About', 'About Nevervoid'],
+    ['/Reviews', 'Reviews'],
+    ['/Testimonials', 'Testimonials'],
+    ['/Clients', 'Clients'],
+    ['/Press', 'Press'],
+    ['/Photoshoot-location', 'Photoshoot locations'],
+    ['/Cubbon-Park-Photoshoot-Location', 'Cubbon Park photoshoot location'],
+    ['/browse', 'Full portfolio'],
+    ['/blog', 'Journal'],
+  ]
+    .filter(([u]) => byPath.has(u) || u === '/blog')
+    .map(([u, t]) => `<li><a href="${href(u)}">${esc(t)}</a></li>`)
+    .join('')}</ul></div></section>
 ${ctaBand()}`;
   return { path: '/services', title: 'Photography Services in Bangalore | Headshots, Fitness, Maternity - Nevervoid Photography', description: 'Professional photography services in Bangalore: corporate and LinkedIn headshots, gym and fitness photoshoots, personal branding, maternity, newborn, family, wedding and photo editing.', body, ld: [breadcrumbLd([['/services', 'Services']])], template: 'new' };
 }

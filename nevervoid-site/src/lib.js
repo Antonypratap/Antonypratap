@@ -148,7 +148,7 @@ function footer() {
     <div class="footer-grid">
       <div>
         <a class="logo" href="/" style="color:#f3eee7">NEVERVOID<span>PHOTOGRAPHY · BANGALORE</span></a>
-        <p style="margin-top:18px;max-width:34ch">Professional photography in Bangalore since ${SITE.foundingYear}: headshots, fitness, personal branding, maternity and family portraits.</p>
+        <p style="margin-top:18px;max-width:34ch">Professional photography in Bangalore since ${SITE.foundingYear}: headshots, corporate team photography and fitness photography, plus portraits, families and celebrations.</p>
         ${iconLinks({ map: true, cls: 'on-dark' })}
         <p class="social-row">${SITE.social
           .map(([n, u]) => `<a class="social-link" href="${u}" rel="noopener me" aria-label="${esc(n)}" title="${esc(n)}">${n.startsWith('Instagram') ? IG_ICON : n === 'Facebook' ? '<span class="brand-mark" data-l="f" aria-hidden="true"></span>' : '<span class="brand-mark" data-l="X" aria-hidden="true"></span>'}</a>`)
@@ -172,6 +172,18 @@ function footer() {
         ['/Female-fitness-photoshoot', 'Female fitness enthusiasts'],
         ['/Dance-photographer-bangalore', 'Dance photography'],
         ['/Modelling-portfolio-photography', 'Modelling portfolios'],
+      ])}
+      ${col('More services', [
+        ['/Maternity-Photography', 'Maternity'],
+        ['/Newborn-Photography', 'Newborn & baby'],
+        ['/Family-photography-studio-bangalore', 'Family portraits'],
+        ['/Baby-Shower-Photography', 'Baby showers & ceremonies'],
+        ['/Couple-photography', 'Couples & pre-wedding'],
+        ['/Candid-wedding-photography', 'Weddings & engagements'],
+        ['/christmas-photoshoot-bangalore', 'Christmas photoshoot'],
+        ['/Food-photography', 'Food & interiors'],
+        ['/Photo-editing-services', 'Photo editing & prints'],
+        ['/browse', 'Full portfolio'],
       ])}
       ${col('Studio', [
         ['/About', 'About Nevervoid'],

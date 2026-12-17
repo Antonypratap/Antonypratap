@@ -241,6 +241,19 @@ ${featureBlock(ctx, {
     ${mini('/Food-photography', 'Food & interiors')}
     ${mini('/Photo-editing-services', 'Photo editing')}
   </div>
+  <ul class="chips" style="margin-top:24px" aria-label="More photography sessions">
+    <li><a href="/Family-photoshoot-at-home">Family photoshoot at home</a></li>
+    <li><a href="/Baby-photography/Birthday-photoshoot">Birthday photoshoots</a></li>
+    <li><a href="/Baby-photography/Naming-Ceremony-in-Bangalore">Naming ceremonies</a></li>
+    <li><a href="/Baby-Shower-Photography">Baby showers</a></li>
+    <li><a href="/Candid-Wedding-Photography/Engagement-Photography">Engagements</a></li>
+    <li><a href="/christmas-photoshoot-bangalore">Christmas photoshoot</a></li>
+    <li><a href="/Corporate-event-photoshoot">Corporate events</a></li>
+    <li><a href="/Interiors-architecture-photography">Interiors &amp; architecture</a></li>
+    <li><a href="/Online-printing-and-framing-photos">Printing &amp; framing</a></li>
+    <li><a href="/Gift-a-photography-session">Gift a session</a></li>
+    <li><a href="/browse">Full portfolio</a></li>
+  </ul>
   <p style="margin-top:28px"><a class="btn btn-primary" href="/services">All services</a></p>
 </div></section>
 

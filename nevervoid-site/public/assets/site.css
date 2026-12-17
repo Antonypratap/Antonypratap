@@ -985,7 +985,12 @@ p {
 
 /* ================= v2: highlighted services ================= */
 .footer-grid {
-  grid-template-columns: 1.5fr repeat(4, 1fr);
+  grid-template-columns: 1.5fr repeat(5, 1fr);
+}
+@media (max-width: 1180px) {
+  .footer-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 @media (max-width: 960px) {
   .footer-grid {
