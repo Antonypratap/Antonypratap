@@ -34,11 +34,25 @@ const CORPORATE = new Set(['/Corporate-photoshoot', '/Innosolv-Headshots', '/Cor
 const SERVICE = new Set(GROUPS.filter((g) => !['personal', 'studio'].includes(g.key)).flatMap((g) => g.paths));
 // Weddings and couples (owner, Dec 2026: these albums looked empty at 4-6 photos).
 const WEDDING_MAIN = new Set(['/Candid-wedding-photography', '/Couple-photography']);
+// Galleries that looked sparse after the migration (owner, Dec 2026).
+const TOP_UP = {
+  '/Maternity-Photography': 40,
+  '/Reviews': 34,
+  '/Testimonials': 34,
+  '/Food-photography': 30,
+  '/Corporate-event-photoshoot': 30,
+  '/Portrait-photographer-bangalore': 30,
+  ...Object.fromEntries(
+    ['/Baby-shower-bangalore', '/Baby-Shower-Photography', '/Baby-Shower-Bangalore', '/Baby-Shower-Krishna', '/Baby-shower-Day-1-Vaishali', '/Baby-shower-Day-2-Vaishali', '/Baby-family-photoshoots', '/Upanayanam-Brahmopadesam', '/First-holy-communion', '/Baptism-naming-ceremony', '/House-warming', '/House-Warming', '/Navaratri', '/Cult-Anniversary', '/Travel-Photography'].map((x) => [x, 24]),
+  ),
+};
 function capFor(page) {
   // data/pages.json keeps SmugMug's paths; compare using the site's current URL.
   const p = { ...page, path: renamePath(page.path) };
   if (PRIMARY.has(p.path) || WEDDING_MAIN.has(p.path)) return 40;
   if (p.path.startsWith('/Candid-Wedding-Photography/')) return 24;
+  if (TOP_UP[p.path]) return TOP_UP[p.path];
+  if (p.path.startsWith('/Baby-photography/')) return 24;
   if (CORPORATE.has(p.path)) return 30;
   if (p.path === '/') return 12;
   if (SERVICE.has(p.path)) return 16;
