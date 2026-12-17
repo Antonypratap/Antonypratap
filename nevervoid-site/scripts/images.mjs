@@ -59,6 +59,17 @@ function capFor(page) {
   const year = +(p.lastmod ?? '2099').slice(0, 4);
   return year < 2018 ? 4 : 6;
 }
+// Fuller galleries (owner, Dec 2026): on top of the photos above, add more
+// spread evenly through each public gallery so a visitor sees the whole shoot,
+// not just its first frames. Private client galleries keep their small caps.
+const PRIVATE = /^\/(Sia|Celia|Pradhyun|Ajay-Raj|Elements|Homepage|Other|Temp)\b|^\/Baby-photography\/(Kids-photography|Family-children-photography)$/;
+const BIG = new Set([...PRIMARY, ...WEDDING_MAIN, '/Maternity-Photography', '/Newborn-Photography', '/Corporate-photoshoot', '/Food-photography', '/Family-photography-studio-bangalore']);
+function fullCapFor(page) {
+  const p = renamePath(page.path);
+  if (PRIVATE.test(p)) return 0;
+  return BIG.has(p) ? 100 : 48;
+}
+const spread = (ids, n) => (ids.length <= n ? ids : Array.from({ length: n }, (_, i) => ids[Math.floor((i * ids.length) / n)]));
 // Always keep the photos the templates name explicitly (heroes, portraits).
 const PINNED = ['Pnw6GqR', 'R2Sg6fk', 'npqHvJ8', 'ctcjcs9', 'LPQ9Jzq'];
 // Client logos: trim the white padding around them so they read at small sizes.
@@ -68,6 +79,7 @@ const popular = fs.existsSync(path.join(ROOT, 'data/popular.json')) ? read('data
 const selected = new Map(); // id -> reason
 for (const id of [...PINNED, ...popular]) if (images[id] || id === 'LPQ9Jzq') selected.set(id, 'pinned');
 for (const p of pages) for (const id of (p.images ?? []).slice(0, capFor(p))) if (!selected.has(id)) selected.set(id, p.path);
+for (const p of pages) for (const id of spread(p.images ?? [], fullCapFor(p))) if (!selected.has(id)) selected.set(id, p.path);
 
 // ---------- naming ----------
 const slug = (s) =>

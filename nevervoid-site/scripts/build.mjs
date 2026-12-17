@@ -97,6 +97,28 @@ function renamedLegacy() {
 }
 
 // ---------- image pages ----------
+// The main wedding gallery is mostly one wedding; mix in moments from every
+// wedding and engagement album so visitors see the range (owner, Dec 2026).
+const MIX = {
+  '/Candid-wedding-photography': [...byPath.keys()].filter((k) => k.startsWith('/Candid-Wedding-Photography/') || k === '/Subbu-wedding').sort(),
+};
+const ownImages = (p) => (byPath.get(p)?.images ?? []).map((id) => images[id]).filter((im) => im?.media && allowedOn(im, p));
+function mixedImages(p, max = 160) {
+  // Each round: three of the gallery's own photos, then one from each album.
+  const own = ownImages(p);
+  const lists = [own, ...MIX[p].map(ownImages)].filter((l) => l.length);
+  const take = (l) => (l === own ? 3 : 1);
+  const pos = new Map(lists.map((l) => [l, 0]));
+  const out = [], seen = new Set();
+  while (out.length < max && lists.some((l) => pos.get(l) < l.length))
+    for (const l of lists)
+      for (let k = 0; k < take(l) && pos.get(l) < l.length && out.length < max; k++) {
+        const im = l[pos.get(l)];
+        pos.set(l, pos.get(l) + 1);
+        if (!seen.has(im.id)) { seen.add(im.id); out.push(im); }
+      }
+  return out;
+}
 const imagePageFor = new Map(); // `${galleryPath}|${id}` -> image page path
 const imagePages = [];
 for (const p of pages) {
@@ -114,8 +136,9 @@ const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const ctx = {
   page: (p) => byPath.get(p),
   image: (id) => (images[id]?.media ? images[id] : undefined),
-  imagesOf: (p) => (byPath.get(p)?.images ?? []).map((id) => images[id]).filter((im) => im?.media && allowedOn(im, p)),
-  imagePageOf: (gallery, id) => imagePageFor.get(`${gallery}|${id}`),
+  imagesOf: (p) => (MIX[p] ? mixedImages(p) : ownImages(p)),
+  // A photo mixed in from another album links to its own photo page there.
+  imagePageOf: (gallery, id) => imagePageFor.get(`${gallery}|${id}`) ?? (images[id]?.pages ?? []).map((g) => imagePageFor.get(`${g}|${id}`)).find(Boolean),
   // blocks strictly between the block whose text starts with `start` and the one starting with `end`
   blocksAfter(p, start, end) {
     const b = byPath.get(p)?.blocks ?? [];

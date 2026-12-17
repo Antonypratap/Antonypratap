@@ -325,8 +325,8 @@ export function corporate(ctx) {
   const offer = (path, title, text, im) =>
     `<a class="card" href="${href(path)}">${img(im, { sizes: '(max-width: 640px) 100vw, 25vw' })}<div class="card-body"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="more">View work →</div></div></a>`;
   const mixed = [];
-  for (let i = 0; mixed.length < 24 && i < 30; i++)
-    for (const [pg, arr] of [[P, studio], ['/Innosolv-Headshots', team]]) if (arr[i] && mixed.length < 24) mixed.push([pg, arr[i]]);
+  for (let i = 0; mixed.length < 72 && i < 60; i++)
+    for (const [pg, arr] of [[P, studio], ['/Innosolv-Headshots', team], ['/Corporate-event-photography-innosolv', events]]) if (arr[i] && mixed.length < 72) mixed.push([pg, arr[i]]);
   const faqs = [
     { q: 'Can you photograph our team at our office?', a: '<p>Yes. We come to your office anywhere in Bangalore with a portable studio setup, with consistent lighting and background for the whole team, so everyone matches on your website and company profiles. People step out for a few minutes and go back to work.</p>' },
     { q: 'How much does corporate headshot photography cost?', a: `<p>${CORP_PKG.quoteText}</p>` },
@@ -852,7 +852,7 @@ export function headshots(ctx) {
 
 <section class="section" id="portfolio"><div class="wrap">
   <div class="section-head"><span class="eyebrow">Portfolio</span><h2>Corporate and LinkedIn headshots in Bangalore</h2></div>
-  ${gallery(ctx, P, 30)}
+  ${gallery(ctx, P, 100)}
   <ul class="chips" style="margin-top:28px">
     <li><a href="/Professional-studio-headshots">Professional studio headshots</a></li>
     <li><a href="/Headshot-linkedIn-photography">LinkedIn headshots</a></li>
