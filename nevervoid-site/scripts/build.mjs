@@ -30,6 +30,7 @@ let linkRoutes; // set before pages are written
 // Versioned stylesheet name: assets are cached for a year, so every CSS
 // change must get a new URL or browsers keep showing the old styles.
 import crypto from 'node:crypto';
+const ALT_TEXT = JSON.parse(fs.readFileSync(new URL('../data/alt-text.json', import.meta.url), 'utf8'));
 const cssSource = fs.readFileSync(path.join(ROOT, 'public/assets/site.css'));
 const cssHash = crypto.createHash('sha256').update(cssSource).digest('hex').slice(0, 10);
 SITE.cssHref = `/assets/site.${cssHash}.css`;
@@ -61,7 +62,7 @@ function altFor(im, pagePath) {
 for (const [id, im] of Object.entries(images)) {
   im.originalAlt = im.alt;
   // Owner: "female fitness", never "bikini".
-  im.alt = (ALT_OVERRIDES[id] ?? altFor(im, im.pages[0])).replace(/fitness bikini/gi, 'female fitness').replace(/bikini fitness/gi, 'female fitness').replace(/bikini/gi, 'female');
+  im.alt = (ALT_OVERRIDES[id] ?? ALT_TEXT[id] ?? altFor(im, im.pages[0])).replace(/fitness bikini/gi, 'female fitness').replace(/bikini fitness/gi, 'female fitness').replace(/bikini/gi, 'female');
 }
 
 // ---------- graphics vs photos ----------
