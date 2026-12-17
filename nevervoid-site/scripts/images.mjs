@@ -4,7 +4,7 @@
 //
 // Selection (about 800 photos): the owner's own gallery order is kept, and
 // each page contributes its first N photos:
-//   headshot & fitness pages 40 · corporate pages 30 · other service pages 16 · homepage 12
+//   headshot, fitness, wedding & couple pages 40 · wedding albums 24 · corporate pages 30 · other service pages 16 · homepage 12
 //   client / event / personal galleries 6 (4 if last updated before 2018)
 // data/popular.json (optional, a list of SmugMug image IDs, e.g. from
 // SmugMug Stats -> Popularity) is always included on top.
@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { GROUPS } from '../src/site-map.js';
+import { renamePath } from '../src/content-fixes.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'public/img');
@@ -31,8 +32,13 @@ const DRY = process.argv.includes('--dry-run');
 const PRIMARY = new Set(['/Headshot-photographer-bangalore', '/Fitness-Photography']);
 const CORPORATE = new Set(['/Corporate-photoshoot', '/Innosolv-Headshots', '/Corporate-event-photography-innosolv', '/Office-spaces']);
 const SERVICE = new Set(GROUPS.filter((g) => !['personal', 'studio'].includes(g.key)).flatMap((g) => g.paths));
-function capFor(p) {
-  if (PRIMARY.has(p.path)) return 40;
+// Weddings and couples (owner, Dec 2026: these albums looked empty at 4-6 photos).
+const WEDDING_MAIN = new Set(['/Candid-wedding-photography', '/Couple-photography']);
+function capFor(page) {
+  // data/pages.json keeps SmugMug's paths; compare using the site's current URL.
+  const p = { ...page, path: renamePath(page.path) };
+  if (PRIMARY.has(p.path) || WEDDING_MAIN.has(p.path)) return 40;
+  if (p.path.startsWith('/Candid-Wedding-Photography/')) return 24;
   if (CORPORATE.has(p.path)) return 30;
   if (p.path === '/') return 12;
   if (SERVICE.has(p.path)) return 16;
