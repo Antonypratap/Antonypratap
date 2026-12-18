@@ -10,6 +10,7 @@ import { marked } from 'marked';
 import { SITE, waLink, fullAddress, mapsLink } from '../src/config.js';
 import { applyFixes, REMOVED, RENAMED, renamePath, ALT_OVERRIDES, yearsSince } from '../src/content-fixes.js';
 import { founderImg, FOUNDER_PHOTO, shareRow, subscribeForm, pinUrl, PIN_MARK, iconLinks, PIN_ICON, PHONE_ICON as PHONE_ICON_, MAIL_ICON as MAIL_ICON_, bookBtn, layout, esc, img, href, abs, crumbs, breadcrumbLd, ctaBand, imgAbs, imgUrl, ogUrl, waIcon } from '../src/lib.js';
+import { igStrip, igAccountsFor } from '../src/templates/featured.js';
 import { home, headshots, corporate, branding, fitness, femaleFitness, clients, christmas, postCards } from '../src/templates/featured.js';
 import { resolve as resolveRedirect } from '../src/redirects.js';
 import { PAGE_COPY } from '../src/content/page-copy.js';
@@ -439,6 +440,7 @@ ${isStudio ? '' : `<section class="section-tight gsteps"><div class="wrap">
   </ol>
 </div></section>`}
 ${sibCards.length ? `<section class="section-tight"><div class="wrap"><div class="ggallery-head"><div><span class="eyebrow">Explore</span><h2>${isStudio ? 'More about the studio' : `More ${esc(g.name.toLowerCase())}`}</h2></div>${isStudio ? '' : `<a class="btn btn-ghost btn-sm" href="${href(hubFor(g))}">${esc(hubLabel(g))}</a>`}</div><div class="cards">${sibCards.map(cardFor).join('')}</div>${sibChips.length ? `<ul class="chips" style="margin-top:20px">${sibChips.map((x) => `<li><a href="${href(x)}">${esc(short(byPath.get(x).title))}</a></li>`).join('')}</ul>` : ''}</div></section>` : ''}
+${igAccountsFor(g?.key) ? igStrip(igAccountsFor(g.key)) : ''}
 ${ctaBand({ topic, number: fitnessy ? SITE.phone : undefined, book })}
 ${ims.length && !isAbout ? GALLERY_VIEWER : ''}`;
   const ld = [breadcrumbLd(trail)];

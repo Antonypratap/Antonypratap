@@ -3012,6 +3012,17 @@ figure.ghero-photo {
   color: #fff;
   font-size: 0.72rem;
 }
+@media (min-width: 561px) {
+  .ig-few .ig-cards {
+    grid-template-columns: repeat(2, minmax(0, 420px));
+  }
+  .ig-few .ig-card {
+    flex-wrap: nowrap;
+  }
+  .ig-few .ig-btn {
+    flex: 0 0 auto;
+  }
+}
 @media (max-width: 960px) {
   .ig-cards {
     grid-template-columns: 1fr 1fr;

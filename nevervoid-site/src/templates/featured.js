@@ -430,6 +430,7 @@ ${logoStrip(ctx, 'Teams and brands we have photographed')}
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Corporate photography questions</h2></div>
   ${faqHtml(faqs)}
 </div></section>
+${igStrip(['headshot.photographer'])}
 ${ctaBand({ heading: 'Planning headshots for your team?', text: 'Tell us the team size, dates and location, and we will suggest the right setup.', topic: 'corporate headshot photography' })}`;
   return {
     path: P,
@@ -574,6 +575,7 @@ export function branding(ctx) {
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Personal branding photography questions</h2></div>
   ${faqHtml(faqs)}
 </div></section>
+${igStrip(['headshot.photographer'])}
 ${ctaBand({ heading: 'Build a brand people recognise.', text: 'Tell us what you do and where the images will be used. We will plan a shoot around your story.', topic: 'personal branding photography' })}`;
   return {
     path: P,
@@ -706,6 +708,7 @@ export function femaleFitness(ctx) {
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Female fitness photoshoot questions</h2></div>
   ${faqHtml(faqs)}
 </div></section>
+${igStrip(['fitness.portraits'])}
 ${ctaBand({ heading: 'Show the strength you have built.', text: 'Tell us your goal and preferred dates. Studio in Banaswadi, or at your gym anywhere in Bangalore.', topic: 'female fitness photoshoot', book: 'fitness' })}`;
   return {
     path: P,
@@ -880,6 +883,7 @@ export function headshots(ctx) {
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Frequently asked questions</h2></div>
   ${faqHtml(faqs)}
 </div></section>
+${igStrip(['headshot.photographer'])}
 ${ctaBand({ heading: 'Ready for a headshot that works for you?', text: `Studio sessions in Bangalore from ${HS_PKG.priceText}, or a portable studio at your office for the whole team.`, topic: 'professional headshots', book: 'headshots' })}`;
   return {
     path: P,
@@ -916,13 +920,29 @@ const IG = [
   ['nevervoidstore', 'Store', 'Mugs, cases & gifts from our shop'],
 ];
 const igUrl = (h) => `https://www.instagram.com/${h}/`;
-function igStrip() {
-  return `<section class="section-tight ig-strip" aria-labelledby="ig-h"><div class="wrap">
-  <div class="ig-head"><span class="eyebrow">On Instagram</span><h2 id="ig-h">See what we shot this week</h2><p>We post new work on Instagram first. Follow the account for what you need.</p></div>
-  <ul class="ig-cards">${IG.map(([h, label, text]) => `<li><a class="ig-card" href="${igUrl(h)}" rel="noopener" target="_blank" data-ig="${h}"><span class="ig-avatar"><span>${esc(label[0])}</span></span><span class="ig-who"><strong>@${h}</strong><small>${esc(text)}</small></span><span class="ig-btn">Follow</span></a></li>`).join('')}</ul>
+const IG_COPY = {
+  'headshot.photographer': ['See our latest headshots', 'New headshots and team shoots go up on @headshot.photographer first.'],
+  'fitness.portraits': ['See our latest fitness shoots', 'New studio and gym shoots go up on @fitness.portraits first.'],
+  nevervoidphotography: ['See our latest sessions', 'New family, maternity, wedding and celebration shoots go up on @nevervoidphotography first.'],
+};
+// Which accounts to show on a page: all four on the homepage, the matching
+// one(s) on each service page.
+export function igAccountsFor(groupKey) {
+  if (groupKey === 'headshots' || groupKey === 'corporate') return ['headshot.photographer'];
+  if (groupKey === 'fitness') return ['fitness.portraits'];
+  if (groupKey === 'family' || groupKey === 'weddings') return ['nevervoidphotography'];
+  return null;
+}
+export function igStrip(only) {
+  const list = only ? IG.filter(([h]) => only.includes(h)) : IG;
+  const [h2, lede] = only && only.length === 1 && IG_COPY[only[0]] ? IG_COPY[only[0]] : ['See what we shot this week', 'We post new work on Instagram first. Follow the account for what you need.'];
+  const id = `ig-h-${list.map(([h]) => h.replace(/\W/g, '')).join('-')}`;
+  return `<section class="section-tight ig-strip${list.length < 3 ? ' ig-few' : ''}" aria-labelledby="${id}"><div class="wrap">
+  <div class="ig-head"><span class="eyebrow">On Instagram</span><h2 id="${id}">${esc(h2)}</h2><p>${esc(lede)}</p></div>
+  <ul class="ig-cards">${list.map(([h, label, text]) => `<li><a class="ig-card" href="${igUrl(h)}" rel="noopener" target="_blank" data-ig="${h}"><span class="ig-avatar"><span>${esc(label[0])}</span></span><span class="ig-who"><strong>@${h}</strong><small>${esc(text)}</small></span><span class="ig-btn">Follow</span></a></li>`).join('')}</ul>
   </div>
-  <div class="ig-live" data-ig-live hidden><div class="wrap"><p class="ig-latest"><span class="ig-dot" aria-hidden="true"></span>Latest posts</p></div><div class="ig-marquee"><div class="ig-track" data-ig-track></div></div></div>
-<script>(()=>{const box=document.querySelector('[data-ig-live]'),t=box&&box.querySelector('[data-ig-track]');if(!t||!window.fetch)return;const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const ago=d=>{const m=(Date.now()-new Date(d))/6e4;if(!(m>=0))return'';if(m<60)return Math.max(1,Math.round(m))+'m';if(m<1440)return Math.round(m/60)+'h';if(m<43200)return Math.round(m/1440)+'d';return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'})};fetch('/api/instagram').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const av=d.avatars||{};document.querySelectorAll('[data-ig]').forEach(a=>{const u=av[a.dataset.ig];if(u)a.querySelector('.ig-avatar').innerHTML='<img src="'+e(u)+'" width="48" height="48" alt="@'+e(a.dataset.ig)+' on Instagram" referrerpolicy="no-referrer">'});const p=d.posts||[];if(p.length<4)return;const h=p.map(x=>'<a class="ig-tile" href="'+e(x.url)+'" rel="noopener" target="_blank"><img src="'+e(x.img)+'" width="300" height="300" alt="'+e(x.caption||('Instagram post by @'+x.handle))+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ig-meta">@'+e(x.handle)+(x.at?' · '+ago(x.at):'')+'</span></a>').join('');t.innerHTML=h+h.replace(/<a class="ig-tile"/g,'<a class="ig-tile" tabindex="-1" aria-hidden="true"');box.hidden=false}).catch(()=>{})})()</script>
+  <div class="ig-live" data-ig-live data-ig-only="${list.map(([h]) => h).join(',')}" hidden><div class="wrap"><p class="ig-latest"><span class="ig-dot" aria-hidden="true"></span>Latest posts</p></div><div class="ig-marquee"><div class="ig-track" data-ig-track></div></div></div>
+<script>(()=>{const box=document.currentScript.parentNode.querySelector('[data-ig-live]'),t=box&&box.querySelector('[data-ig-track]');if(!t||!window.fetch)return;const only=box.dataset.igOnly.split(',');const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const ago=d=>{const m=(Date.now()-new Date(d))/6e4;if(!(m>=0))return'';if(m<60)return Math.max(1,Math.round(m))+'m';if(m<1440)return Math.round(m/60)+'h';if(m<43200)return Math.round(m/1440)+'d';return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'})};fetch('/api/instagram').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const av=d.avatars||{};box.parentNode.querySelectorAll('[data-ig]').forEach(a=>{const u=av[a.dataset.ig];if(u)a.querySelector('.ig-avatar').innerHTML='<img src="'+e(u)+'" width="48" height="48" alt="@'+e(a.dataset.ig)+' on Instagram" referrerpolicy="no-referrer">'});const p=(d.posts||[]).filter(x=>only.includes(x.handle));if(p.length<4)return;const h=p.map(x=>'<a class="ig-tile" href="'+e(x.url)+'" rel="noopener" target="_blank"><img src="'+e(x.img)+'" width="300" height="300" alt="'+e(x.caption||('Instagram post by @'+x.handle))+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ig-meta">@'+e(x.handle)+(x.at?' · '+ago(x.at):'')+'</span></a>').join('');t.innerHTML=h+h.replace(/<a class="ig-tile"/g,'<a class="ig-tile" tabindex="-1" aria-hidden="true"');box.hidden=false}).catch(()=>{})})()</script>
 </section>`;
 }
 
@@ -1101,6 +1121,7 @@ export function fitness(ctx) {
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Fitness photoshoot questions</h2></div>
   ${faqHtml(faqs)}
 </div></section>
+${igStrip(['fitness.portraits'])}
 ${ctaBand({ heading: 'Show the work you put in.', text: 'Studio in Banaswadi or at your gym anywhere in Bangalore. Tell us your goal and preferred dates.', topic: 'fitness photography', number: n, book: 'fitness' })}`;
   return {
     path: P,
@@ -1327,6 +1348,7 @@ ${storeSection()}
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Christmas photoshoot questions</h2></div>
   ${faqHtml(faqs)}
 </div></section>
+${igStrip(['nevervoidphotography', 'nevervoidstore'])}
 ${ctaBand({ heading: 'Make this Christmas one to remember.', text: `${XM_PKG.priceText} for a ${XM_PKG.durationAdj} session, ${XM_PKG.edited} edited photos and an album. Sessions until ${XM_PKG.lastDate}: pick your date.`, topic })}
 </div>`;
   return {
