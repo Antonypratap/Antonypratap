@@ -257,7 +257,7 @@ ${featureBlock(ctx, {
   <p style="margin-top:28px"><a class="btn btn-primary" href="/services">All services</a></p>
 </div></section>
 
-${igStrip(ctx)}
+${igStrip()}
 
 <section class="section alt"><div class="wrap">
   <div class="section-head"><span class="eyebrow">About Nevervoid</span><h2>Best photography services from Bangalore</h2></div>
@@ -906,36 +906,23 @@ ${ctaBand({ heading: 'Ready for a headshot that works for you?', text: `Studio s
 }
 
 /* ------------------------------------------------------ INSTAGRAM STRIP */
-// A slow strip of recent work moving left, with follow buttons for each
-// Instagram account. It starts with photos from the website; when the
-// accounts are connected (see functions/api/instagram.js) the latest
-// Instagram posts replace them in the browser.
+// Follow cards for each Instagram account, plus a slow strip of the newest
+// posts moving left. Only real Instagram posts are shown: the strip stays
+// hidden until /api/instagram returns posts (see functions/api/instagram.js).
 const IG = [
-  ['headshot.photographer', 'Headshots'],
-  ['fitness.portraits', 'Fitness'],
-  ['nevervoidphotography', 'Studio'],
-  ['nevervoidstore', 'Store'],
+  ['headshot.photographer', 'Headshots', 'Professional & LinkedIn headshots'],
+  ['fitness.portraits', 'Fitness', 'Gym, physique & fitness portraits'],
+  ['nevervoidphotography', 'Studio', 'Families, maternity & celebrations'],
+  ['nevervoidstore', 'Store', 'Mugs, cases & gifts from our shop'],
 ];
 const igUrl = (h) => `https://www.instagram.com/${h}/`;
-const IG_GLYPH = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>';
-function igStrip(ctx) {
-  const pick = (paths, n) => paths.flatMap((p) => ctx.imagesOf(p).slice(0, n));
-  const pools = [
-    ['headshot.photographer', pick(['/Headshot-photographer-bangalore'], 6).map((im) => img(im, { sizes: '220px', alt: im.alt }))],
-    ['fitness.portraits', ['npqHvJ8', 'QR55d2w', 'GfHrbGt', 'vZht6Js', 'khRpjst', 'rqVShgS'].map((id) => ctx.image(id)).filter(Boolean).map((im) => img(im, { sizes: '220px' }))],
-    ['nevervoidphotography', pick(['/Maternity-Photography', '/Couple-photography', '/Candid-wedding-photography'], 2).map((im) => img(im, { sizes: '220px' }))],
-    ['nevervoidstore', STORE_XMAS.slice(0, 5).map(([, file, name]) => `<img src="/img/store/${file}-300.webp" width="300" height="300" alt="${esc(name)} from NevervoidStore" loading="lazy" decoding="async">`)],
-  ];
-  const tiles = [];
-  for (let i = 0; i < 6; i++) for (const [h, list] of pools) if (list[i]) tiles.push(`<a class="ig-tile" href="${igUrl(h)}" rel="noopener" target="_blank">${list[i]}<span class="ig-handle">@${h}</span></a>`);
-  const track = tiles.join('');
+function igStrip() {
   return `<section class="section-tight ig-strip" aria-labelledby="ig-h"><div class="wrap">
-  <div class="ig-head">
-    <div><span class="eyebrow">On Instagram</span><h2 id="ig-h">New work goes up on Instagram first</h2></div>
-    <ul class="ig-follow">${IG.map(([h, label]) => `<li><a href="${igUrl(h)}" rel="noopener" target="_blank" aria-label="Follow @${h} on Instagram (${label})">${IG_GLYPH}<span><strong>@${h}</strong><small>${label}</small></span><span class="ig-btn">Follow</span></a></li>`).join('')}</ul>
-  </div></div>
-  <div class="ig-marquee"><div class="ig-track" data-ig-track>${track}${track.replace(/<a class="ig-tile"/g, '<a class="ig-tile" tabindex="-1" aria-hidden="true"')}</div></div>
-<script>(()=>{const t=document.querySelector('[data-ig-track]');if(!t||!window.fetch)return;fetch('/api/instagram').then(r=>r.ok?r.json():null).then(d=>{const p=d&&d.posts;if(!p||p.length<6)return;const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const h=p.map(x=>'<a class="ig-tile" href="'+e(x.url)+'" rel="noopener" target="_blank"><img src="'+e(x.img)+'" width="300" height="300" alt="'+e(x.caption||('Instagram post by @'+x.handle))+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ig-handle">@'+e(x.handle)+'</span></a>').join('');t.innerHTML=h+h.replace(/<a class="ig-tile"/g,'<a class="ig-tile" tabindex="-1" aria-hidden="true"')}).catch(()=>{})})()</script>
+  <div class="ig-head"><span class="eyebrow">On Instagram</span><h2 id="ig-h">See what we shot this week</h2><p>We post new work on Instagram first. Follow the account for what you need.</p></div>
+  <ul class="ig-cards">${IG.map(([h, label, text]) => `<li><a class="ig-card" href="${igUrl(h)}" rel="noopener" target="_blank" data-ig="${h}"><span class="ig-avatar"><span>${esc(label[0])}</span></span><span class="ig-who"><strong>@${h}</strong><small>${esc(text)}</small></span><span class="ig-btn">Follow</span></a></li>`).join('')}</ul>
+  </div>
+  <div class="ig-live" data-ig-live hidden><div class="wrap"><p class="ig-latest"><span class="ig-dot" aria-hidden="true"></span>Latest posts</p></div><div class="ig-marquee"><div class="ig-track" data-ig-track></div></div></div>
+<script>(()=>{const box=document.querySelector('[data-ig-live]'),t=box&&box.querySelector('[data-ig-track]');if(!t||!window.fetch)return;const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const ago=d=>{const m=(Date.now()-new Date(d))/6e4;if(!(m>=0))return'';if(m<60)return Math.max(1,Math.round(m))+'m';if(m<1440)return Math.round(m/60)+'h';if(m<43200)return Math.round(m/1440)+'d';return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'})};fetch('/api/instagram').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const av=d.avatars||{};document.querySelectorAll('[data-ig]').forEach(a=>{const u=av[a.dataset.ig];if(u)a.querySelector('.ig-avatar').innerHTML='<img src="'+e(u)+'" width="48" height="48" alt="@'+e(a.dataset.ig)+' on Instagram" referrerpolicy="no-referrer">'});const p=d.posts||[];if(p.length<4)return;const h=p.map(x=>'<a class="ig-tile" href="'+e(x.url)+'" rel="noopener" target="_blank"><img src="'+e(x.img)+'" width="300" height="300" alt="'+e(x.caption||('Instagram post by @'+x.handle))+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ig-meta">@'+e(x.handle)+(x.at?' · '+ago(x.at):'')+'</span></a>').join('');t.innerHTML=h+h.replace(/<a class="ig-tile"/g,'<a class="ig-tile" tabindex="-1" aria-hidden="true"');box.hidden=false}).catch(()=>{})})()</script>
 </section>`;
 }
 

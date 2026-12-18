@@ -2849,69 +2849,130 @@ figure.ghero-photo {
 }
 
 /* ================= Instagram strip (homepage) ================= */
-.ig-strip {
-  overflow: hidden;
-}
 .ig-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 20px 32px;
-  margin-bottom: 24px;
+  max-width: 640px;
+  margin-bottom: 22px;
 }
 .ig-head h2 {
-  margin: 6px 0 0;
+  margin: 6px 0 8px;
 }
-.ig-follow {
+.ig-head p {
+  margin: 0;
+  color: #6f675d;
+}
+.ig-cards {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.ig-card {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-}
-.ig-follow a {
-  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 8px 8px 14px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 999px;
+  gap: 12px;
+  height: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
   color: inherit;
   text-decoration: none;
-  font-size: 0.85rem;
-  line-height: 1.15;
-  transition: border-color 0.2s, background 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
-.ig-follow a:hover,
-.ig-follow a:focus-visible {
-  border-color: rgba(0, 0, 0, 0.35);
-  background: rgba(255, 255, 255, 0.6);
+.ig-card:hover,
+.ig-card:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
 }
-.ig-follow small {
-  display: block;
-  color: #8e857a;
-  font-size: 0.72rem;
+.ig-avatar {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  padding: 2px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #f9b233, #e1306c 50%, #833ab4);
 }
-.ig-btn {
-  padding: 6px 12px;
-  border-radius: 999px;
+.ig-avatar > span,
+.ig-avatar img {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #fff;
   background: #16120f;
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
+  object-fit: cover;
+}
+.ig-who {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.ig-who strong {
+  display: block;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.ig-who small {
+  display: block;
+  margin-top: 2px;
+  color: #8e857a;
   font-size: 0.75rem;
+}
+.ig-btn {
+  flex: 1 0 100%;
+  text-align: center;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: #0095f6;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.ig-live {
+  margin-top: 28px;
+}
+.ig-latest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font: 600 0.75rem/1 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8e857a;
+}
+.ig-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e1306c;
+  box-shadow: 0 0 0 0 rgba(225, 48, 108, 0.5);
+  animation: ig-pulse 2s infinite;
+}
+@keyframes ig-pulse {
+  70% {
+    box-shadow: 0 0 0 8px rgba(225, 48, 108, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(225, 48, 108, 0);
+  }
 }
 .ig-marquee {
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
 .ig-track {
   display: flex;
   gap: 12px;
   width: max-content;
-  animation: ig-scroll 90s linear infinite;
+  animation: ig-scroll 80s linear infinite;
 }
 .ig-marquee:hover .ig-track,
 .ig-marquee:focus-within .ig-track {
@@ -2925,9 +2986,9 @@ figure.ghero-photo {
 .ig-tile {
   position: relative;
   flex: 0 0 auto;
-  width: 200px;
-  aspect-ratio: 1;
-  border-radius: 10px;
+  width: 220px;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
   overflow: hidden;
   background: #e9e3da;
 }
@@ -2936,56 +2997,52 @@ figure.ghero-photo {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.4s, opacity 0.3s;
-  opacity: 0.95;
+  transition: transform 0.4s;
 }
 .ig-tile:hover img {
   transform: scale(1.04);
-  opacity: 1;
 }
-.ig-handle {
+.ig-meta {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 24px 10px 8px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
   color: #fff;
-  font-size: 0.68rem;
-  opacity: 0;
-  transition: opacity 0.2s;
+  font-size: 0.72rem;
 }
-.ig-tile:hover .ig-handle,
-.ig-tile:focus-visible .ig-handle {
-  opacity: 1;
+@media (max-width: 960px) {
+  .ig-cards {
+    grid-template-columns: 1fr 1fr;
+  }
 }
-@media (max-width: 640px) {
-  .ig-tile {
-    width: 140px;
-  }
-  .ig-track {
-    animation-duration: 70s;
-  }
-  .ig-follow {
-    display: grid;
+@media (max-width: 560px) {
+  .ig-cards {
     grid-template-columns: 1fr;
-    width: 100%;
     gap: 8px;
   }
-  .ig-follow a {
-    padding: 6px 6px 6px 12px;
+  .ig-card {
+    flex-wrap: nowrap;
+    padding: 10px 12px;
   }
-  .ig-follow a > span:not(.ig-btn) {
-    flex: 1;
-    min-width: 0;
+  .ig-btn {
+    flex: 0 0 auto;
   }
-  .ig-follow small {
-    display: inline;
-    margin-left: 6px;
+  .ig-avatar {
+    width: 44px;
+    height: 44px;
+  }
+  .ig-tile {
+    width: 150px;
+  }
+  .ig-track {
+    animation-duration: 60s;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ig-track {
+  .ig-track,
+  .ig-dot {
     animation: none;
   }
   .ig-marquee {
