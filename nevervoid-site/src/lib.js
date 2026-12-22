@@ -89,7 +89,7 @@ export function businessLd() {
   };
 }
 
-export function layout({ path, title, description, ogImage, ogImageMeta, ogType = 'website', ld = [], body, noindex = false, waTopic = 'a photoshoot', waNumber }) {
+export function layout({ path, title, description, ogImage, ogImageMeta, ogType = 'website', ld = [], body, noindex = false, waTopic = 'a photoshoot', waNumber, ig = 'nevervoidphotography' }) {
   // A page may extend the business node (same @id); merge rather than duplicate it.
   const ext = ld.filter((x) => x['@id'] === businessId);
   const biz = Object.assign(businessLd(), ...ext);
@@ -126,6 +126,7 @@ ${description ? `<meta property="og:description" content="${esc(description)}">`
   <div class="wrap">
     <a class="logo" href="/">NEVERVOID<span>PHOTOGRAPHY · BANGALORE</span></a>
     <nav class="nav" aria-label="Main">${navHtml}<a class="btn btn-primary btn-sm" href="/contact">Book a session</a></nav>
+    <a class="hdr-ig" href="https://www.instagram.com/${ig}/" rel="noopener" target="_blank" aria-label="Follow @${ig} on Instagram" title="Follow @${ig} on Instagram">${IG_ICON}<span>Follow</span></a>
     <details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Mobile">${navHtml}<a href="/contact">Book a session</a></nav></details>
   </div>
 </header>

@@ -10,7 +10,7 @@ import { marked } from 'marked';
 import { SITE, waLink, fullAddress, mapsLink } from '../src/config.js';
 import { applyFixes, REMOVED, RENAMED, renamePath, ALT_OVERRIDES, yearsSince } from '../src/content-fixes.js';
 import { founderImg, FOUNDER_PHOTO, shareRow, subscribeForm, pinUrl, PIN_MARK, iconLinks, PIN_ICON, PHONE_ICON as PHONE_ICON_, MAIL_ICON as MAIL_ICON_, bookBtn, layout, esc, img, href, abs, crumbs, breadcrumbLd, ctaBand, imgAbs, imgUrl, ogUrl, waIcon } from '../src/lib.js';
-import { igStrip, igAccountsFor } from '../src/templates/featured.js';
+import { igStrip, igAccountsFor, igPill } from '../src/templates/featured.js';
 import { home, headshots, corporate, branding, fitness, femaleFitness, clients, christmas, postCards } from '../src/templates/featured.js';
 import { resolve as resolveRedirect } from '../src/redirects.js';
 import { PAGE_COPY } from '../src/content/page-copy.js';
@@ -409,6 +409,7 @@ function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fi
     <h1>${esc(h1)}</h1>
     ${intro ? `<p class="lede">${intro}</p>` : ''}
     <div class="actions">${actions}</div>
+    ${igAccountsFor(g?.key) ? igPill(igAccountsFor(g.key)[0]) : ''}
     <ul class="gfacts">${facts.map(([k, v]) => `<li><strong>${esc(k)}</strong>${esc(v)}</li>`).join('')}</ul>
   </div>
   ${p === '/About' ? `<figure class="ghero-photo">${founderImg('(max-width: 860px) 100vw, 42vw', true)}</figure>` : lead ? `<a class="ghero-photo" href="${href(imagePageFor.get(`${p}|${lead.id}`) ?? p)}">${img(lead, { eager: true, sizes: '(max-width: 860px) 100vw, 42vw' })}</a>` : ''}
@@ -753,6 +754,8 @@ const fileFor = (p) => path.join(DIST, p === '/' ? 'index.html' : decodeURI(p).s
 const write = (pg) => {
   const f = fileFor(pg.path);
   fs.mkdirSync(path.dirname(f), { recursive: true });
+  const igGroup = groupOf.get(pg.path) ?? groupOf.get(pg.path.replace(/\/i-[^/]+$/, ''));
+  pg.ig ??= igAccountsFor(igGroup?.key)?.[0] ?? (/fitness/i.test(pg.path) ? 'fitness.portraits' : /headshot|corporate|linkedin/i.test(pg.path) ? 'headshot.photographer' : 'nevervoidphotography');
   fs.writeFileSync(f, withShare(pg, pinButtons(uniformCards(fixLinks(layout(pg))))));
 };
 for (const pg of [...out, ...imgOut, notFound()]) write(pg);

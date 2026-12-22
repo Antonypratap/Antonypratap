@@ -349,6 +349,7 @@ export function corporate(ctx) {
       <a class="btn btn-light" href="${waLink('corporate headshot photography')}" rel="noopener">${waIcon} Request a team quote</a>
       <a class="btn btn-ghost" href="#what">What we photograph</a>
     </div>
+    ${igPill('headshot.photographer')}
   </div>
 </section>
 ${logoStrip(ctx, 'Teams and brands we have photographed')}
@@ -484,6 +485,7 @@ export function branding(ctx) {
       <a class="btn btn-light" href="${waLink('personal branding photography')}" rel="noopener">${waIcon} Plan your branding shoot</a>
       <a class="btn btn-ghost" href="#portfolio">See the portfolio</a>
     </div>
+    ${igPill('headshot.photographer')}
   </div>
 </section>
 
@@ -626,6 +628,7 @@ export function femaleFitness(ctx) {
       <a class="btn btn-ghost" href="#portfolio">See the portfolio</a>
       ${iconLinks({ topic: 'female fitness photoshoot', email: false, cls: 'on-dark' })}
     </div>
+    ${igPill('fitness.portraits')}
   </div>
 </section>
 
@@ -808,6 +811,7 @@ export function headshots(ctx) {
       <a class="btn btn-ghost" href="#pricing">Pricing ${HS_PKG.priceText}</a>
       ${iconLinks({ topic: 'professional headshots', email: false, cls: 'on-dark' })}
     </div>
+    ${igPill('headshot.photographer')}
   </div>
 </section>
 
@@ -933,6 +937,9 @@ export function igAccountsFor(groupKey) {
   if (groupKey === 'family' || groupKey === 'weddings') return ['nevervoidphotography'];
   return null;
 }
+// A clear "Follow on Instagram" button for the top of a service page.
+export const igPill = (h) => `<p class="ig-pill-row"><a class="ig-pill" href="${igUrl(h)}" rel="noopener" target="_blank">${IG_PILL_ICON}<span>Follow <strong>@${h}</strong> on Instagram</span></a></p>`;
+const IG_PILL_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>';
 export function igStrip(only) {
   const list = only ? IG.filter(([h]) => only.includes(h)) : IG;
   const [h2, lede] = only && only.length === 1 && IG_COPY[only[0]] ? IG_COPY[only[0]] : ['See what we shot this week', 'We post new work on Instagram first. Follow the account for what you need.'];
@@ -998,6 +1005,7 @@ export function fitness(ctx) {
       <a class="btn btn-ghost" href="#gym">Shoot at your gym</a>
       ${iconLinks({ topic: 'fitness photography', number: n, email: false, cls: 'on-dark' })}
     </div>
+    ${igPill('fitness.portraits')}
   </div>
 </section>
 
@@ -1255,6 +1263,7 @@ export function christmas(ctx) {
       <a class="btn btn-ghost" href="#portfolio">See the photos</a>
       ${iconLinks({ topic, whatsapp: false, email: false, map: true, cls: 'on-dark' })}
     </div>
+    ${igPill('nevervoidphotography')}
   </div>
 </section>
 
