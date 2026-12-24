@@ -1245,9 +1245,9 @@ function Cost() {
           )}
           <div className={styles.tiles}>
             <Tile
-              label="Reading scans (AWS Textract)"
+              label="Cloud reading"
               value={inr(data.cloudReadingPaise)}
-              note={`${num(data.textractPages)} page images`}
+              note={`AWS Textract ${num(data.textractPages)} page images · Gemini ${num(data.totals.aiInputTokens + data.totals.aiOutputTokens)} tokens`}
             />
             <Tile label="Infrastructure estimate" value={inr(data.totals.infrastructurePaise)} />
             <Tile label="Total estimated cost" value={inr(data.totals.totalPaise)} />
@@ -1345,6 +1345,8 @@ const toRupees = (v: Paise) => (v === null ? '' : (v / 100).toFixed(2));
 function PricingForm({ pricing, onDone }: { pricing: Pricing; onDone: () => void }) {
   const [v, setV] = useState({
     textract: toRupees(pricing.textractPer1000PagesPaise),
+    aiIn: toRupees(pricing.aiInputPer1MPaise),
+    aiOut: toRupees(pricing.aiOutputPer1MPaise),
     infra: toRupees(pricing.infrastructurePerInvoicePaise),
   });
   const [reason, setReason] = useState('');
@@ -1373,16 +1375,20 @@ function PricingForm({ pricing, onDone }: { pricing: Pricing; onDone: () => void
         ev.preventDefault();
         const parsed = {
           textractPer1000PagesPaise: toPaise(v.textract),
+          aiInputPer1MPaise: toPaise(v.aiIn),
+          aiOutputPer1MPaise: toPaise(v.aiOut),
           infrastructurePerInvoicePaise: toPaise(v.infra),
         };
         if (Object.values(parsed).some((x) => x === undefined)) {
           setProblem('Enter rupee amounts with at most two decimals, or leave a rate empty.');
           return;
         }
-        // The Gemini rates of earlier readings are kept as they are, so those stay priced.
+        // Per-model Gemini rates set earlier are kept as they are.
         const next: Pricing = {
           ...pricing,
           textractPer1000PagesPaise: parsed.textractPer1000PagesPaise ?? null,
+          aiInputPer1MPaise: parsed.aiInputPer1MPaise ?? null,
+          aiOutputPer1MPaise: parsed.aiOutputPer1MPaise ?? null,
           infrastructurePerInvoicePaise: parsed.infrastructurePerInvoicePaise ?? null,
         };
         setBusy(true);
@@ -1406,6 +1412,8 @@ function PricingForm({ pricing, onDone }: { pricing: Pricing; onDone: () => void
       </p>
       <div className={styles.inline}>
         {field('AWS Textract', v.textract, (s) => setV({ ...v, textract: s }), 'per 1,000 pages')}
+        {field('Gemini input', v.aiIn, (s) => setV({ ...v, aiIn: s }), 'per 1M tokens')}
+        {field('Gemini output', v.aiOut, (s) => setV({ ...v, aiOut: s }), 'per 1M tokens')}
         {field('Infrastructure', v.infra, (s) => setV({ ...v, infra: s }), 'per invoice')}
       </div>
       <div className={styles.inline}>
@@ -1825,6 +1833,14 @@ function Config() {
             </dd>
             <dt>Local OCR fallback</dt>
             <dd>{c.ai.localOcr ? 'On (Tesseract)' : 'Off'}</dd>
+            <dt>AI reader</dt>
+            <dd>{c.ai.aiReader ? `${c.ai.aiReader.provider} (product only)` : 'Off'}</dd>
+            <dt>AI model</dt>
+            <dd className={styles.mono}>
+              {c.ai.aiReader
+                ? [c.ai.aiReader.model, ...c.ai.aiReader.backupModels].filter(Boolean).join(', ')
+                : '—'}
+            </dd>
             <dt>Reader setting</dt>
             <dd className={styles.mono}>{c.ai.reader}</dd>
           </dl>

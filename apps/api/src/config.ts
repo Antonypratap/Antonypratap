@@ -94,6 +94,19 @@ export interface VeyraConfig {
    * default); Tesseract on Veyrafy's own server reads whenever AWS cannot. Production refuses it
    * unless VEYRA_OCR_ALLOW_PRODUCTION=true records that the client agreed.
    */
+  /**
+   * The AI vision reader (Gemini): off unless VEYRA_AI_READER=gemini with a GEMINI_API_KEY. It sends
+   * each document to Google, so production refuses it unless VEYRA_AI_ALLOW_PRODUCTION=true
+   * records that the client agreed. The product's own screens only: the Verify API and the
+   * 5 Invoice Challenge never use it.
+   */
+  ai: {
+    provider: 'gemini';
+    apiKey: Secret;
+    model: string;
+    /** Tried in turn when the main model is busy or not available. */
+    backupModels: string[];
+  } | null;
   cloudOcr: {
     provider: 'textract';
     region: string;
@@ -226,6 +239,15 @@ const VARS = {
   VEYRA_DEMO: bool,
   VEYRA_DEMO_BUSINESS: z.enum(['brewery', 'manufacturing']),
   VEYRA_ALLOW_FIXTURE_EXTRACTOR: bool,
+  VEYRA_AI_READER: z.enum(['off', 'gemini']),
+  // The model, then any backups, comma-separated: "main-model, backup-model".
+  VEYRA_AI_MODEL: z
+    .string()
+    .regex(/^\s*[a-z0-9][a-z0-9.-]{1,80}(\s*,\s*[a-z0-9][a-z0-9.-]{1,80}){0,3}\s*$/)
+    .transform((v) => v.split(',').map((m) => m.trim())),
+  VEYRA_AI_ALLOW_PRODUCTION: bool,
+  // Never echoed.
+  GEMINI_API_KEY: z.string().min(20).max(200),
   VEYRA_OCR: z.enum(['tesseract', 'textract']),
   // An AWS region name; Mumbai (ap-south-1) keeps Indian clients' documents in India.
   VEYRA_TEXTRACT_REGION: z.string().regex(/^[a-z]{2}(-[a-z]+)+-\d$/),
@@ -416,6 +438,15 @@ export function loadConfig(env: Env, defaults: { dataDir: string }): VeyraConfig
       problems.push('VEYRA_ALLOW_FIXTURE_EXTRACTOR must not be true in production');
   }
 
+  const aiReader = read('VEYRA_AI_READER') ?? 'off';
+  const geminiKey = read('GEMINI_API_KEY');
+  if (aiReader === 'gemini' && !geminiKey)
+    problems.push('GEMINI_API_KEY is required when VEYRA_AI_READER is gemini');
+  if (aiReader === 'gemini' && environment === 'production' && !read('VEYRA_AI_ALLOW_PRODUCTION'))
+    problems.push(
+      'VEYRA_AI_READER sends invoices to Google: set VEYRA_AI_ALLOW_PRODUCTION=true only once the client has agreed',
+    );
+
   const ocr = read('VEYRA_OCR') ?? 'tesseract';
   const textractRegion = read('VEYRA_TEXTRACT_REGION') ?? 'ap-south-1';
   const awsKeyId = read('AWS_ACCESS_KEY_ID');
@@ -501,6 +532,15 @@ export function loadConfig(env: Env, defaults: { dataDir: string }): VeyraConfig
     demo,
     demoBusiness: read('VEYRA_DEMO_BUSINESS') ?? 'brewery',
     allowFixtureExtractor,
+    ai:
+      aiReader === 'gemini' && geminiKey
+        ? {
+            provider: 'gemini',
+            apiKey: new Secret(geminiKey),
+            model: read('VEYRA_AI_MODEL')?.[0] ?? 'gemini-2.5-pro',
+            backupModels: read('VEYRA_AI_MODEL')?.slice(1) ?? [],
+          }
+        : null,
     cloudOcr:
       ocr === 'textract' && awsKeyId && awsSecret
         ? {
@@ -770,6 +810,7 @@ export function describeConfig(c: VeyraConfig) {
     cookieSecure: c.auth.cookieSecure,
     cors: c.http.corsOrigins.length > 0,
     demo: c.demo,
+    aiReader: c.ai ? `${c.ai.provider}:${[c.ai.model, ...c.ai.backupModels].join(',')}` : 'off',
     ocr: c.cloudOcr ? `${c.cloudOcr.provider}:${c.cloudOcr.region}` : 'tesseract',
     migrateOnStart: c.migrateOnStart,
     challenge: c.challenge !== null,

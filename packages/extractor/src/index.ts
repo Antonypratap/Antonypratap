@@ -1,6 +1,7 @@
 /**
  * @veyra/extractor: the Extractor port and its implementations: the LocalDocumentExtractor (PDF
- * text layer + OCR: Tesseract, or AWS Textract with Tesseract as its fallback) and the FixtureExtractor (demo and
+ * text layer + OCR: Tesseract, or AWS Textract with Tesseract as its fallback), the optional
+ * Gemini AI vision reader (the local reader is its fallback) and the FixtureExtractor (demo and
  * tests only).
  */
 export const PACKAGE_NAME = '@veyra/extractor';
@@ -38,6 +39,13 @@ export {
   type TextractOptions,
 } from './local/textract';
 export { describeTaxRow } from './local/tax-row';
+export {
+  AI_CONFIDENCE_BP,
+  GeminiExtractor,
+  toExtraction,
+  type AiReading,
+  type GeminiOptions,
+} from './ai/gemini';
 export { DemoRoutedExtractor } from './routed';
 export {
   BUYER,

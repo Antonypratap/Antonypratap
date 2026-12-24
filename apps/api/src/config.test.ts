@@ -147,6 +147,37 @@ describe('configuration (Phase 6)', () => {
     );
   });
 
+  it('the AI reader: off by default, needs its key, and production needs the client agreement', () => {
+    const demo = { ...STAGING, VEYRA_DEMO: 'true', VEYRA_DEMO_PIN: '550912' };
+    expect(loadConfig(demo, defaults).ai).toBeNull();
+    const key = ['AIza', 'FakeKeyForTests', '0123456789'].join('');
+    const on = loadConfig({ ...demo, VEYRA_AI_READER: 'gemini', GEMINI_API_KEY: key }, defaults);
+    expect(on.ai).toMatchObject({ provider: 'gemini', model: 'gemini-2.5-pro' });
+    // A main model and backups, comma-separated.
+    expect(
+      loadConfig(
+        {
+          ...demo,
+          VEYRA_AI_READER: 'gemini',
+          GEMINI_API_KEY: key,
+          VEYRA_AI_MODEL: 'main-model, backup-model',
+        },
+        defaults,
+      ).ai,
+    ).toMatchObject({ model: 'main-model', backupModels: ['backup-model'] });
+    expect(String(on.ai?.apiKey)).not.toContain(key);
+    expect(JSON.stringify(describeConfig(on))).not.toContain(key);
+    expect(describeConfig(on).aiReader).toBe('gemini:gemini-2.5-pro');
+    expect(problems({ ...demo, VEYRA_AI_READER: 'gemini' }).problems).toContain(
+      'GEMINI_API_KEY is required when VEYRA_AI_READER is gemini',
+    );
+    expect(
+      problems({ ...PRODUCTION, VEYRA_AI_READER: 'gemini', GEMINI_API_KEY: key }).problems,
+    ).toContain(
+      'VEYRA_AI_READER sends invoices to Google: set VEYRA_AI_ALLOW_PRODUCTION=true only once the client has agreed',
+    );
+  });
+
   it('the cloud reader (AWS Textract): off by default, needs its keys, production needs agreement', () => {
     const demo = { ...STAGING, VEYRA_DEMO: 'true', VEYRA_DEMO_PIN: '550912' };
     expect(loadConfig(demo, defaults).cloudOcr).toBeNull();

@@ -44,6 +44,8 @@ export interface OpsDeps {
   suspensionChanged?: () => void;
   /** The cloud reader for scans, when configured: its name and region (never the keys). */
   cloudOcr?: { provider: string; region: string } | null;
+  /** The AI reader's model names, main first (never the key). */
+  aiModels?: readonly string[];
   limits?: { maxUploadBytes: number; rateLimitsPerMinute: Record<string, number> };
   /** The 5 Invoice Challenge, when this deployment runs it. */
   challenge?: ChallengeService;
@@ -63,6 +65,7 @@ export function registerOps(app: FastifyInstance, d: OpsDeps): void {
     users: d.users,
     environment: d.environment,
     cloudOcr: d.cloudOcr ?? null,
+    aiModels: d.aiModels ?? [],
     limits: d.limits ?? { maxUploadBytes: 0, rateLimitsPerMinute: {} },
     ...(d.readiness ? { readiness: d.readiness } : {}),
     ...(d.suspensionChanged ? { suspensionChanged: d.suspensionChanged } : {}),

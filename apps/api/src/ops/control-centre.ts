@@ -74,6 +74,8 @@ export interface ControlCentreDeps {
   environment: string;
   /** The cloud reader for scans, when configured (never the keys). */
   cloudOcr: { provider: string; region: string } | null;
+  /** The AI reader's model names (Gemini), main first; empty when it is off. */
+  aiModels?: readonly string[];
   limits: { maxUploadBytes: number; rateLimitsPerMinute: Record<string, number> };
   readiness?: () => Promise<{ status: string; checks: unknown; jobs?: unknown }>;
   /** After a suspension or reactivation (the access check caches the status briefly). */
@@ -288,6 +290,16 @@ export class ControlCentre {
         level: 'info',
         title: 'Textract rate not set',
         detail: 'Set the AWS Textract rate per 1,000 pages to see what reading scans costs.',
+        section: 'cost',
+      });
+    if (
+      this.d.aiModels?.length &&
+      (pricing.aiInputPer1MPaise === null || pricing.aiOutputPer1MPaise === null)
+    )
+      alerts.push({
+        level: 'info',
+        title: 'Gemini rates not set',
+        detail: 'Set the Gemini rates per million tokens to see what the AI reader costs.',
         section: 'cost',
       });
     if (mrr.status === 'price_not_set')
@@ -830,7 +842,7 @@ export class ControlCentre {
       month,
       pricing,
       totals,
-      /** What cloud reading cost this month (Textract, and Gemini for earlier readings). */
+      /** What cloud reading cost this month (Textract pages and Gemini tokens). */
       cloudReadingPaise: totals.aiPaise,
       /** Page images read by AWS Textract this month. */
       textractPages: textract?.aiCalls ?? 0,
@@ -885,6 +897,14 @@ export class ControlCentre {
         region: cloud?.region ?? null,
         reader: settings.extractorMode,
         localOcr: true,
+        /** The AI reader for the product's own screens (Gemini), or null when it is off. */
+        aiReader: this.d.aiModels?.length
+          ? {
+              provider: 'Google Gemini',
+              model: this.d.aiModels[0] ?? null,
+              backupModels: this.d.aiModels.slice(1),
+            }
+          : null,
       },
       confidenceMinBp: settings.confidenceMinBp,
       confidenceRange: CONFIDENCE_RANGE,

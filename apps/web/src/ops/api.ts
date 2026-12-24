@@ -187,6 +187,7 @@ export interface CentreConfig {
     region: string | null;
     reader: string;
     localOcr: boolean;
+    aiReader: { provider: string; model: string | null; backupModels: string[] } | null;
   };
   confidenceMinBp: number;
   confidenceRange: { min: number; max: number };

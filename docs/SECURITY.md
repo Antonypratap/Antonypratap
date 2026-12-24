@@ -386,6 +386,21 @@ Where document data goes depends on the configuration:
 - **FixtureExtractor** returns scripted readings of the demo's sample invoices. It is for tests
   and demos only; production refuses it at startup.
 
+**EXTERNAL PROCESSING (Gemini, product screens only; off unless configured)**
+
+- With `VEYRA_AI_READER=gemini` and `GEMINI_API_KEY`, each invoice uploaded in the product (the
+  original file, or its pages as images) is sent to Google's Gemini API to be read. That **sends the
+  whole invoice off the host**, outside India: supplier and buyer names, GSTINs, PAN, bank details,
+  amounts. The Verify API and the 5 Invoice Challenge never use it.
+- A production instance refuses to start with it unless `VEYRA_AI_ALLOW_PRODUCTION=true`, set only
+  after that client agreed in writing. Use a **paid** (billing-enabled) Gemini API key, and check
+  Google's current terms for how paid usage data is handled before sending real invoices.
+- The key is a secret: Railway variables only, never in Git, logs or chat. Restrict it in Google
+  Cloud to the Generative Language API, and set a budget alert. It is sent in a header, never in
+  the URL.
+- A busy or failing Gemini never loses an invoice: the scan reader reads it instead. Gemini only
+  copies the printed text; every value is re-parsed and checked by Veyrafy.
+
 **EXTERNAL PROCESSING (AWS Textract for scans; off unless configured)**
 
 - With `VEYRA_OCR=textract`, images of scanned and photographed pages (after straightening and
@@ -597,6 +612,7 @@ Each item must be done and checked before a real customer's data goes in:
       apart from data backups; existing files encrypted with `security:encrypt-existing`; then
       `VEYRA_ENCRYPT_REQUIRE=true` (section 23).
 - [ ] `VEYRA_SECRETS_KEY` set and backed up the same way, if the ERP API connection is used.
+- [ ] `VEYRA_AI_READER` is off, unless the customer agreed in writing to invoices going to Google.
 - [ ] `VEYRA_OCR` is `tesseract` (or unset), unless the customer agreed in writing to scans going
       to AWS Textract in Mumbai.
 - [ ] `npm run audit:deps` passes on the release commit.

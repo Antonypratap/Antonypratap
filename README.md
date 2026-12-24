@@ -61,6 +61,7 @@ Workspaces: `packages/{shared,india-tax,erp-connector,fake-erp,extractor}`, `app
 |---|---|---|
 | PDF with a text layer | Its text, exactly (`pdfjs-dist`) | `pdf_text` |
 | Scanned PDF (image only), JPEG, PNG | OCR: Tesseract (`tesseract.js`, WebAssembly) on this server, or AWS Textract when `VEYRA_OCR=textract` | `tesseract` |
+| Any invoice uploaded in the product, when `VEYRA_AI_READER=gemini` | Google Gemini copies the printed text; Veyrafy re-parses and checks every value (the rows above are its fallback). Never used by the Verify API or the 5 Invoice Challenge | `ai_vision` |
 | Demo sample invoices in `fixtures/invoices/` (demo only) | Their scripted reading | `fixture` |
 
 Either OCR engine only returns words and where they are on the page; Veyrafy's own parser reads every value and the checks decide. With Textract, a page AWS cannot read is read by Tesseract instead, and each page AWS read is recorded for cost (docs/ARCHITECTURE.md §23). To compare the two on a test document: `AWS_ACCESS_KEY_ID=… AWS_SECRET_ACCESS_KEY=… npx tsx packages/extractor/src/cli/ocr-compare.ts invoice.pdf`.

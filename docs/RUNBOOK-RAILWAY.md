@@ -119,10 +119,18 @@ scans then go to AWS, a production instance refuses to start with it unless
 `VEYRA_OCR_ALLOW_PRODUCTION=true`, which is set only once that client has agreed in writing. Set
 the Textract rate (per 1,000 pages) in the Control Centre's cost page to see what it costs.
 
-The Gemini reader and the Ollama assist have been removed: delete `VEYRA_AI_READER`,
-`GEMINI_API_KEY`, `VEYRA_AI_MODEL`, `VEYRA_AI_ALLOW_PRODUCTION`, `VEYRA_OLLAMA_URL`,
-`VEYRA_OLLAMA_MODEL` and `VEYRA_OLLAMA_ALLOW_REMOTE` from any service that still has them (they are
-ignored).
+**The AI reader (optional, product screens only).** With `VEYRA_AI_READER=gemini` and
+`GEMINI_API_KEY` (from Google AI Studio, added as a Railway variable, never committed or pasted
+anywhere else), each invoice uploaded in the product is read by Gemini. Gemini only copies the
+printed text; Veyrafy re-parses and checks every value, and falls back to the scan reader above
+(Textract or Tesseract) if Gemini cannot be reached. `VEYRA_AI_MODEL` picks the model (default
+`gemini-2.5-pro`); a comma-separated list adds backups. The Verify API and the 5 Invoice Challenge
+never use Gemini. Because invoices then go to Google, a production instance refuses to start with it
+unless `VEYRA_AI_ALLOW_PRODUCTION=true`, set only once that client has agreed in writing. Set the
+Gemini rates (per million tokens) in the Control Centre's cost page to see what it costs.
+
+The Ollama assist has been removed: delete `VEYRA_OLLAMA_URL`, `VEYRA_OLLAMA_MODEL` and
+`VEYRA_OLLAMA_ALLOW_REMOTE` from any service that still has them (they are ignored).
 
 ### 5.3 veyrafy-toit (Toit's real Veyrafy)
 

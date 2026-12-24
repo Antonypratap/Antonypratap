@@ -26,7 +26,7 @@ in the repository; the "Evidence" column says how each statement is known.*
 | Every stored invoice file is **encrypted by Veyrafy** with its own key (AES-256-GCM), wrapped by a master key that only that client's service holds. Once encryption is required on a service, it refuses to start without its key. | Code, Test; switched on and required: Deployment |
 | A changed or swapped file is refused rather than shown. | Test |
 | Invoices are read on Veyrafy's own server (text extraction and OCR). No decrypted copy is written to disk. | Code, Test |
-| **No outside service receives invoices by default.** An optional cloud reader for scans exists (AWS Textract, Mumbai region: only page images, never PDFs with their own text); production refuses it unless it is deliberately switched on after the client agrees in writing. | Code, Test |
+| **No outside service receives invoices by default.** Two optional cloud readers exist: AWS Textract for scans (Mumbai region: only page images, never PDFs with their own text) and Google Gemini for the product's own screens (the whole invoice, outside India). Production refuses each unless it is deliberately switched on after the client agrees in writing. | Code, Test |
 | Connections to Veyrafy use HTTPS. Session cookies are secure and HTTP-only. | Code; HTTPS at the edge: Deployment |
 | The database connection is encrypted in production; an unencrypted connection is refused. | Code, Test; the certificate check level: Deployment |
 | Extracted invoice values (amounts, lines, supplier details) are stored in the database **without** Veyrafy's own encryption. They are protected by the database provider's disk encryption. | Provider (to be confirmed) |

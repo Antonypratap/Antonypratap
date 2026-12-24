@@ -51,6 +51,13 @@ try {
     demoBusiness: config.demoBusiness,
     allowFixtureExtractor: config.allowFixtureExtractor,
     nodeEnv: process.env.NODE_ENV,
+    ai: config.ai
+      ? {
+          apiKey: config.ai.apiKey.reveal(),
+          model: config.ai.model,
+          backupModels: config.ai.backupModels,
+        }
+      : null,
     cloudOcr: config.cloudOcr
       ? {
           region: config.cloudOcr.region,

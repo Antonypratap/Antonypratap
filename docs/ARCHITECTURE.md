@@ -964,8 +964,10 @@ security, migration, rollback and limitations: **docs/ERP-API.md**.
 Scanned PDF pages and photos can be read by AWS Textract instead of Tesseract (`VEYRA_OCR=textract`).
 Textract plugs into the existing `OcrEngine` port, so everything after OCR is the same for both
 engines: rotation, deskew and rule removal happen first, Textract's words become the same
-`OcrLine`s, and the same parser, second look and checks decide every value. The earlier Gemini
-reader and Ollama assist are removed.
+`OcrLine`s, and the same parser, second look and checks decide every value. The Ollama assist is
+removed. The Gemini AI vision reader (`VEYRA_AI_READER=gemini`) was removed and then restored for the
+product's own screens only: it reads first, with the scan reader (Textract or Tesseract) as its
+fallback. The Verify API and the 5 Invoice Challenge never use it.
 
 - **IMPLEMENTATION DECISION** OCR only, not "AI extraction": Textract's `DetectDocumentText` returns words and their boxes, never values. Nothing it returns is trusted as an invoice value until Veyrafy's own parser reads it from the words, so the "FAILED only for proven differences" rule is unchanged.
 - **IMPLEMENTATION DECISION** `FallbackOcr(primary, fallback)`: any page AWS cannot read (timeout after 30 s, throttling, bad keys, an image over 10 MB) is read by Tesseract on our own server. The reading carries a warning and the invoice's history says so; no invoice waits on AWS.

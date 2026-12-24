@@ -8,6 +8,7 @@ import {
   DemoRoutedExtractor,
   FallbackOcr,
   FixtureExtractor,
+  GeminiExtractor,
   LocalDocumentExtractor,
   TesseractOcr,
   TextractOcr,
@@ -61,6 +62,11 @@ export interface AppConfig {
    * server reads whenever it cannot. Off when absent. `client` is for tests only.
    */
   cloudOcr?: TextractOptions | null;
+  /**
+   * The AI vision reader (Gemini) for the product's own screens; the scan reader above is its
+   * fallback. Off when absent. Never used by the Verify API or the 5 Invoice Challenge.
+   */
+  ai?: { apiKey: string; model: string; backupModels?: string[]; fetch?: typeof fetch } | null;
   /** Tests only: wraps the ERP connector (e.g. the scripted connector that injects failures). */
   wrapErp?: (erp: ErpConnector) => ErpConnector;
   /** Tests only: replaces the real document extractor. */
@@ -169,12 +175,15 @@ function makeExtractor(
   config: AppConfig,
 ): {
   extractor: Extractor & { close?: () => Promise<void> };
-  /** The real reader, never the demo's scripted one (the 5 Invoice Challenge reads with it). */
+  /** The real reader, never the demo's scripted one. */
   real: Extractor;
-  /** The local reader alone (Veyrafy's own server; never the cloud reader). */
+  /** The real reader without the AI reader (the 5 Invoice Challenge reads with it). */
+  scans: Extractor;
+  /** The local reader alone (Veyrafy's own server; never a cloud service). */
   local: Extractor;
   warmUp: () => Promise<void>;
   cloudOcr: TextractOcr | null;
+  aiReader: GeminiExtractor | null;
 } {
   // OCR is timed on its own (docs/PERFORMANCE.md); the engine is unchanged. One Tesseract serves
   // both the local reader and the cloud reader's fallback.
@@ -186,13 +195,26 @@ function makeExtractor(
   // With the cloud reader, scans and photos go to AWS Textract first; Tesseract reads any page it
   // cannot. PDFs with a text layer are read here either way.
   const cloudOcr = config.cloudOcr && local ? new TextractOcr(config.cloudOcr) : null;
-  const real: Extractor & { close?: () => Promise<void> } = cloudOcr
+  const scans: Extractor & { close?: () => Promise<void> } = cloudOcr
     ? new LocalDocumentExtractor({ ocr: new FallbackOcr(timedOcr(cloudOcr), tesseract) })
     : base;
+  // The AI reader reads first; the scan reader is its fallback (and closes with it).
+  const aiReader = config.ai
+    ? new GeminiExtractor({
+        apiKey: config.ai.apiKey,
+        model: config.ai.model,
+        backupModels: config.ai.backupModels ?? [],
+        fallback: scans,
+        ...(config.ai.fetch ? { fetch: config.ai.fetch } : {}),
+      })
+    : null;
+  const real: Extractor & { close?: () => Promise<void> } = aiReader
+    ? Object.assign(aiReader, { close: () => scans.close?.() ?? Promise.resolve() })
+    : scans;
   const environment = environmentOf(config);
   const demo = (mode === 'demo' || mode === 'fixture') && environment !== 'production';
   if (!demo || !config.allowFixtureExtractor)
-    return { extractor: real, real, local: base, warmUp, cloudOcr };
+    return { extractor: real, real, scans, local: base, warmUp, cloudOcr, aiReader };
   const fixture = new FixtureExtractor({
     allow: config.allowFixtureExtractor,
     nodeEnv: environment,
@@ -202,9 +224,11 @@ function makeExtractor(
       close: () => real.close?.() ?? Promise.resolve(),
     }),
     real,
+    scans,
     local: base,
     warmUp,
     cloudOcr,
+    aiReader,
   };
 }
 
@@ -244,10 +268,11 @@ export async function createApp(config: AppConfig) {
   const storage = config.storage ?? new LocalDocumentStorage(join(config.dataDir, 'uploads'));
   const {
     extractor,
-    real: realExtractor,
+    scans: scanExtractor,
     local: localExtractor,
     warmUp: warmUpExtractor,
     cloudOcr,
+    aiReader,
   } = makeExtractor(initialSettings.extractorMode, config);
   // The workflow sees only the ErpConnector port, behind the capability guard: an operation the
   // connector does not declare is UNSUPPORTED, never a silent fallback (ARCHITECTURE §17).
@@ -439,7 +464,8 @@ export async function createApp(config: AppConfig) {
         workspaces: new ChallengeWorkspaces({
           root: join(config.dataDir, 'challenges'),
           ...(config.storageFor ? { storage: config.storageFor } : {}),
-          extractor: challengeCloud ? realExtractor : localExtractor,
+          // Never the AI reader: prospects are told only of the cloud reader for scans.
+          extractor: challengeCloud ? scanExtractor : localExtractor,
           erp: (filename, fresh) => {
             const store = FakeErpConnector.open({
               filename,
@@ -496,6 +522,7 @@ export async function createApp(config: AppConfig) {
       refreshMinutes: config.sheets?.refreshMinutes ?? 15,
     },
     veyra,
+    aiReader,
     cloudOcr: cloudOcr
       ? {
           provider: textractProvider(cloudOcr.region),
@@ -543,6 +570,7 @@ export async function createApp(config: AppConfig) {
     users,
     commercial,
     challenge,
+    aiReader,
     /** The session cookie's name (it depends on whether it is Secure). */
     cookieName: sessionCookieName(cookieSecure),
     environment,

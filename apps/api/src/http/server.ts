@@ -105,6 +105,18 @@ import {
 
 export interface ServerOptions {
   veyra: Veyra;
+  /** The AI reader (Gemini), when one is configured: "Test the reader" asks it a tiny question. */
+  aiReader?: {
+    /** Model names, main first (System Configuration; never the key). */
+    readonly models?: readonly string[];
+    test(): Promise<{
+      ok: boolean;
+      ms: number;
+      model: string;
+      reason: string | null;
+      skipped: string[];
+    }>;
+  } | null;
   /**
    * The cloud reader for scans (AWS Textract), when configured: "Test the reader" sends it one blank
    * image. Its name and region only; never the keys.
@@ -800,25 +812,49 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   // Whether the invoice reader works right now (a tiny request, no document): for whoever sets
   // Veyrafy up. Plain words first; the technical reason for the administrator.
   app.post('/api/v1/reader/check', may('imports.manage'), async () => {
-    if (!options.cloudOcr)
+    const checks: { ok: boolean; ms: number; plain: string; technical: string }[] = [];
+    if (options.aiReader) {
+      const r = await options.aiReader.test();
+      checks.push({
+        ok: r.ok,
+        ms: r.ms,
+        plain: r.ok
+          ? `Veyrafy's main reader is working (it answered in ${(r.ms / 1000).toFixed(1)} seconds)${
+              r.skipped.length ? ', using its backup because the first choice was busy' : ''
+            }.`
+          : aiReaderProblem(r.reason ?? ''),
+        technical: [
+          ...r.skipped.map((m) => `model ${m}`),
+          ...(r.ok ? [`model ${r.model}: answered`] : []),
+        ].join('\n'),
+      });
+    }
+    if (options.cloudOcr) {
+      const cloud = options.cloudOcr;
+      const r = await cloud.test();
+      checks.push({
+        ok: r.ok,
+        ms: r.ms,
+        plain: r.ok
+          ? `The cloud reader for scans is working (it answered in ${(r.ms / 1000).toFixed(1)} seconds).`
+          : readerProblem(r.reason ?? ''),
+        technical: `${cloud.provider}, region ${cloud.region}: ${r.ok ? 'answered' : (r.reason ?? 'failed')}`,
+      });
+    }
+    if (checks.length === 0)
       return {
         configured: false,
         ok: false,
         ms: 0,
-        plain:
-          "Scanned invoices are read on Veyrafy's own server. The cloud reader isn't switched on.",
-        technical: 'VEYRA_OCR is not textract',
+        plain: "Invoices are read on Veyrafy's own server. No cloud reader is switched on.",
+        technical: 'VEYRA_AI_READER is not gemini and VEYRA_OCR is not textract',
       };
-    const cloud = options.cloudOcr;
-    const r = await cloud.test();
     return {
       configured: true,
-      ok: r.ok,
-      ms: r.ms,
-      plain: r.ok
-        ? `The cloud reader for scans is working (it answered in ${(r.ms / 1000).toFixed(1)} seconds).`
-        : readerProblem(r.reason ?? ''),
-      technical: `${cloud.provider}, region ${cloud.region}: ${r.ok ? 'answered' : (r.reason ?? 'failed')}`,
+      ok: checks.every((c) => c.ok),
+      ms: Math.max(...checks.map((c) => c.ms)),
+      plain: checks.map((c) => c.plain).join(' '),
+      technical: checks.map((c) => c.technical).join('\n'),
     };
   });
 
@@ -1183,6 +1219,7 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     cloudOcr: options.cloudOcr
       ? { provider: options.cloudOcr.provider, region: options.cloudOcr.region }
       : null,
+    aiModels: options.aiReader?.models ?? [],
     limits: { maxUploadBytes, rateLimitsPerMinute: rateLimits },
   });
 
@@ -1219,6 +1256,17 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   if (options.web) registerWebApp(app, options.web, { indexable: false });
 
   return app;
+}
+
+/** What a failed test of the AI reader (Gemini) means, in plain words. */
+export function aiReaderProblem(reason: string): string {
+  if (/not found|refused|rejected/.test(reason))
+    return "Veyrafy's main reader isn't set up correctly. Check the reader settings with whoever set up Veyrafy.";
+  if (/quota|rate limit/.test(reason))
+    return "Veyrafy's main reader has reached its usage limit for now. Try again later, or raise the limit.";
+  if (/in time|could not be reached/.test(reason))
+    return "Veyrafy's main reader couldn't be reached just now. Try again in a minute.";
+  return "Veyrafy's main reader is busy just now. Try again in a minute.";
 }
 
 /**
