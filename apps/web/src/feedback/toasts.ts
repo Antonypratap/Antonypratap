@@ -111,6 +111,7 @@ export const notify = {
   passwordChanged: () =>
     show('account', 'success', 'Password changed. You were signed out everywhere else.'),
   teamUpdated: () => show('team', 'success', 'Team updated.'),
+  organisationSaved: () => show('organisation', 'success', 'Organization updated.'),
   retentionSaved: () => show('retention', 'success', 'Document retention saved.'),
   documentDeleted: () =>
     show(

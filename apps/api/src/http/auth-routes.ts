@@ -30,7 +30,7 @@ export interface AuthRouteOptions {
     requestId?: string,
   ) => unknown;
   /** The signed-in session as the web app sees it. */
-  sessionView: (auth: ActiveSession) => ApiSession;
+  sessionView: (auth: ActiveSession) => ApiSession | Promise<ApiSession>;
   /** Demo only (never production): the PIN and the user it signs in as. */
   demo: { pin: Secret; userId: string } | null;
 }
@@ -65,7 +65,9 @@ export function registerAuthRoutes(app: FastifyInstance, o: AuthRouteOptions): v
   app.get('/api/v1/auth/session', AUTH_PUBLIC, async (req) =>
     send(
       ApiSessionSchema,
-      req.auth ? sessionView(req.auth) : { authenticated: false, demoSignIn: demoPin !== null },
+      req.auth
+        ? await sessionView(req.auth)
+        : { authenticated: false, demoSignIn: demoPin !== null },
     ),
   );
 
@@ -93,7 +95,7 @@ export function registerAuthRoutes(app: FastifyInstance, o: AuthRouteOptions): v
       { userId: user.id, requestId: req.id },
       { method: 'password' },
     );
-    return send(ApiSessionSchema, sessionView(auth));
+    return send(ApiSessionSchema, await sessionView(auth));
   });
 
   // Demo only (never production): the demo PIN opens a session as the demo's designated user.
@@ -113,7 +115,7 @@ export function registerAuthRoutes(app: FastifyInstance, o: AuthRouteOptions): v
       }
       const auth = await startSession(req, reply, userId);
       await users.record('login.succeeded', { userId, requestId: req.id }, { method: 'demo_pin' });
-      return send(ApiSessionSchema, sessionView(auth));
+      return send(ApiSessionSchema, await sessionView(auth));
     });
   }
 
@@ -139,6 +141,6 @@ export function registerAuthRoutes(app: FastifyInstance, o: AuthRouteOptions): v
     await users.setPassword(me.id, newPassword, ctx(req), 'password.changed');
     // Every session ended with the change; this browser continues on a fresh one.
     req.auth = null;
-    return send(ApiSessionSchema, sessionView(await startSession(req, reply, me.id)));
+    return send(ApiSessionSchema, await sessionView(await startSession(req, reply, me.id)));
   });
 }

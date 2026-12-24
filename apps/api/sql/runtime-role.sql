@@ -30,6 +30,8 @@ REVOKE UPDATE ON audit_events, security_events, commercial_events, processing_us
 -- The blog's one exception (docs/BLOG.md): removing a tag from an article deletes that one
 -- assignment row. Articles, revisions, media and redirects are never deleted (retired instead).
 GRANT DELETE ON blog_article_tags TO veyra_app;
+-- An access assignment is removed when an administrator takes it away (docs/ORGANISATION.md).
+GRANT DELETE ON user_access TO veyra_app;
 
 -- The API reads which migrations are applied (it refuses to start with pending ones).
 GRANT USAGE ON SCHEMA drizzle TO veyra_app;

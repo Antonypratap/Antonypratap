@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import type { ApiUser } from '@veyra/shared';
+import { CUSTOMER_ROLES, type ApiOrganisation, type ApiUser } from '@veyra/shared';
 import { changePassword, useAllowed, useSession } from '../../access/session';
 import { notify } from '../../feedback/toasts';
 import { PageHeader } from '../components/PageHeader';
@@ -9,22 +9,26 @@ import { useCapabilities } from '../state/capabilities';
 import { useResource } from '../state/data';
 import { ROLE_TEXT } from '../state/roles';
 import styles from './Settings.module.css';
+import own from './Organisation.module.css';
+import { LOCATION_TYPE_LABEL, Organisation } from './Organisation';
 
 const TAB_LABEL: Record<SettingsTab, string> = {
   account: 'Your account',
+  organisation: 'Organization',
   team: 'Team',
   retention: 'Data retention',
   plan: 'Plan and usage',
 };
-
-const CUSTOMER_ROLES = ['ADMIN', 'FINANCE', 'REVIEWER'] as const;
 
 const problemText = (e: unknown, fallback: string) =>
   e instanceof ApiError ? e.message : e instanceof Error && e.message ? e.message : fallback;
 
 export function Settings({ tab }: { tab: SettingsTab }) {
   const canManage = useAllowed('users.manage');
-  const tabs = SETTINGS_TABS.filter((t) => t !== 'team' || canManage);
+  const canSeeOrganisation = useAllowed('organization.view');
+  const tabs = SETTINGS_TABS.filter(
+    (t) => (t !== 'team' || canManage) && (t !== 'organisation' || canSeeOrganisation),
+  );
   const shown = tabs.includes(tab) ? tab : 'account';
   return (
     <div className={styles.page}>
@@ -42,6 +46,7 @@ export function Settings({ tab }: { tab: SettingsTab }) {
         ))}
       </nav>
       {shown === 'account' && <Account />}
+      {shown === 'organisation' && <Organisation />}
       {shown === 'team' && <Team />}
       {shown === 'retention' && <Retention />}
       {shown === 'plan' && <Plan />}
@@ -145,6 +150,8 @@ function Team() {
   const myId = session.status === 'signedIn' ? session.session.user.id : null;
   const [version, setVersion] = useState(0);
   const { data: users, error } = useResource(() => api.users.list(), `users:${version}`);
+  const { data: org } = useResource(() => api.organisation.get(), `organisation:team:${version}`);
+  const [accessFor, setAccessFor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [form, setForm] = useState({ name: '', email: '', role: 'FINANCE', password: '' });
@@ -207,6 +214,17 @@ function Team() {
                     </option>
                   ))}
                 </select>
+                {org && u.role !== 'ADMIN' && (
+                  <button
+                    type="button"
+                    className={styles.quiet}
+                    disabled={busy}
+                    aria-expanded={accessFor === u.id}
+                    onClick={() => setAccessFor(accessFor === u.id ? null : u.id)}
+                  >
+                    {whereText(u, org)}
+                  </button>
+                )}
                 {u.id !== myId && (
                   <button
                     type="button"
@@ -216,6 +234,17 @@ function Team() {
                   >
                     {u.active ? 'Remove access' : 'Restore access'}
                   </button>
+                )}
+                {org && accessFor === u.id && (
+                  <AccessEditor
+                    user={u}
+                    org={org}
+                    busy={busy}
+                    onSave={async (body) => {
+                      if (await run(() => api.users.setAccess(u.id, body))) setAccessFor(null);
+                    }}
+                    onCancel={() => setAccessFor(null)}
+                  />
                 )}
               </li>
             ))}
@@ -286,6 +315,132 @@ function Team() {
         </div>
       </form>
     </div>
+  );
+}
+
+/** Where someone may work, in a few words (the button that opens their access). */
+function whereText(u: ApiUser, org: ApiOrganisation): string {
+  if (u.accessScope === 'organization') return 'Whole organization';
+  const n = u.legalEntityIds.length + u.locationIds.length;
+  if (n === 0) return 'No locations yet';
+  if (n === 1) {
+    const one =
+      org.legalEntities.find((e) => e.id === u.legalEntityIds[0])?.name ??
+      org.locations.find((l) => l.id === u.locationIds[0])?.name;
+    if (one) return one;
+  }
+  return `${n} entities and locations`;
+}
+
+/**
+ * Where a person may work: the whole organization (central finance, procurement), or chosen legal
+ * entities (all their locations) and locations. Administrators are always organization-wide.
+ */
+function AccessEditor({
+  user,
+  org,
+  busy,
+  onSave,
+  onCancel,
+}: {
+  user: ApiUser;
+  org: ApiOrganisation;
+  busy: boolean;
+  onSave: (body: {
+    accessScope: 'organization' | 'assigned';
+    legalEntityIds: string[];
+    locationIds: string[];
+  }) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const [scope, setScope] = useState(user.accessScope);
+  const [entities, setEntities] = useState(new Set(user.legalEntityIds));
+  const [locations, setLocations] = useState(new Set(user.locationIds));
+  const toggle = (set: Set<string>, id: string) => {
+    const next = new Set(set);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
+  };
+  return (
+    <form
+      className={own.access}
+      aria-label={`Where ${user.name} may work`}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void onSave({
+          accessScope: scope,
+          legalEntityIds: scope === 'assigned' ? [...entities] : [],
+          // A location inside a chosen legal entity is covered already.
+          locationIds:
+            scope === 'assigned'
+              ? [...locations].filter(
+                  (id) =>
+                    !entities.has(org.locations.find((l) => l.id === id)?.legalEntityId ?? ''),
+                )
+              : [],
+        });
+      }}
+    >
+      <label className={own.check}>
+        <input
+          type="radio"
+          name={`scope-${user.id}`}
+          checked={scope === 'organization'}
+          onChange={() => setScope('organization')}
+        />
+        The whole organization (every legal entity and location)
+      </label>
+      <label className={own.check}>
+        <input
+          type="radio"
+          name={`scope-${user.id}`}
+          checked={scope === 'assigned'}
+          onChange={() => setScope('assigned')}
+        />
+        Only these legal entities and locations:
+      </label>
+      {scope === 'assigned' &&
+        (org.legalEntities.length === 0 ? (
+          <p className={styles.note}>Add legal entities and locations under Organization first.</p>
+        ) : (
+          org.legalEntities.map((e) => (
+            <div key={e.id} className={own.group}>
+              <label className={own.check}>
+                <input
+                  type="checkbox"
+                  checked={entities.has(e.id)}
+                  onChange={() => setEntities(toggle(entities, e.id))}
+                />
+                {e.name} (all its locations)
+              </label>
+              <div className={own.groupSites}>
+                {org.locations
+                  .filter((l) => l.legalEntityId === e.id)
+                  .map((l) => (
+                    <label key={l.id} className={own.check}>
+                      <input
+                        type="checkbox"
+                        disabled={entities.has(e.id)}
+                        checked={entities.has(e.id) || locations.has(l.id)}
+                        onChange={() => setLocations(toggle(locations, l.id))}
+                      />
+                      {l.name} · {LOCATION_TYPE_LABEL[l.type]}
+                    </label>
+                  ))}
+              </div>
+            </div>
+          ))
+        ))}
+      <div className={own.actions}>
+        <button type="submit" className={styles.primary} disabled={busy}>
+          Save access
+        </button>
+        <button type="button" className={styles.quiet} onClick={onCancel} disabled={busy}>
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }
 

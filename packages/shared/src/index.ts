@@ -29,6 +29,7 @@ export * from './auth';
 export * from './commercial';
 export * from './challenge';
 export * from './schemas/auth';
+export * from './schemas/organisation';
 export * from './schemas/commercial';
 export * from './schemas/challenge';
 export * from './blog';

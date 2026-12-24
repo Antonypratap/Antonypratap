@@ -37,7 +37,7 @@ export const OPS_SECTIONS = [
   'audit',
 ] as const;
 export type OpsSection = (typeof OPS_SECTIONS)[number];
-export const SETTINGS_TABS = ['account', 'team', 'retention', 'plan'] as const;
+export const SETTINGS_TABS = ['account', 'organisation', 'team', 'retention', 'plan'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 export type Route =

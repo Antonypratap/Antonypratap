@@ -28,6 +28,14 @@ Words used precisely:
 | Secrets: `DATABASE_URL`, `DATABASE_MIGRATION_URL`, `VEYRA_DEMO_PIN`, future ERP credentials | The platform's secret store / environment | Direct access to the data or the ERP |
 | Backups | Operator-managed | A full copy of everything above |
 
+## 1a. Where users may work (legal entities and locations)
+
+Since migration 0014, a user's role says what they may do and their access scope says where: the
+whole organization, or assigned legal entities and locations. The access gate reads the scope from
+the database on every request and refuses a location-limited user on any route that does not
+filter by location itself (closed by default); an invoice outside the scope answers "not found".
+Administrators are always organization-wide. Details and tests: docs/ORGANISATION.md §4–5.
+
 ## 2. Trust boundaries
 
 ```

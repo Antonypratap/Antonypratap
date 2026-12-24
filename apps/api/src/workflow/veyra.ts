@@ -511,13 +511,22 @@ export class Veyra {
     },
     /** Who uploads (recorded and authorized); absent: the designated user (demo, tests). */
     actorId?: string,
+    /**
+     * The legal entity and location the invoice belongs to, already checked against the
+     * uploader's scope by the caller (docs/ORGANISATION.md). Absent: not placed, as before.
+     */
+    placement: { legalEntityId: string | null; locationId: string | null } = {
+      legalEntityId: null,
+      locationId: null,
+    },
   ): Promise<{ documentId: string; invoiceId: string }> {
-    return stage('UPLOAD', () => this.store(file, actorId));
+    return stage('UPLOAD', () => this.store(file, actorId, placement));
   }
 
   private async store(
     file: { filename: string; bytes: Uint8Array },
     actorId: string | undefined,
+    placement: { legalEntityId: string | null; locationId: string | null },
   ): Promise<{ documentId: string; invoiceId: string; restored?: boolean }> {
     const { bytes } = file;
     if (actorId) await this.requireActor(actorId, 'documents.upload');
@@ -600,6 +609,8 @@ export class Veyra {
           state: 'UPLOADED',
           stateVersion: 1,
           runNo: 0,
+          legalEntityId: placement.legalEntityId,
+          locationId: placement.locationId,
           createdAt: now,
           updatedAt: now,
         });

@@ -10,6 +10,10 @@ import {
   type ApiErpTest,
   type ApiCapabilities,
   ApiUserSchema,
+  ApiOrganisationSchema,
+  ApiLegalEntitySchema,
+  ApiLocationSchema,
+  type ApiOrganisation,
   type ApiUser,
   ApiAuditEntrySchema,
   ApiDemoScenarioSchema,
@@ -146,6 +150,19 @@ export const api = {
         ...json(patch),
         method: 'PATCH',
       }),
+    /** Where they may work: the whole organization, or assigned entities and locations. */
+    setAccess: (
+      id: string,
+      body: {
+        accessScope: 'organization' | 'assigned';
+        legalEntityIds: string[];
+        locationIds: string[];
+      },
+    ) =>
+      request(ApiUserSchema, `/users/${encodeURIComponent(id)}/access`, {
+        ...json(body),
+        method: 'PUT',
+      }),
     resetPassword: (id: string, password: string) =>
       request(
         z.object({ ok: z.boolean() }),
@@ -160,8 +177,28 @@ export const api = {
     request(z.array(ApiQuestionSchema), `/questions?status=${status}`),
   audit: (invoiceId: string): Promise<ApiAuditEntry[]> =>
     request(z.array(ApiAuditEntrySchema), `/audit?invoiceId=${encodeURIComponent(invoiceId)}`),
-  upload: (file: File) => {
+  /** The organization's legal entities and locations, as far as this user may see them. */
+  organisation: {
+    get: (): Promise<ApiOrganisation> => request(ApiOrganisationSchema, '/organisation'),
+    createEntity: (body: Record<string, unknown>) =>
+      request(ApiLegalEntitySchema, '/organisation/legal-entities', json(body)),
+    updateEntity: (id: string, patch: Record<string, unknown>) =>
+      request(ApiLegalEntitySchema, `/organisation/legal-entities/${encodeURIComponent(id)}`, {
+        ...json(patch),
+        method: 'PATCH',
+      }),
+    createLocation: (body: Record<string, unknown>) =>
+      request(ApiLocationSchema, '/organisation/locations', json(body)),
+    updateLocation: (id: string, patch: Record<string, unknown>) =>
+      request(ApiLocationSchema, `/organisation/locations/${encodeURIComponent(id)}`, {
+        ...json(patch),
+        method: 'PATCH',
+      }),
+  },
+  /** An invoice file; `locationId` places it at one of the user's locations (sent before the file). */
+  upload: (file: File, locationId: string | null = null) => {
     const form = new FormData();
+    if (locationId) form.append('locationId', locationId);
     form.append('file', file, file.name);
     return request(Created, '/documents', { method: 'POST', body: form });
   },

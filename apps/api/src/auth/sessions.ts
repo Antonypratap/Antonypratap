@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { and, eq, isNull } from 'drizzle-orm';
-import type { Role } from '@veyra/shared';
+import type { AccessScope, Role } from '@veyra/shared';
 import type { VeyraDb } from '../db/open';
 import * as t from '../db/schema';
 
@@ -31,6 +31,8 @@ export interface ActiveSession {
     email: string;
     role: Role;
     organizationId: string;
+    /** `organization` or `assigned` (docs/ORGANISATION.md); read with the session on every request. */
+    accessScope: AccessScope;
   };
 }
 
@@ -113,6 +115,7 @@ export class SessionStore {
         // The column's check constraint admits only the three roles.
         role: row.u.role as Role,
         organizationId: row.u.organizationId,
+        accessScope: row.u.accessScope as AccessScope,
       },
     };
   }

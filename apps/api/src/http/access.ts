@@ -5,6 +5,7 @@ import { safeEqual, type ActiveSession, type SessionStore } from '../auth/sessio
 import type { Users } from '../auth/users';
 import { VeyraError } from '../workflow/veyra';
 import type { ApiClient } from '../verify/clients';
+import type { Scope } from '../organisation/service';
 
 /**
  * Centralized access control (Phase 6C, docs/SECURITY.md "Authorization").
@@ -31,6 +32,12 @@ export type Access = 'public' | 'session' | 'api_client' | Permission;
 declare module 'fastify' {
   interface FastifyContextConfig {
     access?: Access;
+    /**
+     * The route limits what it returns or changes to the caller's legal entities and locations
+     * itself (docs/ORGANISATION.md). Without it, a user with assigned access is refused: a route
+     * is organization-wide unless it says otherwise.
+     */
+    scoped?: true;
   }
   interface FastifyInstance {
     /** Every route and who may call it (./access.ts). */
@@ -41,6 +48,8 @@ declare module 'fastify' {
     auth: ActiveSession | null;
     /** The API client, resolved from its key on `api_client` routes (null elsewhere). */
     apiClient: ApiClient | null;
+    /** Where the signed-in customer user may work, read from the database for this request. */
+    scope: Scope | null;
   }
 }
 
@@ -68,6 +77,8 @@ export interface AccessOptions {
   apiClients?: { authenticate(key: string): Promise<ApiClient | null> } | null;
   /** API keys only over HTTPS (deployed instances): a key sent in the clear is refused. */
   apiRequiresHttps?: boolean;
+  /** A customer user's legal entities and locations (docs/ORGANISATION.md). */
+  scopeOf?: (user: ActiveSession['user']) => Promise<Scope>;
 }
 
 /** `__Host-` binds the cookie to this exact origin (Secure, Path=/, no Domain) where possible. */
@@ -130,6 +141,7 @@ export function actorOf(req: FastifyRequest): string {
 export function registerAccessControl(app: FastifyInstance, o: AccessOptions): void {
   app.decorateRequest('auth', null);
   app.decorateRequest('apiClient', null);
+  app.decorateRequest('scope', null);
   app.addHook('onRequest', async (req, reply) => {
     const access = req.routeOptions.config.access;
     if (!access) return; // unknown route: the 404 handler answers
@@ -184,6 +196,29 @@ export function registerAccessControl(app: FastifyInstance, o: AccessOptions): v
         { method: req.method, route: req.routeOptions.url ?? '', permission: access },
       );
       return o.deny(req, reply, 403, 'FORBIDDEN', 'You do not have permission to do this.');
+    }
+    // Where (docs/ORGANISATION.md): read from the database for every request, never from the
+    // client. A user limited to some locations reaches only routes that filter by location.
+    if (!operator && o.scopeOf) {
+      req.scope = await o.scopeOf(req.auth.user);
+      if (
+        req.scope.kind === 'assigned' &&
+        access !== 'session' &&
+        !req.routeOptions.config.scoped
+      ) {
+        await o.users.record(
+          'access.denied',
+          { userId: req.auth.user.id, requestId: req.id },
+          { method: req.method, route: req.routeOptions.url ?? '', scope: 'organization' },
+        );
+        return o.deny(
+          req,
+          reply,
+          403,
+          'FORBIDDEN',
+          'This needs access to the whole organization. Ask your administrator.',
+        );
+      }
     }
   });
 }

@@ -99,6 +99,9 @@ const TABLES: PgTable[] = [
   t.erpSyncIssues,
   t.apiClients,
   t.verifications,
+  t.legalEntities,
+  t.locations,
+  t.userAccess,
 ];
 
 describe('schema and migrations', () => {

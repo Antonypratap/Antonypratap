@@ -92,6 +92,8 @@ function legacyValue(table: string, column: string, row: Row): { value: unknown 
   if (column === 'role') return { value: 'ADMIN' };
   if (column === 'updated_at') return { value: row.created_at };
   if (column === 'password_hash' || column === 'password_changed_at') return { value: null };
+  // Before legal entities and locations (migration 0014): everyone worked organization-wide.
+  if (column === 'access_scope') return { value: 'organization' };
   if (column === 'email' && typeof row.email === 'string')
     return { value: row.email.toLowerCase() };
   return null;

@@ -4,15 +4,18 @@ import {
   boolean,
   check,
   customType,
+  foreignKey,
   index,
   integer,
   pgTable,
   primaryKey,
   text,
+  unique,
   uniqueIndex,
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import {
+  ACCESS_SCOPES,
   AUDIT_ACTOR_TYPES,
   BLOG_CTAS,
   BLOG_EVENTS,
@@ -33,6 +36,7 @@ import {
   INVOICE_STATES,
   JOB_STATUSES,
   JOB_TYPES,
+  LOCATION_TYPES,
   DOCUMENT_RETENTION_MODES,
   DOCUMENT_STATUSES,
   MATCH_ENTITIES,
@@ -122,6 +126,83 @@ export const organizations = pgTable(
 );
 
 /**
+ * A legal entity of the organization (docs/ORGANISATION.md): a separate accounting and tax
+ * identity (a company, an LLP…), with its own PAN and, when it has one, its principal GSTIN.
+ * Never deleted (deactivated instead), so invoices recorded against it keep their meaning.
+ */
+export const legalEntities = pgTable(
+  'legal_entities',
+  {
+    seq: seq(),
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organizations.id),
+    name: text('name').notNull(),
+    legalName: text('legal_name').notNull(),
+    pan: text('pan'),
+    gstin: text('gstin'),
+    cin: text('cin'),
+    stateCode: text('state_code'),
+    registeredAddress: text('registered_address'),
+    active: boolean('active').notNull(),
+    createdAt: isoTimestamp('created_at').notNull(),
+    updatedAt: isoTimestamp('updated_at').notNull(),
+  },
+  (t) => [
+    // Lets child rows name the organization with the entity, so the database refuses a link to
+    // another organization's entity (composite foreign keys below).
+    unique('legal_entities_org_id').on(t.organizationId, t.id),
+    uniqueIndex('legal_entities_gstin').on(t.organizationId, t.gstin),
+    check('legal_entities_pan', sql`${t.pan} is null or ${t.pan} ~ '^[A-Z]{5}[0-9]{4}[A-Z]$'`),
+    check(
+      'legal_entities_gstin_pan',
+      sql`${t.gstin} is null or ${t.pan} is null or substr(${t.gstin}, 3, 10) = ${t.pan}`,
+    ),
+    check('legal_entities_state', sql`${t.stateCode} is null or ${t.stateCode} ~ '^[0-9]{2}$'`),
+  ],
+);
+
+/**
+ * An operational site of a legal entity: an outlet, warehouse, factory, office or other. A site is
+ * not a legal entity, and need not hold its own GST registration (when it does, `gstin` has the
+ * entity's PAN). `erp_code` is the ERP's identifier for the site (for example Innosolv's branch id).
+ */
+export const locations = pgTable(
+  'locations',
+  {
+    seq: seq(),
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id').notNull(),
+    legalEntityId: text('legal_entity_id').notNull(),
+    name: text('name').notNull(),
+    code: text('code'),
+    type: text('type').notNull(),
+    gstin: text('gstin'),
+    stateCode: text('state_code'),
+    address: text('address'),
+    erpCode: text('erp_code'),
+    active: boolean('active').notNull(),
+    createdAt: isoTimestamp('created_at').notNull(),
+    updatedAt: isoTimestamp('updated_at').notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'locations_legal_entity_fk',
+      columns: [t.organizationId, t.legalEntityId],
+      foreignColumns: [legalEntities.organizationId, legalEntities.id],
+    }),
+    unique('locations_org_id').on(t.organizationId, t.id),
+    unique('locations_entity_id').on(t.legalEntityId, t.id),
+    uniqueIndex('locations_code').on(t.organizationId, t.code),
+    uniqueIndex('locations_erp_code').on(t.organizationId, t.erpCode),
+    check('locations_type', inList(t.type, LOCATION_TYPES)),
+    check('locations_state', sql`${t.stateCode} is null or ${t.stateCode} ~ '^[0-9]{2}$'`),
+    index('locations_entity').on(t.legalEntityId),
+  ],
+);
+
+/**
  * Veyra's own organization (Phase 8A): holds the VEYRA_ADMIN accounts, and nothing else. It is not
  * a customer; customer routes refuse its users, and its users are the only ones Veyra Operations
  * accepts.
@@ -129,7 +210,14 @@ export const organizations = pgTable(
 export const PLATFORM_ORGANIZATION_ID = '00000000000000000000000000';
 
 /** People who can sign in (Phase 6C adds role, password hash, organization). */
-export const USER_ROLES = ['ADMIN', 'FINANCE', 'REVIEWER', 'VEYRA_ADMIN'] as const;
+export const USER_ROLES = [
+  'ADMIN',
+  'FINANCE',
+  'PROCUREMENT',
+  'LOCATION_MANAGER',
+  'REVIEWER',
+  'VEYRA_ADMIN',
+] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 export const users = pgTable(
@@ -144,6 +232,11 @@ export const users = pgTable(
       .notNull()
       .references(() => organizations.id),
     role: text('role').notNull(),
+    /**
+     * Where the user may work: `organization` (everything; the default, as before) or `assigned`
+     * (only the rows in `user_access`). Administrators always have `organization`.
+     */
+    accessScope: text('access_scope').notNull().default('organization'),
     /** Argon2id (PHC string). Null: the account cannot sign in with a password. */
     passwordHash: text('password_hash'),
     passwordChangedAt: isoTimestamp('password_changed_at'),
@@ -158,6 +251,53 @@ export const users = pgTable(
       sql`(${t.role} = 'VEYRA_ADMIN') = (${t.organizationId} = '${sql.raw(PLATFORM_ORGANIZATION_ID)}')`,
     ),
     check('users_email_lower', sql`${t.email} = lower(${t.email})`),
+    check('users_access_scope', inList(t.accessScope, ACCESS_SCOPES)),
+    // Administrators and Veyra's operators always see the whole organization.
+    check(
+      'users_admin_scope',
+      sql`${t.role} not in ('ADMIN', 'VEYRA_ADMIN') or ${t.accessScope} = 'organization'`,
+    ),
+    unique('users_org_id').on(t.organizationId, t.id),
+  ],
+);
+
+/**
+ * What an `assigned` user may reach: a whole legal entity (all its locations) or one location. A
+ * user may hold many. Every row names the organization, and the composite foreign keys make the
+ * database refuse an assignment that crosses organizations.
+ */
+export const userAccess = pgTable(
+  'user_access',
+  {
+    seq: seq(),
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id').notNull(),
+    userId: text('user_id').notNull(),
+    legalEntityId: text('legal_entity_id'),
+    locationId: text('location_id'),
+    grantedByUserId: text('granted_by_user_id').references(() => users.id),
+    createdAt: isoTimestamp('created_at').notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'user_access_user_fk',
+      columns: [t.organizationId, t.userId],
+      foreignColumns: [users.organizationId, users.id],
+    }),
+    foreignKey({
+      name: 'user_access_entity_fk',
+      columns: [t.organizationId, t.legalEntityId],
+      foreignColumns: [legalEntities.organizationId, legalEntities.id],
+    }),
+    foreignKey({
+      name: 'user_access_location_fk',
+      columns: [t.organizationId, t.locationId],
+      foreignColumns: [locations.organizationId, locations.id],
+    }),
+    check('user_access_one_target', sql`(${t.legalEntityId} is null) <> (${t.locationId} is null)`),
+    uniqueIndex('user_access_entity').on(t.userId, t.legalEntityId),
+    uniqueIndex('user_access_location').on(t.userId, t.locationId),
+    index('user_access_user').on(t.userId),
   ],
 );
 
@@ -278,10 +418,29 @@ export const invoices = pgTable(
     failureReason: text('failure_reason'),
     rejectedByUserId: text('rejected_by_user_id').references(() => users.id),
     rejectedReason: text('rejected_reason'),
+    /**
+     * The legal entity and location the invoice belongs to (docs/ORGANISATION.md). Null for
+     * invoices recorded before locations existed, or uploaded without one: those are seen only by
+     * users with organization-wide access.
+     */
+    legalEntityId: text('legal_entity_id').references(() => legalEntities.id),
+    locationId: text('location_id'),
     createdAt: isoTimestamp('created_at').notNull(),
     updatedAt: isoTimestamp('updated_at').notNull(),
   },
   (t) => [
+    // A location given must belong to the legal entity given.
+    foreignKey({
+      name: 'invoices_location_fk',
+      columns: [t.legalEntityId, t.locationId],
+      foreignColumns: [locations.legalEntityId, locations.id],
+    }),
+    check(
+      'invoices_location_entity',
+      sql`${t.locationId} is null or ${t.legalEntityId} is not null`,
+    ),
+    index('invoices_location').on(t.locationId),
+    index('invoices_legal_entity').on(t.legalEntityId),
     check('invoices_state', inList(t.state, INVOICE_STATES)),
     index('invoices_dup').on(t.dupVendorGstin, t.dupInvoiceNo, t.dupFy),
   ],

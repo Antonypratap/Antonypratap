@@ -10,9 +10,10 @@ import {
 } from 'react';
 import { Icon } from '../../design-system';
 import { notify } from '../../feedback/toasts';
+import type { ApiLocation } from '@veyra/shared';
 import { api, ApiError } from '../api/client';
 import { useProductData } from '../state/data';
-import { allowed } from '../../access/session';
+import { allowed, useSession } from '../../access/session';
 import { ACCEPT, carriesFiles, isReceiptExport, pastedName, refusalOf } from './files';
 import styles from './Uploads.module.css';
 
@@ -35,6 +36,11 @@ interface Uploads {
   chooseFiles: () => void;
   takePhoto: () => void;
   clear: () => void;
+  /** The locations this person may upload for (empty: the organization has none set up). */
+  locations: ApiLocation[];
+  /** Where new uploads go ('' : not placed, for organization-wide users). */
+  locationId: string;
+  setLocationId: (id: string) => void;
 }
 
 const UploadsContext = createContext<Uploads | null>(null);
@@ -97,6 +103,30 @@ export function UploadsProvider({ enabled, children }: { enabled: boolean; child
   const [dragging, setDragging] = useState(false);
   const files = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
+  // Where invoices are uploaded for (docs/ORGANISATION.md): one of the person's active locations.
+  const session = useSession();
+  const userId = session.status === 'signedIn' ? session.session.user.id : null;
+  const [locations, setLocations] = useState<ApiLocation[]>([]);
+  const [locationId, setLocationId] = useState('');
+  useEffect(() => {
+    if (!enabled || !userId || !allowed('organization.view')) return;
+    let live = true;
+    api.organisation
+      .get()
+      .then((org) => {
+        if (!live) return;
+        const active = org.locations.filter(
+          (l) => l.active && org.legalEntities.some((e) => e.id === l.legalEntityId && e.active),
+        );
+        setLocations(active);
+        // A person with exactly one location uploads there without choosing.
+        if (org.scope === 'assigned' && active.length === 1) setLocationId(active[0]?.id ?? '');
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [enabled, userId]);
 
   const update = (key: string, patch: Partial<UploadItem>) =>
     setItems((list) => list.map((i) => (i.key === key ? { ...i, ...patch } : i)));
@@ -131,7 +161,7 @@ export function UploadsProvider({ enabled, children }: { enabled: boolean; child
           continue;
         }
         try {
-          const { invoiceId } = await api.upload(file);
+          const { invoiceId } = await api.upload(file, locationId || null);
           uploaded++;
           update(item.key, { state: 'added', invoiceId });
         } catch (e) {
@@ -145,7 +175,7 @@ export function UploadsProvider({ enabled, children }: { enabled: boolean; child
       if (uploaded > 0) notify.uploaded(uploaded);
       await refresh();
     },
-    [enabled, refresh],
+    [enabled, refresh, locationId],
   );
 
   // Drop files anywhere in the product.
@@ -213,8 +243,11 @@ export function UploadsProvider({ enabled, children }: { enabled: boolean; child
       chooseFiles: () => files.current?.click(),
       takePhoto: () => camera.current?.click(),
       clear: () => setItems([]),
+      locations,
+      locationId,
+      setLocationId,
     }),
-    [enabled, items, busy, add],
+    [enabled, items, busy, add, locations, locationId],
   );
 
   const picked = (input: HTMLInputElement | null) => {

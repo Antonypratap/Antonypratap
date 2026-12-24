@@ -975,3 +975,14 @@ fallback. The Verify API and the 5 Invoice Challenge never use it.
 - **IMPLEMENTATION DECISION** Only page images leave the server; PDFs with a text layer never do. Region defaults to `ap-south-1` (Mumbai) so Indian clients' pages stay in India. Production refuses it without `VEYRA_OCR_ALLOW_PRODUCTION=true` (the client's written agreement). The 5 Invoice Challenge names "Amazon Web Services (Textract, Mumbai)" at consent, or reads locally with `VEYRA_CHALLENGE_READER=local`. The Client Invoice Verification API always reads locally.
 - **IMPLEMENTATION DECISION** `POST /api/v1/reader/check` sends AWS one blank 64×64 image and explains any AWS error in plain words (keys not accepted, missing `textract:DetectDocumentText` permission, throttling, unreachable).
 - **TECHNICAL CONSTRAINT** The second look re-reads small crops of unsure values; with Textract each crop is a billed page image. Field `source` stays `tesseract` ("read by OCR") for both engines; `extractor.version` names the engine (`1+textract-<sdk version>`).
+
+## 24. Organisations, legal entities and locations (Phase 1)
+
+Legal entities and their locations (outlet, warehouse, factory, office, other), user access scopes
+(`organization` or `assigned`), the PROCUREMENT and LOCATION_MANAGER roles, and invoices seen only
+where a user may work. Audit, design, enforcement and gaps: **docs/ORGANISATION.md**.
+
+- **IMPLEMENTATION DECISION** Extended, not replaced: `organizations` stays the tenant, `users.organization_id` the membership, the role list the "what"; a scope per user is the "where". One customer per deployment (database per tenant) is unchanged.
+- **IMPLEMENTATION DECISION** Closed by default: the access gate refuses a location-limited user on every route that does not declare `scoped: true` and filter by scope itself; out-of-scope invoices answer "not found".
+- **IMPLEMENTATION DECISION** Cross-organization links are refused by the database (composite foreign keys on `organization_id`); administrators are organization-wide by a check constraint; nothing is deleted (entities and locations are deactivated).
+- **TECHNICAL CONSTRAINT** Invoices from before Phase 1, and uploads left unplaced, are visible organization-wide only. Automatic placement (ERP branch, buyer GSTIN) is a later phase.

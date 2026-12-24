@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import {
   RULES,
   formatQty,
@@ -474,11 +474,13 @@ export class Presenter {
     };
   }
 
-  async inbox(): Promise<ApiInbox> {
+  /** The inbox; `where` limits it to the invoices the caller may see (docs/ORGANISATION.md). */
+  async inbox(where?: SQL): Promise<ApiInbox> {
     const rows = await this.v.db
       .select()
       .from(t.invoices)
       .innerJoin(t.documents, eq(t.documents.id, t.invoices.documentId))
+      .where(where)
       .orderBy(desc(t.documents.uploadedAt), desc(t.invoices.seq));
     const invoices = await this.summaries(rows);
     // The exception of each invoice that needs attention (few at a time), as a conclusion.

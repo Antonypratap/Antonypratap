@@ -88,7 +88,16 @@ describe('roles and permissions', () => {
       'documents.view',
       'questions.answer',
       'audit.invoice',
+      // Sees the part of the organization (entities, locations) it may work in; changes nothing.
+      'organization.view',
     ]);
+    // The structure is managed by administrators; a location manager may edit their own sites.
+    expect(can('ADMIN', 'organization.manage')).toBe(true);
+    expect(can('FINANCE', 'organization.manage')).toBe(false);
+    expect(can('LOCATION_MANAGER', 'locations.manage')).toBe(true);
+    expect(can('LOCATION_MANAGER', 'organization.manage')).toBe(false);
+    expect(can('PROCUREMENT', 'erp.view')).toBe(true);
+    expect(can('PROCUREMENT', 'exports.download')).toBe(false);
     expect(can('SUPERUSER', 'invoices.view')).toBe(false);
   });
 });

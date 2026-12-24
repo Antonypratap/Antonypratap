@@ -54,6 +54,15 @@ export function useAllowed(permission: Permission): boolean {
 }
 
 /**
+ * Whether the signed-in user works across the whole organization (docs/ORGANISATION.md), not only
+ * in assigned legal entities and locations. Hides organization-wide screens; the server decides.
+ */
+export function useWholeOrganization(): boolean {
+  const s = useSession();
+  return s.status === 'signedIn' && (s.session.access?.scope ?? 'organization') === 'organization';
+}
+
+/**
  * The API answered ACCOUNT_SUSPENDED: the customer's Veyrafy account is suspended by Veyrafy. The
  * server refuses every request; this only switches the workspace to a screen that says so.
  */

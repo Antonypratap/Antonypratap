@@ -4,13 +4,22 @@
  * hide what a role cannot do.
  *
  * Two kinds of role (Phase 8A):
- * - customer roles (ADMIN, FINANCE, REVIEWER): the customer's users, in the customer's
- *   organization, working with invoices. A customer ADMIN manages the customer's users.
+ * - customer roles (ADMIN, FINANCE, PROCUREMENT, LOCATION_MANAGER, REVIEWER): the customer's users,
+ *   in the customer's organization, working with invoices. A customer ADMIN manages the customer's
+ *   users, legal entities and locations. What a user may do is the role; where (the whole
+ *   organization, or assigned legal entities and locations) is the user's access scope
+ *   (ACCESS_SCOPES, docs/ORGANISATION.md).
  * - VEYRA_ADMIN: the Veyra team, in Veyra's own platform organization. It operates the deployment
  *   (Veyra Operations: plans, entitlements, usage, health) and has no customer permission at all:
  *   it cannot see invoices or documents. A customer ADMIN never gets it.
  */
-export const CUSTOMER_ROLES = ['ADMIN', 'FINANCE', 'REVIEWER'] as const;
+export const CUSTOMER_ROLES = [
+  'ADMIN',
+  'FINANCE',
+  'PROCUREMENT',
+  'LOCATION_MANAGER',
+  'REVIEWER',
+] as const;
 export type CustomerRole = (typeof CUSTOMER_ROLES)[number];
 export const PLATFORM_ROLES = ['VEYRA_ADMIN'] as const;
 export const ROLES = [...CUSTOMER_ROLES, ...PLATFORM_ROLES] as const;
@@ -47,6 +56,12 @@ export const PERMISSIONS = [
   'documents.delete',
   /** Sign-ins, sign-outs, user changes, denied access, document access. */
   'security.audit',
+  /** See the organization, its legal entities and locations (only those in the user's scope). */
+  'organization.view',
+  /** Change the organization, and add or change its legal entities and locations. */
+  'organization.manage',
+  /** Change the details of a location in the user's scope (a location manager's own sites). */
+  'locations.manage',
   /** Demo tooling (reset, scenarios); only exists outside production. */
   'demo.manage',
   /** Veyra Operations (VEYRA_ADMIN only): read plans, entitlements, usage and platform health. */
@@ -91,8 +106,35 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
     'imports.manage',
     'exports.download',
     'demo.manage',
+    'organization.view',
   ],
-  REVIEWER: ['invoices.view', 'documents.view', 'questions.answer', 'audit.invoice'],
+  /** Purchasing: sees and checks invoices against orders and receipts; no ERP imports or exports. */
+  PROCUREMENT: [
+    'invoices.view',
+    'documents.upload',
+    'documents.view',
+    'questions.answer',
+    'erp.view',
+    'audit.invoice',
+    'organization.view',
+  ],
+  /** Runs one or more sites (outlet, warehouse…): their invoices, and their locations' details. */
+  LOCATION_MANAGER: [
+    'invoices.view',
+    'documents.upload',
+    'documents.view',
+    'questions.answer',
+    'audit.invoice',
+    'organization.view',
+    'locations.manage',
+  ],
+  REVIEWER: [
+    'invoices.view',
+    'documents.view',
+    'questions.answer',
+    'audit.invoice',
+    'organization.view',
+  ],
   VEYRA_ADMIN: OPS_PERMISSIONS,
 };
 
@@ -121,5 +163,24 @@ export const SECURITY_EVENTS = [
   'password.reset',
   'access.denied',
   'document.accessed',
+  'legal_entity.created',
+  'legal_entity.updated',
+  'location.created',
+  'location.updated',
+  'user.access_changed',
 ] as const;
 export type SecurityEvent = (typeof SECURITY_EVENTS)[number];
+
+/**
+ * Where a customer user may work (docs/ORGANISATION.md):
+ * - `organization`: every legal entity and location (central finance, procurement, administrators);
+ * - `assigned`: only the legal entities and locations assigned to the user. An entity assignment
+ *   covers all its locations. Nothing assigned means nothing visible: never everything.
+ * Administrators always have `organization`.
+ */
+export const ACCESS_SCOPES = ['organization', 'assigned'] as const;
+export type AccessScope = (typeof ACCESS_SCOPES)[number];
+
+/** An operational site's kind. A warehouse is a location, not a legal entity. */
+export const LOCATION_TYPES = ['outlet', 'warehouse', 'factory', 'office', 'other'] as const;
+export type LocationType = (typeof LOCATION_TYPES)[number];

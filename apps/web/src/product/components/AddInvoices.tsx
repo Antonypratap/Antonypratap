@@ -1,5 +1,5 @@
 import { Button, Icon } from '../../design-system';
-import { useAllowed } from '../../access/session';
+import { useAllowed, useWholeOrganization } from '../../access/session';
 import { hrefFor } from '../router';
 import { useDemo } from '../shell/DemoPanel';
 import { useProductData } from '../state/data';
@@ -27,7 +27,9 @@ export function AddInvoices({ compact }: { compact: boolean }) {
   const statusOf = (invoiceId: string | undefined): UiStatus =>
     inbox?.invoices.find((i) => i.id === invoiceId)?.status ?? 'processing';
   const demo = useDemo();
-  const canImport = useAllowed('imports.manage');
+  // Business-record imports are organization-wide: not offered to location-limited users.
+  const wholeOrganization = useWholeOrganization();
+  const canImport = useAllowed('imports.manage') && wholeOrganization;
   if (!uploads.enabled) return null;
 
   return (
@@ -46,6 +48,25 @@ export function AddInvoices({ compact }: { compact: boolean }) {
           <p className={`${styles.hint} ${styles.phoneOnly}`}>
             Take a photo of a paper invoice, or choose PDFs and images from your phone.
           </p>
+          {uploads.locations.length > 0 && (
+            <label className={styles.location}>
+              <span>For</span>
+              <select
+                value={uploads.locationId}
+                onChange={(e) => uploads.setLocationId(e.currentTarget.value)}
+              >
+                {wholeOrganization && <option value="">No particular location</option>}
+                {!wholeOrganization && uploads.locationId === '' && (
+                  <option value="">Choose a location…</option>
+                )}
+                {uploads.locations.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
         <div className={styles.actions}>
           <Button size={compact ? 'sm' : 'md'} onClick={uploads.chooseFiles}>

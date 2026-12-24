@@ -129,6 +129,9 @@ export class Users {
       email,
       name,
       role: input.role,
+      // A location manager starts with assigned access and nothing assigned (sees nothing until an
+      // administrator gives them their sites); every other role starts organization-wide, as before.
+      accessScope: input.role === 'LOCATION_MANAGER' ? 'assigned' : 'organization',
       active: true,
       organizationId: this.organizationId,
       passwordHash,
@@ -188,9 +191,23 @@ export class Users {
     const limit = !user.active && active ? await this.userLimit() : null;
     const [updated] = await this.db.transaction(async (tx) => {
       await this.checkUserLimit(tx as unknown as VeyraDb, limit);
+      // An administrator always reaches the whole organization: promoting someone clears their
+      // assignments in the same transaction (the database refuses an administrator with less).
+      if (role === 'ADMIN' && user.accessScope !== 'organization')
+        await tx
+          .delete(t.userAccess)
+          .where(
+            and(eq(t.userAccess.organizationId, this.organizationId), eq(t.userAccess.userId, id)),
+          );
       return tx
         .update(t.users)
-        .set({ name, role, active, updatedAt: this.now() })
+        .set({
+          name,
+          role,
+          active,
+          ...(role === 'ADMIN' ? { accessScope: 'organization' } : {}),
+          updatedAt: this.now(),
+        })
         .where(eq(t.users.id, id))
         .returning();
     });

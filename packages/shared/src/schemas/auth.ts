@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PERMISSIONS, ROLES, SECURITY_EVENTS } from '../auth';
+import { ACCESS_SCOPES, PERMISSIONS, ROLES, SECURITY_EVENTS } from '../auth';
 
 /** Wire contract for sign-in, the current session and user administration (Phase 6C). */
 export const ApiUserSchema = z.object({
@@ -10,6 +10,10 @@ export const ApiUserSchema = z.object({
   active: z.boolean(),
   /** Whether a password is set (never the hash). */
   canSignIn: z.boolean(),
+  /** The whole organization, or only the legal entities and locations assigned (docs/ORGANISATION.md). */
+  accessScope: z.enum(ACCESS_SCOPES),
+  legalEntityIds: z.array(z.string()),
+  locationIds: z.array(z.string()),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -27,6 +31,17 @@ export const ApiSessionSchema = z.discriminatedUnion('authenticated', [
     user: z.object({ id: z.string(), name: z.string(), email: z.string(), role: z.enum(ROLES) }),
     permissions: z.array(z.enum(PERMISSIONS)),
     organization: z.object({ id: z.string(), name: z.string() }),
+    /**
+     * Where the user may work: the whole organization, or the listed legal entities and
+     * locations (an entity covers all its locations). Absent for Veyrafy's own operators.
+     */
+    access: z
+      .object({
+        scope: z.enum(ACCESS_SCOPES),
+        legalEntityIds: z.array(z.string()),
+        locationIds: z.array(z.string()),
+      })
+      .optional(),
     /** Echo in the `x-veyra-csrf` header on every state-changing request. Keep in memory only. */
     csrfToken: z.string(),
     expiresAt: z.string(),

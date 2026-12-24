@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Permission } from '@veyra/shared';
-import { signOut, useSession } from '../../access/session';
+import { signOut, useSession, useWholeOrganization } from '../../access/session';
 import { Icon, Logo, type IconName } from '../../design-system';
 import { WEBSITE_ADDRESS, classifyHost } from '../../site/host';
 import { hrefFor, type Route } from '../router';
@@ -169,7 +169,13 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
   const session = useSession();
   const me = session.status === 'signedIn' ? session.session : null;
   const may = (p: Permission) => me?.permissions.includes(p) ?? false;
-  const nav = NAV.filter((item) => !item.needs || may(item.needs));
+  // ERP records and the full audit trail are organization-wide: hidden for location-limited users.
+  const wholeOrganization = useWholeOrganization();
+  const nav = NAV.filter(
+    (item) =>
+      (!item.needs || may(item.needs)) &&
+      (wholeOrganization || (item.key !== 'erp' && item.key !== 'audit')),
+  );
   const initials = (me?.user.name ?? '')
     .split(/\s+/)
     .filter(Boolean)

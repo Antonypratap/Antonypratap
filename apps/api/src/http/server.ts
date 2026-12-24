@@ -13,6 +13,11 @@ import cors from '@fastify/cors';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import {
+  ACCESS_SCOPES,
+  ApiLegalEntitySchema,
+  ApiLocationSchema,
+  ApiOrganisationSchema,
+  LOCATION_TYPES,
   ApiAnswerBodySchema,
   ApiInstanceSchema,
   ApiSecurityEventSchema,
@@ -21,6 +26,7 @@ import {
   ApiCapabilitiesSchema,
   CUSTOMER_ROLES,
   ROLE_PERMISSIONS,
+  can,
   type ApiSession,
   ApiAuditEntrySchema,
   ApiDemoScenarioSchema,
@@ -58,6 +64,7 @@ import { InvalidTransitionError } from '../workflow/state-machine';
 import { DEMO_USER, VeyraError, uploadLimitText, type Veyra } from '../workflow/veyra';
 import type { ActiveSession, SessionStore } from '../auth/sessions';
 import type { Users } from '../auth/users';
+import { Organisation, ORGANIZATION_SCOPE, type Scope } from '../organisation/service';
 import type { Secret } from '../secret';
 import {
   actorOf,
@@ -329,9 +336,12 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   const suspensionChanged = (): void => {
     suspendedAt = 0;
   };
+  // The organization's legal entities, locations and who may reach them (docs/ORGANISATION.md).
+  const organisation = new Organisation(veyra.db, veyra.organizationId, users, veyra.clock);
   registerAccessControl(app, {
     sessions,
     users,
+    scopeOf: (user) => organisation.scopeOf(user),
     suspended,
     organizationId: veyra.organizationId,
     cookieName,
@@ -428,6 +438,23 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
 
   const PUBLIC = { config: { access: 'public' } } as const;
   const may = (access: Permission) => ({ config: { access } });
+  /** A route that filters by the caller's legal entities and locations itself (see access.ts). */
+  const scoped = (access: Permission) => ({ config: { access, scoped: true as const } });
+  /** The caller's scope (resolved by the access gate for every customer request). */
+  const scopeOf = (req: FastifyRequest): Scope => req.scope ?? ORGANIZATION_SCOPE;
+  /** An invoice outside the caller's scope is "not found": its existence is not revealed. */
+  const visibleInvoice = async (req: FastifyRequest, invoiceId: string): Promise<void> => {
+    if (!(await organisation.invoiceVisible(scopeOf(req), invoiceId)))
+      throw new VeyraError('NOT_FOUND', 'Invoice not found.');
+  };
+  /** Organization-wide routes refuse a user limited to some locations (inside a scoped route). */
+  const wholeOrganization = (req: FastifyRequest): void => {
+    if (scopeOf(req).kind !== 'organization')
+      throw new VeyraError(
+        'FORBIDDEN',
+        'This needs access to the whole organization. Ask your administrator.',
+      );
+  };
 
   // ── Sign-in and sessions (Phase 6C) ──────────────────────────────────────
   const ctx = (req: FastifyRequest) => ({ userId: req.auth?.user.id ?? null, requestId: req.id });
@@ -452,6 +479,21 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     csrfToken: auth.csrfToken,
     expiresAt: auth.expiresAt,
   });
+  /** The session, with where the user may work (read afresh, as on every request). */
+  const sessionWithAccess = async (auth: ActiveSession): Promise<ApiSession> => {
+    const view = sessionView(auth);
+    if (auth.user.organizationId === t.PLATFORM_ORGANIZATION_ID || !view.authenticated) return view;
+    const scope = await organisation.scopeOf(auth.user);
+    const access = await organisation.accessOf(auth.user.id);
+    return {
+      ...view,
+      access: {
+        scope: scope.kind,
+        legalEntityIds: access.legalEntityIds,
+        locationIds: scope.kind === 'assigned' ? [...scope.locationIds] : [],
+      },
+    };
+  };
   // Which Veyrafy instance answers at this address: the organization's display name and whether it
   // is the demo, nothing else (ApiInstanceSchema is strict). The web app uses it to confirm that a
   // client address is set up. Authorization never depends on it: it is the configured
@@ -468,12 +510,18 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     limiter,
     tooMany,
     error,
-    sessionView,
+    sessionView: sessionWithAccess,
     demo: demoPin ? { pin: demoPin, userId: DEMO_USER.id } : null,
   });
 
   // ── Users and the security audit trail (ADMIN) ───────────────────────────
-  const userDto = (u: Awaited<ReturnType<Users['get']>>) =>
+  const userDto = (
+    u: Awaited<ReturnType<Users['get']>>,
+    access: { legalEntityIds: string[]; locationIds: string[] } = {
+      legalEntityIds: [],
+      locationIds: [],
+    },
+  ) =>
     ApiUserSchema.parse({
       id: u.id,
       name: u.name,
@@ -481,12 +529,20 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
       role: u.role,
       active: u.active,
       canSignIn: u.passwordHash !== null,
+      accessScope: u.accessScope,
+      legalEntityIds: access.legalEntityIds,
+      locationIds: access.locationIds,
       createdAt: u.createdAt,
       updatedAt: u.updatedAt,
     });
+  const userWithAccess = async (u: Awaited<ReturnType<Users['get']>>) =>
+    userDto(u, await organisation.accessOf(u.id));
   // The product manages customer accounts only: VEYRA_ADMIN is created on the server (CLI).
   const Role = z.enum(CUSTOMER_ROLES);
-  app.get('/api/v1/users', may('users.manage'), async () => (await users.list()).map(userDto));
+  app.get('/api/v1/users', may('users.manage'), async () => {
+    const access = await organisation.allAccess();
+    return (await users.list()).map((u) => userDto(u, access.get(u.id)));
+  });
   app.post('/api/v1/users', may('users.manage'), async (req, reply) => {
     const body = z
       .object({
@@ -496,7 +552,7 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
         password: z.string().max(1024),
       })
       .parse(req.body ?? {});
-    return reply.status(201).send(userDto(await users.create(body, ctx(req))));
+    return reply.status(201).send(await userWithAccess(await users.create(body, ctx(req))));
   });
   app.patch('/api/v1/users/:id', may('users.manage'), async (req) => {
     const { id } = Id.parse(req.params);
@@ -513,7 +569,22 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
       ...(body.role !== undefined ? { role: body.role } : {}),
       ...(body.active !== undefined ? { active: body.active } : {}),
     };
-    return userDto(await users.update(id, patch, ctx(req)));
+    return userWithAccess(await users.update(id, patch, ctx(req)));
+  });
+  // Where a user may work: the whole organization, or assigned legal entities and locations.
+  // Only this organization's ids are accepted (anything else is "not found").
+  app.put('/api/v1/users/:id/access', may('users.manage'), async (req) => {
+    const { id } = Id.parse(req.params);
+    const body = z
+      .object({
+        accessScope: z.enum(ACCESS_SCOPES),
+        legalEntityIds: z.array(z.string().min(1).max(64)).max(500).default([]),
+        locationIds: z.array(z.string().min(1).max(64)).max(500).default([]),
+      })
+      .strict()
+      .parse(req.body ?? {});
+    await organisation.setAccess(id, body, ctx(req));
+    return userWithAccess(await users.get(id));
   });
   app.post('/api/v1/users/:id/password', may('users.manage'), async (req) => {
     const { id } = Id.parse(req.params);
@@ -521,6 +592,76 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     await users.setPassword(id, password, ctx(req), 'password.reset');
     return { ok: true };
   });
+  // ── The organization: legal entities and locations (docs/ORGANISATION.md) ──
+  const optionalText = z.string().max(500).nullable().optional();
+  const EntityBody = z
+    .object({
+      name: z.string().max(120),
+      legalName: z.string().max(200),
+      pan: optionalText,
+      gstin: optionalText,
+      cin: optionalText,
+      stateCode: optionalText,
+      registeredAddress: optionalText,
+      active: z.boolean().optional(),
+    })
+    .strict();
+  const LocationBody = z
+    .object({
+      legalEntityId: z.string().min(1).max(64),
+      name: z.string().max(120),
+      code: optionalText,
+      type: z.enum(LOCATION_TYPES),
+      gstin: optionalText,
+      stateCode: optionalText,
+      address: optionalText,
+      erpCode: optionalText,
+      active: z.boolean().optional(),
+    })
+    .strict();
+  /** Drops absent keys (the services treat a missing key as "unchanged"). */
+  const defined = <T extends Record<string, unknown>>(o: T) =>
+    Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as {
+      [K in keyof T]?: Exclude<T[K], undefined>;
+    };
+  // Everyone sees the part of the organization they may work in; administrators all of it.
+  app.get('/api/v1/organisation', scoped('organization.view'), async (req) =>
+    send(ApiOrganisationSchema, await organisation.view(scopeOf(req))),
+  );
+  app.post(
+    '/api/v1/organisation/legal-entities',
+    may('organization.manage'),
+    async (req, reply) => {
+      const body = EntityBody.parse(req.body ?? {});
+      return reply
+        .status(201)
+        .send(send(ApiLegalEntitySchema, await organisation.createEntity(body, ctx(req))));
+    },
+  );
+  app.patch('/api/v1/organisation/legal-entities/:id', may('organization.manage'), async (req) => {
+    const { id } = Id.parse(req.params);
+    const body = EntityBody.partial().parse(req.body ?? {});
+    return send(ApiLegalEntitySchema, await organisation.updateEntity(id, defined(body), ctx(req)));
+  });
+  app.post('/api/v1/organisation/locations', may('organization.manage'), async (req, reply) => {
+    const body = LocationBody.parse(req.body ?? {});
+    return reply
+      .status(201)
+      .send(send(ApiLocationSchema, await organisation.createLocation(body, ctx(req))));
+  });
+  // An administrator may change everything about a location; a location manager only the name and
+  // address of their own sites (others are "not found").
+  app.patch('/api/v1/organisation/locations/:id', scoped('locations.manage'), async (req) => {
+    const { id } = Id.parse(req.params);
+    const body = LocationBody.partial().parse(req.body ?? {});
+    const full =
+      can(req.auth?.user.role ?? '', 'organization.manage') && scopeOf(req).kind === 'organization';
+    return send(
+      ApiLocationSchema,
+      await organisation.updateLocation(id, defined(body), ctx(req), { scope: scopeOf(req), full }),
+    );
+  });
+
   app.get('/api/v1/security/events', may('security.audit'), async () =>
     send(
       z.array(ApiSecurityEventSchema),
@@ -573,13 +714,38 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   });
 
   // ── Documents ────────────────────────────────────────────────────────────
-  app.post('/api/v1/documents', may('documents.upload'), async (req, reply) => {
-    const file = await req.file();
+  // The invoice's location (and so its legal entity) may be given as form fields before the file;
+  // it is checked against the uploader's scope (docs/ORGANISATION.md).
+  app.post('/api/v1/documents', scoped('documents.upload'), async (req, reply) => {
+    // Here only: two short fields (locationId, legalEntityId) besides the one file.
+    const file = await req.file({ limits: { fields: 2, fieldSize: 100, files: 1, parts: 3 } });
     if (!file) throw new VeyraError('INVALID_INPUT', 'Attach the invoice file.');
+    const field = (name: string): string | null => {
+      const f = file.fields[name];
+      const one = Array.isArray(f) ? f[0] : f;
+      return one && one.type === 'field' && typeof one.value === 'string' && one.value.trim()
+        ? one.value.trim().slice(0, 64)
+        : null;
+    };
+    const placement = await organisation.placeUpload(scopeOf(req), {
+      locationId: field('locationId'),
+      legalEntityId: field('legalEntityId'),
+    });
     const bytes = await file.toBuffer();
-    const { result: created, stages } = await timedScope(() =>
-      veyra.upload({ filename: file.filename, bytes }, actorOf(req)),
-    );
+    const { result: created, stages } = await timedScope(async () => {
+      try {
+        return await veyra.upload({ filename: file.filename, bytes }, actorOf(req), placement);
+      } catch (error) {
+        // The same file was uploaded before: its ids are told only to someone who may see it.
+        const existing =
+          error instanceof VeyraError && error.code === 'DUPLICATE_UPLOAD'
+            ? (error.details as { invoiceId?: string | null } | undefined)?.invoiceId
+            : null;
+        if (existing && !(await organisation.invoiceVisible(scopeOf(req), existing)))
+          throw new VeyraError('DUPLICATE_UPLOAD', 'This exact file was already uploaded.');
+        throw error;
+      }
+    });
     req.log.info(
       { documentId: created.documentId, invoiceId: created.invoiceId, stages },
       'document stored',
@@ -587,12 +753,13 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     return reply.status(201).send(created);
   });
 
-  app.get('/api/v1/documents', may('invoices.view'), async () =>
+  app.get('/api/v1/documents', scoped('invoices.view'), async (req) =>
     (
       await veyra.db
         .select()
         .from(t.documents)
         .innerJoin(t.invoices, eq(t.invoices.documentId, t.documents.id))
+        .where(Organisation.invoiceCondition(scopeOf(req)))
         .orderBy(desc(t.documents.uploadedAt), desc(t.documents.seq))
     ).map(({ documents: d, invoices: i }) => ({
       id: d.id,
@@ -606,14 +773,24 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     })),
   );
 
-  const documentRow = async (id: string) => {
+  /** A document, only when its invoice is in the caller's scope (else "not found"). */
+  const documentRow = async (req: FastifyRequest, id: string) => {
     const d = (await veyra.db.select().from(t.documents).where(eq(t.documents.id, id)).limit(1))[0];
     if (!d) throw new VeyraError('NOT_FOUND', 'Document not found.');
+    const inv = (
+      await veyra.db
+        .select({ id: t.invoices.id })
+        .from(t.invoices)
+        .where(eq(t.invoices.documentId, d.id))
+        .limit(1)
+    )[0];
+    if (!inv || !(await organisation.invoiceVisible(scopeOf(req), inv.id)))
+      throw new VeyraError('NOT_FOUND', 'Document not found.');
     return d;
   };
 
-  app.get('/api/v1/documents/:id', may('invoices.view'), async (req) => {
-    const d = await documentRow(Id.parse(req.params).id);
+  app.get('/api/v1/documents/:id', scoped('invoices.view'), async (req) => {
+    const d = await documentRow(req, Id.parse(req.params).id);
     const inv = (
       await veyra.db.select().from(t.invoices).where(eq(t.invoices.documentId, d.id)).limit(1)
     )[0];
@@ -695,15 +872,15 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   // untrusted: its type was decided by its bytes at upload, it is never executed, and it is
   // served with nosniff, a CSP that allows nothing active, and (images) a sandbox.
   /** The original's bytes; a deleted original is gone (never a broken or substitute file). */
-  const availableDocument = async (id: string) => {
-    const d = await documentRow(id);
+  const availableDocument = async (req: FastifyRequest, id: string) => {
+    const d = await documentRow(req, id);
     if (d.status === 'DELETED')
       throw new VeyraError('NOT_FOUND', 'The original invoice document was deleted.');
     return d;
   };
 
-  app.get('/api/v1/documents/:id/file', may('documents.view'), async (req, reply) => {
-    const d = await availableDocument(Id.parse(req.params).id);
+  app.get('/api/v1/documents/:id/file', scoped('documents.view'), async (req, reply) => {
+    const d = await availableDocument(req, Id.parse(req.params).id);
     const bytes = Buffer.from(await veyra.readDocument(d));
     await users.record('document.accessed', ctx(req), { documentId: d.id });
     const ascii = d.filename.replace(/[^\x20-\x7e]|["\\]/g, '_');
@@ -726,11 +903,11 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
 
   // One page of the ORIGINAL document as an image, to show it as it was uploaded (a PDF page is
   // drawn exactly as a PDF viewer would; a photo is itself). Same access rule as the file.
-  app.get('/api/v1/documents/:id/pages/:page', may('documents.view'), async (req, reply) => {
+  app.get('/api/v1/documents/:id/pages/:page', scoped('documents.view'), async (req, reply) => {
     const { id, page } = z
       .object({ id: z.string().min(1).max(64), page: z.coerce.number().int().min(1).max(500) })
       .parse(req.params);
-    const d = await availableDocument(id);
+    const d = await availableDocument(req, id);
     const bytes = await veyra.readDocument(d);
     if (page === 1) await users.record('document.accessed', ctx(req), { documentId: d.id });
     let body: Uint8Array;
@@ -757,16 +934,19 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   });
 
   // ── Invoices ─────────────────────────────────────────────────────────────
-  app.get('/api/v1/invoices', may('invoices.view'), async () =>
-    send(ApiInboxSchema, await present.inbox()),
+  app.get('/api/v1/invoices', scoped('invoices.view'), async (req) =>
+    send(ApiInboxSchema, await present.inbox(Organisation.invoiceCondition(scopeOf(req)))),
   );
 
-  app.get('/api/v1/invoices/:id', may('invoices.view'), async (req) =>
-    send(ApiInvoiceDetailSchema, await present.detail(Id.parse(req.params).id)),
-  );
-
-  app.post('/api/v1/invoices/:id/reject', may('invoices.reject'), async (req) => {
+  app.get('/api/v1/invoices/:id', scoped('invoices.view'), async (req) => {
     const { id } = Id.parse(req.params);
+    await visibleInvoice(req, id);
+    return send(ApiInvoiceDetailSchema, await present.detail(id));
+  });
+
+  app.post('/api/v1/invoices/:id/reject', scoped('invoices.reject'), async (req) => {
+    const { id } = Id.parse(req.params);
+    await visibleInvoice(req, id);
     const { reason } = z
       .object({ reason: z.string().trim().min(1).max(300) })
       .parse(req.body ?? {});
@@ -775,8 +955,8 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   });
 
   // Deletes the ORIGINAL document only: the invoice record, its checks and its audit trail stay.
-  app.post('/api/v1/documents/:id/delete', may('documents.delete'), async (req) => {
-    const d = await documentRow(Id.parse(req.params).id);
+  app.post('/api/v1/documents/:id/delete', scoped('documents.delete'), async (req) => {
+    const d = await documentRow(req, Id.parse(req.params).id);
     const { reason } = z
       .object({ reason: z.string().trim().max(300).optional() })
       .parse(req.body ?? {});
@@ -794,7 +974,9 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     z.object({ mode: z.literal('DELETE_AFTER_SUCCESS') }),
     z.object({ mode: z.literal('DELETE_AFTER_DAYS'), days: z.number().int() }),
   ]);
-  app.get('/api/v1/settings/retention', may('invoices.view'), async () => veyra.retentionPolicy());
+  app.get('/api/v1/settings/retention', scoped('invoices.view'), async () =>
+    veyra.retentionPolicy(),
+  );
   app.put('/api/v1/settings/retention', may('settings.manage'), async (req) => {
     const body = RetentionBody.parse(req.body ?? {});
     return veyra.setRetentionPolicy(
@@ -803,8 +985,9 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     );
   });
 
-  app.post('/api/v1/invoices/:id/reprocess', may('invoices.reprocess'), async (req) => {
+  app.post('/api/v1/invoices/:id/reprocess', scoped('invoices.reprocess'), async (req) => {
     const { id } = Id.parse(req.params);
+    await visibleInvoice(req, id);
     await veyra.reprocess(id, actorOf(req));
     return { invoiceId: id, state: (await veyra.invoiceRow(veyra.db, id)).state };
   });
@@ -858,8 +1041,9 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     };
   });
 
-  app.post('/api/v1/invoices/:id/recheck', may('invoices.reprocess'), async (req) => {
+  app.post('/api/v1/invoices/:id/recheck', scoped('invoices.reprocess'), async (req) => {
     const { id } = Id.parse(req.params);
+    await visibleInvoice(req, id);
     await veyra.recheckReceipt(id, actorOf(req));
     return { invoiceId: id, state: (await veyra.invoiceRow(veyra.db, id)).state };
   });
@@ -891,21 +1075,33 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   });
 
   // ── Questions ────────────────────────────────────────────────────────────
-  app.get('/api/v1/questions', may('invoices.view'), async (req) => {
+  app.get('/api/v1/questions', scoped('invoices.view'), async (req) => {
     const { status } = z
       .object({ status: z.enum(['open', 'answered']).default('open') })
       .parse(req.query ?? {});
-    return send(z.array(ApiQuestionSchema), await present.questions(status));
+    const visible = await organisation.visibleInvoiceIds(scopeOf(req));
+    const all = await present.questions(status);
+    return send(
+      z.array(ApiQuestionSchema),
+      visible ? all.filter((q) => visible.has(q.invoiceId)) : all,
+    );
   });
 
-  app.get('/api/v1/questions/:id', may('invoices.view'), async (req) => {
-    const q = await present.question(Id.parse(req.params).id);
-    if (!q) throw new VeyraError('NOT_FOUND', 'Question not found.');
-    return send(ApiQuestionSchema, q);
-  });
+  /** A question, only when its invoice is in the caller's scope (else "not found"). */
+  const visibleQuestion = async (req: FastifyRequest, id: string) => {
+    const q = await present.question(id);
+    if (!q || !(await organisation.invoiceVisible(scopeOf(req), q.invoiceId)))
+      throw new VeyraError('NOT_FOUND', 'Question not found.');
+    return q;
+  };
 
-  app.post('/api/v1/questions/:id/answer', may('questions.answer'), async (req) => {
+  app.get('/api/v1/questions/:id', scoped('invoices.view'), async (req) =>
+    send(ApiQuestionSchema, await visibleQuestion(req, Id.parse(req.params).id)),
+  );
+
+  app.post('/api/v1/questions/:id/answer', scoped('questions.answer'), async (req) => {
     const { id } = Id.parse(req.params);
+    await visibleQuestion(req, id);
     const body = ApiAnswerBodySchema.parse(req.body ?? {});
     const { stages } = await timedScope(() =>
       veyra.answer(id, { optionId: body.optionId, input: body.input ?? null }, actorOf(req)),
@@ -920,7 +1116,7 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   });
 
   // ── Audit ────────────────────────────────────────────────────────────────
-  app.get('/api/v1/audit', may('audit.invoice'), async (req) => {
+  app.get('/api/v1/audit', scoped('audit.invoice'), async (req) => {
     const { invoiceId, scope } = z
       .object({
         invoiceId: z
@@ -931,7 +1127,10 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
       })
       .parse(req.query ?? {});
     // One invoice's trail needs audit.invoice (checked for the route); the whole trail more.
-    if (scope === 'records' || !invoiceId) requirePermission(req, 'audit.view');
+    if (scope === 'records' || !invoiceId) {
+      requirePermission(req, 'audit.view');
+      wholeOrganization(req);
+    } else await visibleInvoice(req, invoiceId);
     if (scope === 'records')
       return send(z.array(ApiAuditEntrySchema), await present.recordsAudit());
     return send(z.array(ApiAuditEntrySchema), await present.audit(invoiceId ?? null));
@@ -1173,7 +1372,7 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   // ── Commercial capabilities, as the customer's users see them (Phase 8A) ──
   // Availability and usage against limits only: never the plan, overrides or reasons. The web app
   // shows or hides features from this; the server enforces them on every route regardless.
-  app.get('/api/v1/capabilities', may('invoices.view'), async () => {
+  app.get('/api/v1/capabilities', scoped('invoices.view'), async () => {
     const [all, usage] = await Promise.all([
       veyra.entitlements.all(veyra.organizationId),
       usageOf(veyra.db, veyra.organizationId, veyra.clock()),
