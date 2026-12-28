@@ -1,11 +1,14 @@
 ---
-title: Headshots for Doctors, Lawyers and Consultants: Photos That Build Trust
+title: "Headshots for Doctors, Lawyers and Consultants: Photos That Build Trust"
 description: Why trust-based professionals need a great headshot, and how to choose the right style, clothing and background for doctors, lawyers and consultants in Bangalore.
 date: 2026-11-04
 author: Antony Pratap
 category: Headshots
 image: Studio-corporate-portrait-photography
-related: /Headshot-photographer-bangalore, /Studio-corporate-portrait-photography, /Professional-branding-portraits
+related:
+  - /Headshot-photographer-bangalore
+  - /Studio-corporate-portrait-photography
+  - /Professional-branding-portraits
 ---
 
 For doctors, lawyers, chartered accountants and consultants, clients are not buying a product. They are choosing a person to trust with their health, their legal matters or their business. Before that first appointment, most people look you up online, and your photo is part of the decision. Here is how to make sure it works in your favour.

@@ -277,5 +277,5 @@ export function faqHtml(items) {
 }
 export const stripTags = (s) => s.replace(/<[^>]+>/g, '');
 export function faqLd(items) {
-  return { '@type': 'FAQPage', mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: stripTags(f.a) } })) };
+  return { '@type': 'FAQPage', mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: stripTags(f.a.replace(/<\/p>\s*<p>/g, '</p> <p>')) } })) };
 }

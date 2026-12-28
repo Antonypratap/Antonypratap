@@ -5,7 +5,10 @@ date: 2026-11-04
 author: Antony Pratap
 category: Headshots
 image: Headshot-linkedIn-photography
-related: /Headshot-photographer-bangalore, /Headshot-linkedIn-photography, /Professional-studio-headshots
+related:
+  - /Headshot-photographer-bangalore
+  - /Headshot-linkedIn-photography
+  - /Professional-studio-headshots
 ---
 
 "I'm not photogenic" is one of the most common things we hear before a headshot session. Here is the good news: almost nobody is naturally relaxed in front of a camera. Looking natural is a skill, and most of it is the photographer's job, not yours. These are the techniques we use with every client, and the small things you can do to help.

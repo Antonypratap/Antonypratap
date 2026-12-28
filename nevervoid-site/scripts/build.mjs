@@ -13,7 +13,19 @@ import { founderImg, FOUNDER_PHOTO, shareRow, subscribeForm, pinUrl, PIN_MARK, i
 import { igStrip, igAccountsFor, igPill } from '../src/templates/featured.js';
 import { home, headshots, corporate, branding, fitness, femaleFitness, clients, christmas, postCards } from '../src/templates/featured.js';
 import { resolve as resolveRedirect } from '../src/redirects.js';
-import { PAGE_COPY } from '../src/content/page-copy.js';
+import { readContent, rich, plain, para, oneLine } from '../src/content-store.js';
+import YAML from 'yaml';
+// Written copy for gallery pages, edited in the website editor (content/page-copy.json).
+const PAGE_COPY = Object.fromEntries(
+  readContent('page-copy.json', []).map((c) => [
+    c.path,
+    {
+      lede: c.lede ? oneLine(rich(c.lede, c.path)) : undefined,
+      sections: (c.sections ?? []).map((s) => ({ h: plain(s.h, c.path), p: s.p?.length ? s.p.map((t) => rich(t, c.path)) : undefined, list: s.list?.length ? s.list.map((t) => rich(t, c.path)) : undefined })),
+      faqs: c.faqs?.length ? c.faqs.map((f) => ({ q: plain(f.q, c.path), a: rich(f.a, c.path) })) : undefined,
+    },
+  ]),
+);
 import { fillPackageTokens, PACKAGES, PRICES_UPDATED } from '../src/packages.js';
 import { faqHtml, faqLd } from '../src/lib.js';
 import { GROUPS, ARTICLES, LEGAL, KEYWORD_REDIRECTS, LEGACY, CASE_COLLISIONS } from '../src/site-map.js';
@@ -138,7 +150,24 @@ for (const p of pages) {
 
 // ---------- content helpers handed to templates ----------
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// Headlines, intros and FAQs of the main pages (content/page-intros.json,
+// content/faqs.json). FAQ text in the templates is only used for a page that
+// has no entry in faqs.json.
+const INTROS = new Map(readContent('page-intros.json', []).map((x) => [x.page, x]));
+const FAQS = new Map(readContent('faqs.json', []).map((x) => [x.page, x]));
+const DUMP_FAQS = process.env.DUMP_FAQS ? new Map() : null;
 const ctx = {
+  hero: (key) => {
+    const x = INTROS.get(key);
+    if (!x) throw new Error(`content/page-intros.json has no entry for "${key}"`);
+    return { h1: esc(plain(x.headline, key)), lede: oneLine(rich(x.intro, key)) };
+  },
+  faqs: (key, defaults) => {
+    if (DUMP_FAQS && !DUMP_FAQS.has(key)) DUMP_FAQS.set(key, defaults);
+    const x = FAQS.get(key);
+    // Answers saved as paragraphs stay in <p> tags.
+    return x?.faqs?.length ? x.faqs.map((f) => ({ q: plain(f.q, key), a: /^\s*<p[\s>]/.test(f.a) ? para(rich(f.a, key)) : rich(f.a, key) })) : defaults;
+  },
   uploads: (folder) => UPLOADS.byFolder[folder] ?? [],
   page: (p) => byPath.get(p),
   image: (id) => (images[id]?.media ? images[id] : undefined),
@@ -170,12 +199,12 @@ const ctx = {
 
 // ---------- blog ----------
 function parseFront(src) {
-  const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(src);
-  const fm = {};
-  for (const line of m[1].split('\n')) {
-    const i = line.indexOf(':');
-    fm[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-  }
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(src);
+  if (!m) throw new Error('A Journal post must start with --- front matter ---');
+  const fm = YAML.parse(m[1]) ?? {};
+  // The editor may save dates as full timestamps.
+  if (fm.date instanceof Date) fm.date = fm.date.toISOString();
+  fm.date = String(fm.date ?? '').slice(0, 10);
   return { fm, md: m[2] };
 }
 const blogDir = path.join(ROOT, 'src/content/blog');
@@ -184,6 +213,7 @@ const posts = fs
   .filter((f) => f.endsWith('.md'))
   .map((f) => {
     const { fm, md } = parseFront(fillPackageTokens(fs.readFileSync(path.join(blogDir, f), 'utf8'), f));
+    if (fm.draft === true) return null; // saved as a draft in the editor: not published
     return {
       path: `/blog/${f.replace(/\.md$/, '')}`,
       title: fm.title,
@@ -191,11 +221,12 @@ const posts = fs
       date: fm.date,
       author: fm.author,
       category: fm.category,
-      imagePage: '/' + fm.image,
-      related: (fm.related ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+      imagePage: '/' + String(fm.image ?? '').replace(/^\//, ''),
+      related: (Array.isArray(fm.related) ? fm.related : String(fm.related ?? '').split(',')).map((s) => String(s).trim()).filter(Boolean),
       html: marked.parse(md),
     };
   })
+  .filter(Boolean)
   .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
 ctx.posts = posts;
 
@@ -313,7 +344,7 @@ function genericPage(p) {
   const copy = PAGE_COPY[p];
   const copyHtml = copy
     ? copy.sections
-        .map((sec) => `<h2>${esc(sec.h)}</h2>${(sec.p ?? []).map((t) => `<p>${t}</p>`).join('')}${sec.list ? `<ul>${sec.list.map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}`)
+        .map((sec) => `<h2>${esc(sec.h)}</h2>${(sec.p ?? []).map(para).join('')}${sec.list ? `<ul>${sec.list.map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}`)
         .join('')
     : '';
   const lede = first ? first.html : copy?.lede ?? '';
@@ -329,7 +360,7 @@ function genericPage(p) {
 </div></section>
 ${copyHtml || prose ? `<section class="section-tight"><div class="wrap"><div class="prose">${copyHtml}${prose}</div></div></section>` : ''}
 ${ims.length ? `<section class="section-tight"><div class="wrap">${galleryHtml(p, ims)}</div></section>` : ''}
-${copy?.faqs?.length ? `<section class="section-tight"><div class="wrap narrow"><h2>Questions</h2>${faqHtml(copy.faqs.map((f) => ({ q: f.q, a: `<p>${f.a}</p>` })))}</div></section>` : ''}
+${copy?.faqs?.length ? `<section class="section-tight"><div class="wrap narrow"><h2>Questions</h2>${faqHtml(copy.faqs.map((f) => ({ q: f.q, a: para(f.a) })))}</div></section>` : ''}
 ${relatedHtml(p)}
 ${isLegal ? '' : ctaBand({ topic: topicFor(p), number: fitnessy ? SITE.phone : undefined, book: bookFor(p) })}`;
   const desc = describe(p);
@@ -435,7 +466,7 @@ ${ims.length && !isAbout ? `<section class="section-tight ggallery" id="gallery"
   ${galleryHtml(p, ims)}
 </div></section>` : ''}
 ${kids.length ? `<section class="section-tight"><div class="wrap"><div class="ggallery-head"><div><span class="eyebrow">Collection</span><h2>In this collection</h2></div></div><div class="cards">${kids.map((k) => cardFor(k.path)).join('')}</div></div></section>` : ''}
-${copy?.faqs?.length ? `<section class="section-tight"><div class="wrap narrow"><h2>Questions</h2>${faqHtml(copy.faqs.map((f) => ({ q: f.q, a: `<p>${f.a}</p>` })))}</div></section>` : ''}
+${copy?.faqs?.length ? `<section class="section-tight"><div class="wrap narrow"><h2>Questions</h2>${faqHtml(copy.faqs.map((f) => ({ q: f.q, a: para(f.a) })))}</div></section>` : ''}
 ${isStudio ? '' : `<section class="section-tight gsteps"><div class="wrap">
   <div class="ggallery-head"><div><span class="eyebrow">How it works</span><h2>From first message to final photos</h2></div></div>
   <ol class="steps">
@@ -857,4 +888,11 @@ const manifest = {
 };
 fs.writeFileSync(path.join(DIST, '_manifest.json'), JSON.stringify(manifest, null, 1));
 console.log(`content fixes: ${fixLog.length} (${[...new Set(fixLog.map((l) => l.split(' ')[0]))].length} pages)`);
+if (DUMP_FAQS) {
+  const LABELS = { home: 'Homepage', corporate: 'Corporate photoshoot', branding: 'Personal branding', 'female-fitness': 'Female fitness', headshots: 'Headshot photographer', fitness: 'Gym & fitness photoshoot', christmas: 'Christmas photoshoot' };
+  const TOK = Object.entries(PACKAGES).filter(([, p]) => p.price).map(([k, p]) => [p.priceText, `{{${k}.priceText}}`]);
+  const tok = (t) => TOK.reduce((a, [v, k]) => a.split(v).join(k), t);
+  const list = [...DUMP_FAQS].map(([page, f]) => ({ page, label: LABELS[page] ?? page, faqs: f.map(({ q, a }) => ({ q: tok(q), a: tok(a) })) }));
+  fs.writeFileSync(path.join(ROOT, 'content/faqs.json'), JSON.stringify(list, null, 2) + '\n');
+}
 console.log(`built ${out.length} pages (${newPages.length} new), ${imgOut.length} image pages, ${Object.keys(legacy).length} legacy redirects, sitemap ${smEntries.length} URLs`);

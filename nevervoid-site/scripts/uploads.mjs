@@ -64,18 +64,32 @@ export async function addUploads({ root, pages, images, media }) {
   const byFolder = {};
   let count = 0;
   if (!fs.existsSync(base)) return { byFolder, count };
-  const any = Object.keys(FOLDERS).some((f) => fs.existsSync(path.join(base, f)) && fs.readdirSync(path.join(base, f)).some((x) => EXT.test(x)));
+  // content/photos.json: photos added in the website editor (Pages CMS),
+  // uploaded to new-photos/uploads/.
+  const listFile = path.join(root, 'content/photos.json');
+  const editorPhotos = [];
+  for (const x of fs.existsSync(listFile) ? JSON.parse(fs.readFileSync(listFile, 'utf8')) : []) {
+    if (!x?.image || !FOLDERS[x.service]) continue;
+    const file = path.join(base, 'uploads', path.basename(decodeURIComponent(String(x.image))));
+    if (fs.existsSync(file)) editorPhotos.push({ service: x.service, file, caption: String(x.caption ?? '').trim() });
+    else console.warn(`photos.json: ${x.image} not found in new-photos/uploads`);
+  }
+  const any = editorPhotos.length || Object.keys(FOLDERS).some((f) => fs.existsSync(path.join(base, f)) && fs.readdirSync(path.join(base, f)).some((x) => EXT.test(x)));
   if (!any) return { byFolder, count };
   // Loaded only when there are photos, so a normal build never depends on it.
   const { default: sharp } = await import('sharp');
   for (const [folder, [gallery, label]] of Object.entries(FOLDERS)) {
     const dir = path.join(base, folder);
-    if (!fs.existsSync(dir)) continue;
+    if (!fs.existsSync(dir) && !editorPhotos.some((x) => x.service === folder)) continue;
     const page = pages.find((p) => p.path === gallery);
     if (!page) continue;
     const caps = captions(dir);
-    const files = fs.readdirSync(dir).filter((f) => EXT.test(f)).map((f) => path.join(dir, f));
-    files.sort((a, b) => addedAt(b) - addedAt(a));
+    const inFolder = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => EXT.test(f)).map((f) => path.join(dir, f)) : [];
+    inFolder.sort((a, b) => addedAt(b) - addedAt(a));
+    // Photos added in the website editor: newest (last in the list) first.
+    const fromEditor = editorPhotos.filter((x) => x.service === folder).reverse();
+    for (const x of fromEditor) caps[path.basename(x.file).toLowerCase()] = x.caption;
+    const files = [...fromEditor.map((x) => x.file), ...inFolder];
     const ids = [];
     for (const file of files) {
       const bytes = fs.readFileSync(file);

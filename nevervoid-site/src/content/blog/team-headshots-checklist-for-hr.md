@@ -1,11 +1,14 @@
 ---
-title: Team Headshots Day: A Checklist for HR and Office Managers
+title: "Team Headshots Day: A Checklist for HR and Office Managers"
 description: A practical checklist for planning a team headshot day in Bangalore, covering space, scheduling, dress code, communication and consistency, so every photo matches.
 date: 2026-11-04
 author: Antony Pratap
 category: Corporate
 image: Innosolv-Headshots
-related: /Corporate-photoshoot, /Innosolv-Headshots, /Headshot-photographer-bangalore
+related:
+  - /Corporate-photoshoot
+  - /Innosolv-Headshots
+  - /Headshot-photographer-bangalore
 ---
 
 A team headshot day can be smooth and quick, or a scramble of missed slots and mismatched photos. The difference is almost always in the planning. If you are the person in HR, people operations or the office who has been asked to organise headshots, this checklist is for you.

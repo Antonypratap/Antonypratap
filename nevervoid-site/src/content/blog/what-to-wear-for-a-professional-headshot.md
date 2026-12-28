@@ -5,7 +5,10 @@ date: 2026-11-02
 author: Antony Pratap
 category: Headshots
 image: Headshot-photographer-bangalore
-related: /Headshot-photographer-bangalore, /Headshot-linkedIn-photography, /Professional-studio-headshots
+related:
+  - /Headshot-photographer-bangalore
+  - /Headshot-linkedIn-photography
+  - /Professional-studio-headshots
 ---
 
 Your headshot is usually the first thing people see of you online, on LinkedIn, your company website or a speaker profile. Clothing is the part of the photo you control completely, so it is worth getting right. This is the advice we give everyone before a [headshot session in Bangalore](/Headshot-photographer-bangalore).

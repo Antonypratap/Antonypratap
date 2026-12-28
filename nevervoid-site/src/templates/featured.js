@@ -1,6 +1,6 @@
 // Hand-designed Why / What / How pages. Copy is taken from the live pages
 // (data/pages.json) so the ranking content survives; layout is new.
-import { SITE, waLink } from '../config.js';
+import { SITE, BUSINESS, waLink } from '../config.js';
 import { yearsSince } from '../content-fixes.js';
 import { PACKAGES, listText, PRICES_UPDATED } from '../packages.js';
 const updatedLine = () => `<p class="meta price-updated">Prices and package details updated <time datetime="${PRICES_UPDATED.iso}">${PRICES_UPDATED.text}</time>.</p>`;
@@ -123,8 +123,8 @@ export function home(ctx) {
   <div class="wrap hero-x-grid">
     <div class="hero-x-copy">
       <span class="eyebrow">Banaswadi, Bangalore · Since ${SITE.foundingYear}</span>
-      <h1>Headshot, corporate &amp; fitness photographer in Bangalore</h1>
-      <p class="lede">Nevervoid Photography is a Bangalore-based photography studio specialising in professional headshots, corporate team photography and fitness photography. In our Banaswadi studio or on location anywhere in the city.</p>
+      <h1>${ctx.hero('home').h1}</h1>
+      <p class="lede">${ctx.hero('home').lede}</p>
       <div class="actions">
         <a class="btn btn-light" href="/contact">Book a session</a>
         <a class="btn btn-ghost" href="/Headshot-photographer-bangalore#pricing">Headshots from ${HS_PKG.priceText}</a>
@@ -262,7 +262,7 @@ ${igStrip()}
 <section class="section alt"><div class="wrap">
   <div class="section-head"><span class="eyebrow">About Nevervoid</span><h2>Best photography services from Bangalore</h2></div>
   <div class="prose-cols">
-    ${ABOUT_QA.map(([q, a]) => `<h3>${esc(q)}</h3><p>${a}</p>`).join('')}
+    ${ctx.faqs('home', ABOUT_QA.map(([q, a]) => ({ q, a }))).map(({ q, a }) => `<h3>${esc(q)}</h3>${a.startsWith('<p') ? a : `<p>${a}</p>`}`).join('')}
     ${long.filter((b) => /^(Corporate headshot|Fitness photography)/.test(b.text ?? b.html.replace(/<[^>]+>/g, ''))).map((b) => `<p>${b.html}</p>`).join('')}
     <h3>History of Nevervoid Photography</h3>
     ${history.map((b) => `<p>${b.html}</p>`).join('')}
@@ -297,7 +297,7 @@ ${ctaBand({ heading: 'Book your photography session with confidence.', text: 'He
           ],
         },
       },
-      faqLd(ABOUT_QA.map(([q, a]) => ({ q, a: `<p>${a}</p>` }))),
+      faqLd(ctx.faqs('home', ABOUT_QA.map(([q, a]) => ({ q, a }))).map(({ q, a }) => ({ q, a: a.startsWith('<p') ? a : `<p>${a}</p>` }))),
     ],
   };
 }
@@ -342,8 +342,8 @@ export function corporate(ctx) {
   <div class="wrap">
     ${crumbs(trail).replace('class="crumbs"', 'class="crumbs" style="color:#cfc7bb"')}
     <span class="eyebrow">Teams · Leadership · Events · Offices</span>
-    <h1>Corporate Photoshoot in Bangalore</h1>
-    <p class="lede">Team headshots with a portable studio at your office, leadership portraits, corporate events and office spaces, photographed consistently and ready for your website, LinkedIn and company profiles.</p>
+    <h1>${ctx.hero('corporate').h1}</h1>
+    <p class="lede">${ctx.hero('corporate').lede}</p>
     <ul class="badges"><li>Portable studio at your office</li><li>Consistent look for the whole team</li><li>Minutes per person</li><li>Studio sessions in Banaswadi</li></ul>
     <div class="actions">
       <a class="btn btn-light" href="${waLink('corporate headshot photography')}" rel="noopener">${waIcon} Request a team quote</a>
@@ -429,7 +429,7 @@ ${logoStrip(ctx, 'Teams and brands we have photographed')}
 
 <section class="section alt" id="faq"><div class="wrap narrow">
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Corporate photography questions</h2></div>
-  ${faqHtml(faqs)}
+  ${faqHtml(ctx.faqs('corporate', faqs))}
 </div></section>
 ${igStrip(['headshot.photographer'])}
 ${ctaBand({ heading: 'Planning headshots for your team?', text: 'Tell us the team size, dates and location, and we will suggest the right setup.', topic: 'corporate headshot photography' })}`;
@@ -443,7 +443,7 @@ ${ctaBand({ heading: 'Planning headshots for your team?', text: 'Tell us the tea
     ld: [
       breadcrumbLd(trail),
       { '@type': 'Service', '@id': abs(P) + '#service', name: 'Corporate photography in Bangalore', serviceType: 'Corporate headshot and event photography', provider: { '@id': `${SITE.origin}/#business` }, areaServed: { '@type': 'City', name: SITE.locality }, offers: { '@type': 'Offer', name: 'Corporate photography (custom quote)', description: CORP_PKG.quoteText, url: abs(P) } },
-      faqLd(faqs),
+      faqLd(ctx.faqs('corporate', faqs)),
     ],
   };
 }
@@ -478,8 +478,8 @@ export function branding(ctx) {
   <div class="wrap">
     ${crumbs(trail).replace('class="crumbs"', 'class="crumbs" style="color:#cfc7bb"')}
     <span class="eyebrow">Founders · Executives · Speakers · Authors · Consultants</span>
-    <h1>Personal Branding Photography in Bangalore</h1>
-    <p class="lede">Authentic portraits and visual assets for founders, entrepreneurs, executives, consultants and professionals, created for LinkedIn, websites, social media, speaking and publications.</p>
+    <h1>${ctx.hero('branding').h1}</h1>
+    <p class="lede">${ctx.hero('branding').lede}</p>
     <ul class="badges"><li>Planned around your brand</li><li>Multiple looks &amp; settings</li><li>Posing &amp; expression coaching</li><li>Studio or on location</li></ul>
     <div class="actions">
       <a class="btn btn-light" href="${waLink('personal branding photography')}" rel="noopener">${waIcon} Plan your branding shoot</a>
@@ -575,7 +575,7 @@ export function branding(ctx) {
 
 <section class="section alt" id="faq"><div class="wrap narrow">
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Personal branding photography questions</h2></div>
-  ${faqHtml(faqs)}
+  ${faqHtml(ctx.faqs('branding', faqs))}
 </div></section>
 ${igStrip(['headshot.photographer'])}
 ${ctaBand({ heading: 'Build a brand people recognise.', text: 'Tell us what you do and where the images will be used. We will plan a shoot around your story.', topic: 'personal branding photography' })}`;
@@ -589,7 +589,7 @@ ${ctaBand({ heading: 'Build a brand people recognise.', text: 'Tell us what you 
     ld: [
       breadcrumbLd(trail),
       { '@type': 'Service', '@id': abs(P) + '#service', name: 'Personal branding photography in Bangalore', serviceType: 'Personal branding photography', provider: { '@id': `${SITE.origin}/#business` }, areaServed: { '@type': 'City', name: SITE.locality } },
-      faqLd(faqs),
+      faqLd(ctx.faqs('branding', faqs)),
     ],
   };
 }
@@ -620,8 +620,8 @@ export function femaleFitness(ctx) {
   <div class="wrap">
     ${crumbs(trail).replace('class="crumbs"', 'class="crumbs" style="color:#cfc7bb"')}
     <span class="eyebrow">Women's fitness · Gym · Studio · Transformation</span>
-    <h1>Photoshoots for Female Fitness Enthusiasts in Bangalore</h1>
-    <p class="lede">Strong, confident photos of your training and your progress, shot in our Banaswadi studio or at your gym. For female fitness enthusiasts, athletes, coaches and trainers, and every woman proud of the work she has put in.</p>
+    <h1>${ctx.hero('female-fitness').h1}</h1>
+    <p class="lede">${ctx.hero('female-fitness').lede}</p>
     <ul class="badges"><li>${FIT_PKG.priceText} studio session</li><li>Posing guidance</li><li>Black &amp; white or colour</li><li>Delivered in 4–5 days</li></ul>
     <div class="actions">
       ${bookBtn('fitness', 'btn-light', 'Book your shoot')}
@@ -709,7 +709,7 @@ export function femaleFitness(ctx) {
 
 <section class="section alt" id="faq"><div class="wrap narrow">
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Female fitness photoshoot questions</h2></div>
-  ${faqHtml(faqs)}
+  ${faqHtml(ctx.faqs('female-fitness', faqs))}
 </div></section>
 ${igStrip(['fitness.portraits'])}
 ${ctaBand({ heading: 'Show the strength you have built.', text: 'Tell us your goal and preferred dates. Studio in Banaswadi, or at your gym anywhere in Bangalore.', topic: 'female fitness photoshoot', book: 'fitness' })}`;
@@ -724,7 +724,7 @@ ${ctaBand({ heading: 'Show the strength you have built.', text: 'Tell us your go
       breadcrumbLd(trail),
       { '@type': 'Service', '@id': abs(P) + '#service', name: 'Photoshoots for female fitness enthusiasts in Bangalore', serviceType: "Women's fitness photography", ...reserveAction('fitness'), offers: { '@type': 'Offer', name: FIT_PKG.name, price: String(FIT_PKG.price), priceCurrency: 'INR', url: abs('/Fitness-Photography') }, provider: { '@id': `${SITE.origin}/#business` }, areaServed: { '@type': 'City', name: SITE.locality } },
       { '@type': 'ImageGallery', name: 'Female fitness photography in Bangalore', url: abs(P), image: ims.map((im) => ({ '@type': 'ImageObject', contentUrl: imgAbsOf(im), name: im.alt, creator: { '@id': `${SITE.origin}/#business` } })) },
-      faqLd(faqs),
+      faqLd(ctx.faqs('female-fitness', faqs)),
     ],
   };
 }
@@ -803,8 +803,8 @@ export function headshots(ctx) {
   <div class="wrap">
     ${crumbs(trail).replace('class="crumbs"', 'class="crumbs" style="color:#cfc7bb"')}
     <span class="eyebrow">Corporate &amp; LinkedIn headshots · Studio or on-site</span>
-    <h1>Headshot Photographer in Bangalore</h1>
-    <p class="lede">Rule the game with a great professional portrait headshot. Clean, confident portraits for LinkedIn, founders and teams, at our Bangalore studio or at your office.</p>
+    <h1>${ctx.hero('headshots').h1}</h1>
+    <p class="lede">${ctx.hero('headshots').lede}</p>
     <ul class="badges"><li>Delivery in ${HS_PKG.delivery}</li><li>No watermarks</li><li>Poses assisted</li><li>Comfort prioritised</li><li>Wardrobe guidance</li><li>Expression coaching</li></ul>
     <div class="actions">
       ${bookBtn('headshots', 'btn-light', 'Book a headshot session')}
@@ -885,7 +885,7 @@ export function headshots(ctx) {
 <section class="section-tight"><div class="wrap"><a class="teaser" href="/Corporate-photoshoot">${img(ctx.image('GX9tjxT') ?? ctx.imagesOf('/Innosolv-Headshots')[0], { sizes: '(max-width: 760px) 100vw, 40vw' })}<span><span class="eyebrow">Corporate</span><strong>Photographing a whole team?</strong>We bring a portable studio to your office, with matching lighting and backgrounds for everyone. See corporate photography →</span></a></div></section>
 <section class="section" id="faq"><div class="wrap narrow">
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Frequently asked questions</h2></div>
-  ${faqHtml(faqs)}
+  ${faqHtml(ctx.faqs('headshots', faqs))}
 </div></section>
 ${igStrip(['headshot.photographer'])}
 ${ctaBand({ heading: 'Ready for a headshot that works for you?', text: `Studio sessions in Bangalore from ${HS_PKG.priceText}, or a portable studio at your office for the whole team.`, topic: 'professional headshots', book: 'headshots' })}`;
@@ -908,7 +908,7 @@ ${ctaBand({ heading: 'Ready for a headshot that works for you?', text: `Studio s
         offers: { '@type': 'Offer', name: HS_PKG.name, description: `${HS_PKG.durationAdj} studio session at ${HS_PKG.location}: every photo supplied, ${HS_PKG.deliverables}, ${HS_PKG.outfits}, delivered in ${HS_PKG.delivery}.`, price: String(HS_PKG.price), priceCurrency: 'INR', url: abs(P) },
         ...reserveAction('headshots'),
       },
-      faqLd(faqs),
+      faqLd(ctx.faqs('headshots', faqs)),
     ],
   };
 }
@@ -917,18 +917,10 @@ ${ctaBand({ heading: 'Ready for a headshot that works for you?', text: `Studio s
 // Follow cards for each Instagram account, plus a slow strip of the newest
 // posts moving left. Only real Instagram posts are shown: the strip stays
 // hidden until /api/instagram returns posts (see functions/api/instagram.js).
-const IG = [
-  ['headshot.photographer', 'Headshots', 'Professional & LinkedIn headshots'],
-  ['fitness.portraits', 'Fitness', 'Gym, physique & fitness portraits'],
-  ['nevervoidphotography', 'Studio', 'Families, maternity & celebrations'],
-  ['nevervoidstore', 'Store', 'Mugs, cases & gifts from our shop'],
-];
+// Accounts are edited in the website editor (content/business.json).
+const IG = BUSINESS.instagram.map((a) => [a.handle.replace(/^@/, ''), a.label, a.text]);
 const igUrl = (h) => `https://www.instagram.com/${h}/`;
-const IG_COPY = {
-  'headshot.photographer': ['See our latest headshots', 'New headshots and team shoots go up on @headshot.photographer first.'],
-  'fitness.portraits': ['See our latest fitness shoots', 'New studio and gym shoots go up on @fitness.portraits first.'],
-  nevervoidphotography: ['See our latest sessions', 'New family, maternity, wedding and celebration shoots go up on @nevervoidphotography first.'],
-};
+const IG_COPY = Object.fromEntries(BUSINESS.instagram.filter((a) => a.heading).map((a) => [a.handle.replace(/^@/, ''), [a.heading, a.blurb ?? '']]));
 // Which accounts to show on a page: all four on the homepage, the matching
 // one(s) on each service page.
 export function igAccountsFor(groupKey) {
@@ -1000,8 +992,8 @@ export function fitness(ctx) {
   <div class="wrap">
     ${crumbs(trail).replace('class="crumbs"', 'class="crumbs" style="color:#cfc7bb"')}
     <span class="eyebrow">Gym · Fitness · Bodybuilding · Transformation</span>
-    <h1>Gym &amp; Fitness Photoshoot in Bangalore</h1>
-    <p class="lede">Studio and on-site gym photoshoots that showcase your dedication. Whether you're a fitness coach, bodybuilder, or simply proud of your transformation, we help you capture it professionally.</p>
+    <h1>${ctx.hero('fitness').h1}</h1>
+    <p class="lede">${ctx.hero('fitness').lede}</p>
     <ul class="badges"><li>Studio session ${FIT_PKG.priceText}</li><li>At your gym: quote on WhatsApp</li><li>Posing guidance</li><li>Hero &amp; motion shots</li></ul>
     <div class="actions">
       ${bookBtn('fitness', 'btn-light', 'Book a studio session')}
@@ -1130,7 +1122,7 @@ export function fitness(ctx) {
 
 <section class="section alt" id="faq"><div class="wrap narrow">
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Fitness photoshoot questions</h2></div>
-  ${faqHtml(faqs)}
+  ${faqHtml(ctx.faqs('fitness', faqs))}
 </div></section>
 ${igStrip(['fitness.portraits'])}
 ${ctaBand({ heading: 'Show the work you put in.', text: 'Studio in Banaswadi or at your gym anywhere in Bangalore. Tell us your goal and preferred dates.', topic: 'fitness photography', number: n, book: 'fitness' })}`;
@@ -1156,7 +1148,7 @@ ${ctaBand({ heading: 'Show the work you put in.', text: 'Studio in Banaswadi or 
         provider: { '@id': `${SITE.origin}/#business` },
         areaServed: { '@type': 'City', name: SITE.locality },
       },
-      faqLd(faqs),
+      faqLd(ctx.faqs('fitness', faqs)),
     ],
   };
 }
@@ -1258,8 +1250,8 @@ export function christmas(ctx) {
   <div class="wrap">
     ${crumbs(trail).replace('class="crumbs"', 'class="crumbs" style="color:#d9cfc0"')}
     <span class="eyebrow">Christmas · Family · Kids · Couples</span>
-    <h1>Christmas Photoshoot in Bangalore</h1>
-    <p class="lede">Festive portraits of you and your family in our Banaswadi studio. We have the Christmas backdrop, the Santa hats and the lights. All you have to do is come in full red, green or white.</p>
+    <h1>${ctx.hero('christmas').h1}</h1>
+    <p class="lede">${ctx.hero('christmas').lede}</p>
     <ul class="badges"><li>${XM_PKG.priceText} · ${XM_PKG.duration}</li><li>${XM_PKG.edited} edited photos + album</li><li>Santa red hats &amp; lights</li><li>Until ${XM_PKG.lastDate}</li></ul>
     <div class="actions">
       <a class="btn btn-xmas" href="${waLink(topic)}" rel="noopener">${waIcon} Book on WhatsApp</a>
@@ -1358,7 +1350,7 @@ export function christmas(ctx) {
 ${storeSection()}
 <section class="section" id="faq"><div class="wrap narrow">
   <div class="section-head"><span class="eyebrow">FAQs</span><h2>Christmas photoshoot questions</h2></div>
-  ${faqHtml(faqs)}
+  ${faqHtml(ctx.faqs('christmas', faqs))}
 </div></section>
 ${igStrip(['nevervoidphotography', 'nevervoidstore'])}
 ${ctaBand({ heading: 'Make this Christmas one to remember.', text: `${XM_PKG.priceText} for a ${XM_PKG.durationAdj} session, ${XM_PKG.edited} edited photos and an album. Sessions until ${XM_PKG.lastDate}: pick your date.`, topic })}
@@ -1375,7 +1367,7 @@ ${ctaBand({ heading: 'Make this Christmas one to remember.', text: `${XM_PKG.pri
       breadcrumbLd(trail),
       { '@type': 'Service', '@id': abs(P) + '#service', name: 'Christmas photoshoot in Bangalore', serviceType: 'Christmas family photography', description: 'Festive studio portraits for families and kids, with a Christmas backdrop, Santa hats and lights.', offers: { '@type': 'Offer', name: XM_PKG.name, price: String(XM_PKG.price), priceCurrency: 'INR', priceValidUntil: XM_PKG.lastDateIso, url: abs(P), description: XM_PKG.includes.slice(0, 4).join(', '), addOn: { '@type': 'Offer', name: XM_ADD.name, price: String(XM_ADD.price), priceCurrency: 'INR', priceValidUntil: XM_PKG.lastDateIso, description: XM_ADD.text } }, provider: { '@id': `${SITE.origin}/#business` }, areaServed: { '@type': 'City', name: SITE.locality } },
       { '@type': 'ImageGallery', name: 'Christmas photoshoots in Bangalore', url: abs(P), image: galLd.map((x) => ({ '@type': 'ImageObject', ...x, creator: { '@id': `${SITE.origin}/#business` } })) },
-      faqLd(faqs),
+      faqLd(ctx.faqs('christmas', faqs)),
     ],
   };
 }

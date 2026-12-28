@@ -1,11 +1,14 @@
 ---
-title: Actor Headshots in Bangalore: What Casting Directors Look For
+title: "Actor Headshots in Bangalore: What Casting Directors Look For"
 description: How actor headshots differ from corporate headshots, the looks to shoot, framing, retouching and what to bring, for actors and performers in Bangalore.
 date: 2026-11-04
 author: Antony Pratap
 category: Headshots
 image: Portrait-photographer-bangalore
-related: /Headshot-photographer-bangalore, /Portrait-photographer-bangalore, /Modelling-portfolio-photography
+related:
+  - /Headshot-photographer-bangalore
+  - /Portrait-photographer-bangalore
+  - /Modelling-portfolio-photography
 ---
 
 An actor's headshot has a different job from a corporate one. A corporate headshot says "trust me". An actor's headshot says "this is exactly who will walk into your audition room", and it needs to make a casting director want to call you in. Here is what to focus on.

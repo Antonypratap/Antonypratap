@@ -1,0 +1,331 @@
+# Website editor (Pages CMS: https://app.pagescms.org).
+# Each save is a commit to the branch you are on; Cloudflare then rebuilds
+# www.nevervoid.com in 3-5 minutes. See nevervoid-site/HOW-TO-UPDATE.md.
+media:
+  - name: photos
+    label: Photo uploads
+    input: nevervoid-site/new-photos/uploads
+    output: /new-photos/uploads
+    extensions: [jpg, jpeg, png, webp, heic, heif]
+    rename: safe
+    maxsize: 25MB
+
+content:
+  - name: photos
+    label: Gallery photos
+    icon: Image01
+    type: file
+    path: nevervoid-site/content/photos.json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{service}: {caption}"
+    operations:
+      delete: false
+    fields:
+      - name: service
+        label: Show on
+        type: select
+        required: true
+        options:
+          values:
+            - { value: headshots, label: "Headshot photographer page" }
+            - { value: linkedin-headshots, label: "LinkedIn headshots page" }
+            - { value: personal-branding, label: "Personal branding page" }
+            - { value: corporate, label: "Corporate photoshoot page" }
+            - { value: corporate-events, label: "Corporate events page" }
+            - { value: fitness-studio, label: "Fitness page: Studio tab" }
+            - { value: fitness-gym, label: "Fitness page: Gym tab" }
+            - { value: female-fitness, label: "Female fitness page" }
+            - { value: dance, label: "Dance photography page" }
+            - { value: maternity, label: "Maternity page" }
+            - { value: newborn, label: "Newborn page" }
+            - { value: family, label: "Family portraits page" }
+            - { value: baby-shower, label: "Baby shower page" }
+            - { value: birthday, label: "Birthday photoshoot page" }
+            - { value: weddings, label: "Candid wedding page" }
+            - { value: couples, label: "Couples & pre-wedding page" }
+            - { value: christmas, label: "Christmas gallery page" }
+            - { value: food, label: "Food photography page" }
+      - name: image
+        label: Photo
+        type: image
+        required: true
+        description: "JPG straight from your camera or phone is fine. The newest photo in the list shows first."
+        options:
+          media: photos
+      - name: caption
+        label: Description
+        type: string
+        required: true
+        description: "A few words about the photo, for Google: e.g. **Startup founder in a navy blazer, LinkedIn headshot in our Bangalore studio**. No client names without their OK."
+
+  - name: intros
+    label: Page headlines
+    icon: TextFont
+    type: file
+    path: nevervoid-site/content/page-intros.json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{label}"
+    operations: false
+    fields:
+      - { name: page, type: string, hidden: true }
+      - { name: label, label: Page, type: string, readonly: true }
+      - name: headline
+        label: Headline (H1)
+        type: string
+        required: true
+        description: "The big title. Keep the service and **Bangalore** in it: Google reads this first."
+      - name: intro
+        label: Intro under the headline
+        type: rich-text
+        options: { format: html }
+
+  - name: faqs
+    label: FAQs (main pages)
+    icon: HelpCircle
+    type: file
+    path: nevervoid-site/content/faqs.json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{label}"
+    operations: false
+    fields:
+      - { name: page, type: string, hidden: true }
+      - { name: label, label: Page, type: string, readonly: true }
+      - name: faqs
+        label: Questions
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{index}. {q}"
+        fields:
+          - { name: q, label: Question, type: string, required: true }
+          - name: a
+            label: Answer
+            type: rich-text
+            required: true
+            options: { format: html }
+            description: "Type {{headshot.priceText}}, {{fitness.priceText}} or {{christmas.priceText}} to show the current price."
+
+  - name: pagecopy
+    label: Gallery page text
+    icon: File01
+    type: file
+    path: nevervoid-site/content/page-copy.json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{path}"
+    operations: false
+    fields:
+      - { name: path, label: Page address, type: string, readonly: true }
+      - name: lede
+        label: Intro
+        type: rich-text
+        options: { format: html }
+      - name: sections
+        label: Sections
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{h}"
+        fields:
+          - { name: h, label: Heading, type: string, required: true }
+          - name: p
+            label: Paragraphs
+            type: rich-text
+            list: true
+            options: { format: html }
+          - name: list
+            label: Bullet points
+            type: rich-text
+            list: true
+            options: { format: html }
+      - name: faqs
+        label: Questions
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{q}"
+        fields:
+          - { name: q, label: Question, type: string, required: true }
+          - name: a
+            label: Answer
+            type: rich-text
+            required: true
+            options: { format: html }
+
+  - name: packages
+    label: Prices & packages
+    icon: Tag01
+    type: file
+    path: nevervoid-site/content/packages.json
+    operations: false
+    fields:
+      - name: pricesUpdated
+        label: Prices last checked
+        type: date
+        required: true
+        description: "Shown next to prices. Change it whenever you change a price."
+      - name: headshot
+        label: Headshot studio session
+        type: object
+        fields:
+          - { name: name, label: Package name, type: string }
+          - { name: price, label: "Price (₹, digits only)", type: number, required: true }
+          - { name: duration, label: Session length, type: string, description: "e.g. 15–20 minutes" }
+          - { name: durationAdj, label: "Session length, before a noun", type: string, description: "e.g. 15–20 minute (as in “a 15–20 minute session”)" }
+          - { name: retouched, label: Retouched photos, type: number }
+          - { name: officeBackground, label: Extra office-background edits, type: number }
+          - { name: totalDelivered, label: Total photos delivered, type: number }
+          - { name: outfits, label: Outfits, type: string }
+          - { name: delivery, label: Delivery time, type: string }
+          - { name: location, label: Location, type: string }
+          - { name: deliverables, label: What they get (sentence), type: text }
+          - { name: deliverablesShort, label: What they get (short), type: string }
+          - { name: bring, label: What to bring, type: string, list: true }
+          - { name: includes, label: "What's included (list on the pricing card)", type: string, list: true }
+      - name: fitness
+        label: Fitness studio session
+        type: object
+        fields:
+          - { name: name, label: Package name, type: string }
+          - { name: price, label: "Price (₹, digits only)", type: number, required: true }
+          - { name: duration, label: Session length, type: string }
+          - { name: durationAdj, label: "Session length, before a noun", type: string }
+          - { name: edited, label: Edited photos, type: number }
+          - { name: outfits, label: Outfits, type: string }
+          - { name: location, label: Location, type: string }
+          - { name: posing, label: Posing help (sentence), type: text }
+          - { name: bring, label: What to bring, type: string, list: true }
+          - { name: includes, label: "What's included", type: string, list: true }
+      - name: corporate
+        label: Corporate photography (always quoted)
+        type: object
+        fields:
+          - { name: name, label: Name, type: string }
+          - { name: priceText, label: Price text, type: string }
+          - { name: quoteNeeds, label: What we need to quote, type: string, list: true }
+      - name: christmas
+        label: Christmas photoshoot
+        type: object
+        fields:
+          - { name: name, label: Package name, type: string }
+          - { name: price, label: "Price (₹, digits only)", type: number, required: true }
+          - { name: duration, label: Session length, type: string }
+          - { name: durationAdj, label: "Session length, before a noun", type: string }
+          - { name: edited, label: Edited photos, type: number }
+          - { name: lastDate, label: Last day for sessions, type: string, description: "Day and month, e.g. 24 December" }
+          - { name: location, label: Location, type: string }
+          - { name: who, label: Who it's for, type: string }
+          - name: addon
+            label: Mug add-on
+            type: object
+            fields:
+              - { name: name, label: Name, type: string }
+              - { name: price, label: "Price (₹)", type: number }
+              - { name: was, label: "Was (₹, shown struck out)", type: number }
+              - { name: text, label: Description, type: string }
+          - { name: includes, label: "What's included", type: string, list: true }
+
+  - name: business
+    label: Business details
+    icon: Store01
+    type: file
+    path: nevervoid-site/content/business.json
+    operations: false
+    fields:
+      - { name: phone, label: "Phone & WhatsApp (digits with country code)", type: string, required: true, description: "e.g. 919880000990" }
+      - { name: phoneDisplay, label: Phone as shown, type: string, required: true }
+      - { name: email, label: Email, type: string, required: true }
+      - { name: studioName, label: Studio name (same as Google Business Profile), type: string }
+      - { name: streetAddress, label: Street address, type: text }
+      - { name: postalCode, label: PIN code, type: string }
+      - { name: googleBusiness, label: Google Business Profile link, type: string }
+      - name: social
+        label: Social links (footer)
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Name, type: string }
+          - { name: url, label: Link, type: string }
+      - { name: sameAs, label: "Profiles Google should link to you", type: string, list: true }
+      - name: booking
+        label: Online booking links
+        type: object
+        fields:
+          - { name: headshots, label: Headshot booking (Cal.com), type: string }
+          - { name: fitness, label: Fitness booking (Cal.com), type: string }
+      - name: instagram
+        label: Instagram accounts
+        type: object
+        list: true
+        fields:
+          - { name: handle, label: Handle (without @), type: string, required: true }
+          - { name: label, label: Short label, type: string }
+          - { name: text, label: What it posts, type: string }
+          - { name: heading, label: Heading on service pages, type: string }
+          - { name: blurb, label: Line on service pages, type: string }
+
+  - name: journal
+    label: Journal posts
+    icon: News01
+    type: collection
+    path: nevervoid-site/src/content/blog
+    filename: "{primary}.md"
+    create:
+      label: New post
+    view:
+      fields: [title, date, category]
+      primary: title
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: description, label: Summary for Google (about 150 characters), type: text, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: author, label: Author, type: string, default: Antony Pratap }
+      - name: category
+        label: Category
+        type: select
+        default: Headshots
+        options:
+          values: [Headshots, Corporate, Fitness, Family, Weddings]
+      - name: image
+        label: Picture from gallery
+        type: select
+        required: true
+        description: "The post uses the first photo of this gallery."
+        options:
+          values:
+            - Headshot-photographer-bangalore
+            - Headshot-linkedIn-photography
+            - Professional-studio-headshots
+            - Studio-corporate-portrait-photography
+            - Innosolv-Headshots
+            - Portrait-photographer-bangalore
+            - Professional-branding-portraits
+            - Corporate-photoshoot
+            - Fitness-Photography
+            - Female-fitness-photoshoot
+            - Maternity-Photography
+            - Newborn-Photography
+            - Family-photography-studio-bangalore
+            - Candid-wedding-photography
+            - Couple-photography
+            - Christmas-theme-photoshoots
+            - Food-photography
+      - { name: related, label: "Related pages (e.g. /Headshot-photographer-bangalore)", type: string, list: true }
+      - { name: draft, label: Draft (not published), type: boolean, default: false }
+      - name: body
+        label: Article
+        type: rich-text

@@ -1,11 +1,14 @@
 ---
-title: The LinkedIn Profile Photo Guide: Framing, Expression and Background
-description: What makes a LinkedIn profile photo work: crop, eye line, expression, background and when to update it. Practical advice from a Bangalore headshot studio.
+title: "The LinkedIn Profile Photo Guide: Framing, Expression and Background"
+description: "What makes a LinkedIn profile photo work: crop, eye line, expression, background and when to update it. Practical advice from a Bangalore headshot studio."
 date: 2026-11-02
 author: Antony Pratap
 category: Headshots
 image: Headshot-linkedIn-photography
-related: /Headshot-linkedIn-photography, /Headshot-photographer-bangalore, /Bangalore-headshots
+related:
+  - /Headshot-linkedIn-photography
+  - /Headshot-photographer-bangalore
+  - /Bangalore-headshots
 ---
 
 Recruiters, clients and colleagues decide whether to read your profile in a second or two, and your photo is a large part of that first impression. A LinkedIn photo has a different job from a portrait on a wall. It has to work as a tiny circle on a phone screen.

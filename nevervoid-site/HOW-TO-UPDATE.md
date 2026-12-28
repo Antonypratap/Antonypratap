@@ -1,57 +1,44 @@
 # Updating nevervoid.com yourself
 
-Everything is done on **github.com** in your browser. Each time you click
-**Commit changes**, Cloudflare rebuilds the site and it is live in 3–5 minutes.
-If a change breaks the build, the old site simply stays up: check
-Cloudflare → Workers & Pages → nevervoid → Deployments for the error.
+Use the website editor, **Pages CMS**, in your browser or on your phone.
+Every **Save** goes live on www.nevervoid.com in 3–5 minutes.
 
-Always commit to the branch the site is published from
-(`claude/hopeful-allen-89xrx3`), shown at the top left of the file list.
+## First time (about 5 minutes)
 
-## 1. Add new photos
+1. Go to **https://app.pagescms.org** and click **Sign in with GitHub**.
+2. Allow the Pages CMS GitHub app on the `antonypratap` repository when asked.
+3. Open the repository. At the top, choose the branch
+   **claude/hopeful-allen-89xrx3**: that's the one the live site is built from.
+4. Bookmark the page. Next time, open the bookmark and you're in.
 
-See [`new-photos/README.md`](new-photos/README.md). In short: open
-`nevervoid-site/new-photos/<service>/`, click **Add file → Upload files**,
-drop in your photos, commit. Name files with a few words about the photo
-(`linkedin-headshot-startup-founder.jpg`), or describe them in a
-`captions.txt` in that folder. They appear first in that service's gallery.
+## What you can edit (left-hand menu)
 
-## 2. Change prices or what a package includes
+| Menu | What it changes |
+|---|---|
+| **Gallery photos** | Add a photo: **Add item** → choose the page → upload the photo → write a short description → **Save**. The newest photo shows first in that gallery. |
+| **Page headlines** | The big title and intro text at the top of the homepage and the main service pages. |
+| **FAQs (main pages)** | Questions and answers on the homepage, headshot, corporate, branding, fitness, female fitness and Christmas pages. |
+| **Gallery page text** | Intros, sections and questions on the smaller gallery pages (studio headshots, LinkedIn, events, dance, food…). |
+| **Prices & packages** | Prices and what each package includes. Every page, FAQ and Google listing that shows a price updates together. Change **Prices last checked** when you change a price. |
+| **Business details** | Phone/WhatsApp, email, address, booking links, social links and Instagram accounts. |
+| **Journal posts** | Write or edit articles. Tick **Draft** to save without publishing. |
 
-Open `nevervoid-site/src/packages.js`, click the pencil (Edit), change the
-numbers or text between the quotes, and commit. Change both `price` (digits
-only) and `priceText` (as shown, e.g. `'₹6,499'`), and update
-`PRICES_UPDATED` at the top to the current month. Every page, FAQ and
-Google listing that shows the price updates together.
+## Good to know
 
-## 3. Write a Journal post
+- **Prices in text:** type `{{headshot.priceText}}`, `{{fitness.priceText}}` or
+  `{{christmas.priceText}}` in any text and the current price appears there.
+  Then you never have to hunt down old prices.
+- **Photo descriptions** are what Google reads. Describe the photo in a few
+  words (who, what, where), and skip client names unless they agreed.
+- **Headlines:** keep the service and "Bangalore" in them.
+- **If something looks wrong** after saving, the editor's history lets you
+  undo it, or ask Claude. If a save ever breaks the build, the current site
+  simply stays up (Cloudflare → Workers & Pages → nevervoid → Deployments
+  shows why).
+- **Still for Claude:** new pages, layout and design changes.
 
-In `nevervoid-site/src/content/blog/`, click **Add file → Create new file**,
-name it like `what-to-wear-for-a-family-photoshoot.md`, and start with:
+## Without the editor (on github.com)
 
-```
----
-title: What to Wear for a Family Photoshoot in Bangalore
-description: One or two sentences for Google (about 150 characters).
-date: 2027-01-15
-author: Antony Pratap
-category: Headshots
-image: Family-photography-studio-bangalore
-related: /Family-photography-studio-bangalore, /contact
----
-
-Your article text here. Leave a blank line between paragraphs.
-
-## A heading
-
-More text. **Bold**, *italic* and [links](/Maternity-Photography) work.
-```
-
-`category` is `Headshots` or `Fitness` (or another word for a new topic);
-`image` is the gallery whose first photo is used as the post's picture.
-
-## Tips
-
-- Keep the same tone: plain, helpful, about Bangalore clients.
-- Don't add prices anywhere except `packages.js`.
-- Ask Claude for bigger changes (new pages, layout, design).
+You can also drop photos into `nevervoid-site/new-photos/<service>/` on
+github.com (see [`new-photos/README.md`](new-photos/README.md)), or edit the
+files in `nevervoid-site/content/` directly.

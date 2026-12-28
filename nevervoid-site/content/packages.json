@@ -1,0 +1,90 @@
+{
+  "pricesUpdated": "2026-12-01",
+  "headshot": {
+    "name": "Headshot Studio",
+    "price": 5899,
+    "duration": "15–20 minutes",
+    "durationAdj": "15–20 minute",
+    "retouched": 5,
+    "officeBackground": 2,
+    "totalDelivered": 7,
+    "outfits": "up to 2 outfit changes",
+    "delivery": "2–3 days",
+    "location": "Nevervoid Studio, Bengaluru",
+    "deliverables": "5 professionally retouched photos, plus 2 additional photos with digitally edited office backgrounds (7 images in total)",
+    "deliverablesShort": "5 retouched photos + 2 additional office-background edits",
+    "bring": [
+      "2 outfits",
+      "a grooming kit",
+      "tissues"
+    ],
+    "includes": [
+      "Every photo from the session is supplied",
+      "5 professionally retouched photos of your choice",
+      "Plus 2 additional photos with digitally edited office backgrounds (7 professionally delivered images in total)",
+      "15–20 minute session",
+      "Up to 2 outfit changes, with a space to change at the studio",
+      "Delivery in 2–3 days"
+    ]
+  },
+  "fitness": {
+    "name": "Fitness Photography Studio",
+    "price": 9899,
+    "duration": "1 hour",
+    "durationAdj": "1-hour",
+    "edited": 30,
+    "outfits": "4–5 outfit changes",
+    "location": "Nevervoid Studio, Bengaluru",
+    "posing": "posing guidance based on your references, your coach or a friend you bring along",
+    "bring": [
+      "outfits",
+      "gym gear or equipment to pose with",
+      "water spray",
+      "body oil",
+      "tissues and snacks"
+    ],
+    "includes": [
+      "1-hour session",
+      "Every photo from the session is supplied",
+      "You choose your best 30 photos for professional editing",
+      "4–5 outfit changes",
+      "Posing guidance based on your references, your coach or a friend you bring along",
+      "Studio lighting setup, with an assistant available"
+    ]
+  },
+  "corporate": {
+    "name": "Corporate photography",
+    "priceText": "Custom quote",
+    "quoteNeeds": [
+      "the location",
+      "the date and time",
+      "how many people",
+      "how many looks or outfits",
+      "how many days"
+    ]
+  },
+  "christmas": {
+    "name": "Christmas Photoshoot",
+    "price": 6899,
+    "duration": "30 minutes",
+    "durationAdj": "30-minute",
+    "edited": 20,
+    "lastDate": "24 December",
+    "location": "Nevervoid Studio, Bengaluru",
+    "who": "Kids, siblings, couples and families",
+    "addon": {
+      "name": "Family photo mug",
+      "price": 559,
+      "text": "A photo from your Christmas shoot, printed on a mug",
+      "was": 699
+    },
+    "includes": [
+      "30-minute session",
+      "20 edited photos",
+      "All photos from your shoot",
+      "An album from your shoot",
+      "Christmas backdrop, Santa red hats and lights",
+      "Kids, siblings, couples and families"
+    ]
+  }
+}

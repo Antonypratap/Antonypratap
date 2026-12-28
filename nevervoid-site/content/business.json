@@ -1,0 +1,66 @@
+{
+  "phone": "919880000990",
+  "phoneDisplay": "+91 98800 00990",
+  "email": "contact@nevervoid.com",
+  "studioName": "Nevervoid photography creative studio",
+  "streetAddress": "No 54, ground floor, 10th A Main, 100 Feet Rd, HRBR Layout 1st Block, Balaji Layout, Subbaiahnapalya, Banaswadi",
+  "postalCode": "560043",
+  "googleBusiness": "https://g.page/nevervoidphotography",
+  "social": [
+    {
+      "name": "Instagram",
+      "url": "https://www.instagram.com/nevervoidphotography"
+    },
+    {
+      "name": "Instagram (headshots)",
+      "url": "https://www.instagram.com/headshot.photographer"
+    },
+    {
+      "name": "Facebook",
+      "url": "https://www.facebook.com/nevervoidphotography"
+    },
+    {
+      "name": "X",
+      "url": "https://x.com/nevervoid"
+    }
+  ],
+  "sameAs": [
+    "https://g.page/nevervoidphotography",
+    "https://www.instagram.com/nevervoidphotography",
+    "https://www.instagram.com/headshot.photographer",
+    "https://www.facebook.com/nevervoidphotography",
+    "https://x.com/nevervoid"
+  ],
+  "booking": {
+    "headshots": "https://cal.com/antony-pratap/headshot-photography",
+    "fitness": "https://cal.com/antony-pratap/fitness-photography-bangalore"
+  },
+  "instagram": [
+    {
+      "handle": "headshot.photographer",
+      "label": "Headshots",
+      "text": "Professional & LinkedIn headshots",
+      "heading": "See our latest headshots",
+      "blurb": "New headshots and team shoots go up on @headshot.photographer first."
+    },
+    {
+      "handle": "fitness.portraits",
+      "label": "Fitness",
+      "text": "Gym, physique & fitness portraits",
+      "heading": "See our latest fitness shoots",
+      "blurb": "New studio and gym shoots go up on @fitness.portraits first."
+    },
+    {
+      "handle": "nevervoidphotography",
+      "label": "Studio",
+      "text": "Families, maternity & celebrations",
+      "heading": "See our latest sessions",
+      "blurb": "New family, maternity, wedding and celebration shoots go up on @nevervoidphotography first."
+    },
+    {
+      "handle": "nevervoidstore",
+      "label": "Store",
+      "text": "Mugs, cases & gifts from our shop"
+    }
+  ]
+}

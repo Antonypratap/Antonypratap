@@ -29,7 +29,8 @@ NODE_USE_ENV_PROXY=1 node scripts/extract.mjs rendered.json                     
 |---|---|
 | `data/pages.json` | Every live page: title, description, copy blocks (with links), image IDs, image-page URLs |
 | `data/images.json` | Every image: SmugMug URL parts, alt text, galleries it appears in |
-| `src/config.js` | Business facts: phone/WhatsApp, email, founder, studio address |
+| `content/*.json` | Text edited in the website editor (Pages CMS, `/.pages.yml`): business details, prices, headlines, FAQs, gallery page text, new photos. See HOW-TO-UPDATE.md |
+| `src/config.js` | Fixed business facts (name, founder, origin); reads `content/business.json` |
 | `src/content-fixes.js` | Owner-approved corrections applied on top of the SmugMug copy (phone, delivery times, years, Covid removal) |
 | `src/site-map.js` | Service groups (navigation and internal links), Journal archive, legacy and keyword redirects |
 | `src/templates/featured.js` | Home, headshot, corporate and fitness pages (Why / What / How). Highlighted services: Headshots, Corporate, Fitness |

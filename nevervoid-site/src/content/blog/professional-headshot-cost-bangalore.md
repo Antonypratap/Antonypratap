@@ -5,7 +5,10 @@ date: 2026-11-04
 author: Antony Pratap
 category: Headshots
 image: Professional-studio-headshots
-related: /Headshot-photographer-bangalore, /Professional-studio-headshots, /Corporate-photoshoot
+related:
+  - /Headshot-photographer-bangalore
+  - /Professional-studio-headshots
+  - /Corporate-photoshoot
 ---
 
 "How much is a headshot?" is the first question most people ask, and the honest answer is: it depends on what you need the photo to do. This guide explains what changes the price of a professional headshot in Bangalore, and exactly what is included in ours, so you can compare like with like.

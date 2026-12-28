@@ -1,6 +1,7 @@
 # Adding new photos to the website
 
-Put photos in the folder for the service, and the website adds them by itself
+The easiest way is the website editor (see ../HOW-TO-UPDATE.md). Or put photos
+in the folder for the service, and the website adds them by itself
 (newest first) a few minutes later.
 
 ## How to add photos (on github.com, no software needed)

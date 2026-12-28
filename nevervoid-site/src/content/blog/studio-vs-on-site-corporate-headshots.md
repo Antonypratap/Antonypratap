@@ -1,11 +1,14 @@
 ---
-title: Studio vs On-Site Corporate Headshots: Which Is Right for Your Team?
+title: "Studio vs On-Site Corporate Headshots: Which Is Right for Your Team?"
 description: Comparing studio and on-location corporate headshots for Bangalore teams, covering consistency, logistics, backgrounds and cost, so you can choose the right setup.
 date: 2026-11-02
 author: Antony Pratap
 category: Corporate
 image: Studio-corporate-portrait-photography
-related: /Headshot-photographer-bangalore, /Studio-corporate-portrait-photography, /Corporate-event-photoshoot
+related:
+  - /Headshot-photographer-bangalore
+  - /Studio-corporate-portrait-photography
+  - /Corporate-event-photoshoot
 ---
 
 When a company refreshes its website, launches a team page or onboards a leadership group, headshots usually come up. The first decision is where to shoot. Both options work well. They solve different problems.

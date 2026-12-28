@@ -1,0 +1,224 @@
+[
+  {
+    "page": "home",
+    "label": "Homepage",
+    "faqs": [
+      {
+        "q": "What is Nevervoid Photography?",
+        "a": "Nevervoid Photography is a Bangalore-based photography studio specialising in professional headshots, corporate team photography and fitness photography. It was founded in 2008 by Antony Pratap, who has 18+ years of photography experience."
+      },
+      {
+        "q": "Where is Nevervoid located?",
+        "a": "The studio is in Banaswadi, Bangalore (No 54, ground floor, 10th A Main, 100 Feet Rd, HRBR Layout 1st Block, Balaji Layout, Subbaiahnapalya, Banaswadi, Bengaluru 560043). We also photograph on location at offices and gyms across Bangalore."
+      },
+      {
+        "q": "Does Nevervoid offer LinkedIn headshots in Bangalore?",
+        "a": "Yes. Professional headshots for LinkedIn, founders, executives and personal branding, with studio sessions from {{headshot.priceText}}. See <a href=\"/Headshot-photographer-bangalore\">headshot photography in Bangalore</a>."
+      },
+      {
+        "q": "Does Nevervoid photograph corporate teams at offices?",
+        "a": "Yes. We bring a portable studio setup to your office for team and employee headshots and leadership portraits, so the whole team matches. See <a href=\"/Corporate-photoshoot\">corporate photography</a>."
+      },
+      {
+        "q": "Does Nevervoid offer fitness photography?",
+        "a": "Yes. Fitness photography for personal trainers, athletes and bodybuilders, including physique shoots and fitness portfolios, with a studio package at {{fitness.priceText}}. See <a href=\"/Fitness-Photography\">fitness photography</a>."
+      },
+      {
+        "q": "How do I enquire or book?",
+        "a": "Book a headshot or fitness session online, or message us on <a href=\"https://wa.me/919880000990?text=Hi%2C%20I%E2%80%99m%20interested%20in%20a%20photoshoot%20in%20Bangalore\" rel=\"noopener\">WhatsApp</a> or call +91 98800 00990. All options are on the <a href=\"/contact\">contact page</a>."
+      }
+    ]
+  },
+  {
+    "page": "branding",
+    "label": "Personal branding",
+    "faqs": [
+      {
+        "q": "What is personal branding photography?",
+        "a": "<p>Personal branding photography is a planned set of portraits that tells people who you are, what you do and why they should work with you. Unlike a single profile photo, it gives you a consistent library of images for LinkedIn, your website, social media, speaker profiles, publications and marketing.</p>"
+      },
+      {
+        "q": "How is it different from a headshot?",
+        "a": "<p>A <a href=\"/Headshot-photographer-bangalore\">professional headshot</a> is one clean, head-and-shoulders image for your profile. A personal branding shoot goes further: more looks, poses and settings, and images designed around your message, so you have the right photo for every place your brand appears.</p>"
+      },
+      {
+        "q": "Who is personal branding photography for?",
+        "a": "<p>Founders, entrepreneurs, executives, consultants, coaches, speakers, authors and other professionals in Bangalore who are the face of their work and want to be seen consistently online and in print.</p>"
+      },
+      {
+        "q": "Where does the shoot take place?",
+        "a": "<p>At our studio in Banaswadi, Bangalore, or on location: your office, workspace or a setting that suits your story. We plan this together before the shoot.</p>"
+      },
+      {
+        "q": "What should I wear?",
+        "a": "<p>Outfits that match how your audience knows you, usually two or three looks from formal to smart casual, in solid colours. We give wardrobe guidance before the shoot; see also <a href=\"/blog/what-to-wear-for-a-professional-headshot\">what to wear for a professional photoshoot</a>.</p>"
+      },
+      {
+        "q": "How much does a personal branding shoot cost?",
+        "a": "<p>Each shoot is planned around your brief: the number of looks, locations and visual assets you need. Message us on WhatsApp with what the images are for and we will send a quote.</p>"
+      }
+    ]
+  },
+  {
+    "page": "fitness",
+    "label": "Gym & fitness photoshoot",
+    "faqs": [
+      {
+        "q": "How much does a fitness photoshoot cost?",
+        "a": "<p>Studio: the Fitness Photography Studio package is {{fitness.priceText}} for a 1-hour session at Nevervoid Studio, Bengaluru. Every photo from the session is supplied, and you choose your best 30 for professional editing, with 4–5 outfit changes. <a href=\"#package\">See what is included</a>. At your gym: every gym shoot is quoted on WhatsApp; send your gym location, preferred date and time and we will reply with a quote. <a href=\"#gym\">Gym shoots</a>.</p>"
+      },
+      {
+        "q": "Where do fitness photoshoots happen?",
+        "a": "<p>In our studio in Banaswadi, or at your gym anywhere in Bangalore. The studio gives high-contrast, controlled lighting. Your gym adds equipment and context your clients recognise.</p>"
+      },
+      {
+        "q": "When should I book a fitness photoshoot?",
+        "a": "<p>If you have just come out of a fitness competition and wish to record your body condition and muscle shape, book before your body gets back to the usual normal. Weight-loss champions should also get a photoshoot to celebrate their achievement.</p>"
+      },
+      {
+        "q": "What should I bring?",
+        "a": "<p>Plan your shoot near your peak condition and bring outfits, gym gear or equipment to pose with, water spray, body oil, and tissues and snacks, with outfits for 4–5 outfit changes. You get posing guidance based on your references, your coach or a friend you bring along. See our <a href=\"/blog/how-to-prepare-for-a-fitness-photoshoot\">fitness photoshoot preparation guide</a>.</p>"
+      },
+      {
+        "q": "How soon will I get my photos?",
+        "a": "<p>Edited photos are delivered within 4–5 days.</p>"
+      }
+    ]
+  },
+  {
+    "page": "corporate",
+    "label": "Corporate photoshoot",
+    "faqs": [
+      {
+        "q": "Can you photograph our team at our office?",
+        "a": "<p>Yes. We come to your office anywhere in Bangalore with a portable studio setup, with consistent lighting and background for the whole team, so everyone matches on your website and company profiles. People step out for a few minutes and go back to work.</p>"
+      },
+      {
+        "q": "How much does corporate headshot photography cost?",
+        "a": "<p>Corporate photography is always custom quoted. Tell us the location, the date and time, how many people, how many looks or outfits and how many days, and we will send you a quote.</p>"
+      },
+      {
+        "q": "Studio or on-site: which is better for our team?",
+        "a": "<p>Studio sessions give the most polished result and suit founders and leadership teams. On-site sessions suit larger teams and busy schedules. Read <a href=\"/blog/studio-vs-on-site-corporate-headshots\">studio vs on-site corporate headshots</a>.</p>"
+      },
+      {
+        "q": "Do you also photograph corporate events and offices?",
+        "a": "<p>Yes: see our <a href=\"/Corporate-event-photography-innosolv\">corporate event photography</a> and <a href=\"/Office-spaces\">office spaces</a> galleries.</p>"
+      }
+    ]
+  },
+  {
+    "page": "headshots",
+    "label": "Headshot photographer",
+    "faqs": [
+      {
+        "q": "I'm not confident or maybe I'm camera shy, though I would like some good photos of me.",
+        "a": "<p>We have years of experience working with people and their expressions, we are confident that we can guide you to bring out your best expression for the perfect headshot. You have to stay comfortable and have fun during the photoshoot.</p>"
+      },
+      {
+        "q": "What should I wear?",
+        "a": "<p>You can bring a variety of costumes comprising of two sets: business, casuals. Your costumes should reflect your personality. Please make sure they are pressed and have less or no crease. You can bring them along as well and wear them just before the session. Solid colours are preferable, try to avoid patterns or prints.</p>"
+      },
+      {
+        "q": "How long does it take to complete the session?",
+        "a": "<p>The studio session takes 15–20 minutes, with up to 2 outfit changes.</p>"
+      },
+      {
+        "q": "What about makeup and styling?",
+        "a": "<p>We do not provide these services at the moment. But please be advised that you need to be your best which is achieved with a good night's sleep, rest, and grooming.</p>"
+      },
+      {
+        "q": "When will I get my photos?",
+        "a": "<p>You will get your photos in 2–3 days via a link to download all the high-resolutions.</p>"
+      },
+      {
+        "q": "How can I book a headshot photography session?",
+        "a": "<p>Since you have made up your mind which is a good decision, you can head to the Menu right on top of our website, and tap <a href=\"http://nevervoid.acuityscheduling.com/\">Make a Booking</a>.</p>"
+      },
+      {
+        "q": "What is headshot photography?",
+        "a": "<p>Headshot photography is a type of portrait photography that typically focuses on the head and shoulders of a person.</p><p>The purpose of headshot photography is to capture a person's likeness and personality in a professional and flattering way.</p><p>Headshots are often used for corporate or business purposes, such as on a company website or in a press release, or for actors, models, dancers, and other performers in the entertainment industry.</p><p>They are also used for online dating profiles and social media profiles and LinkedIn profiles. Headshot photography is usually performed by professional photographers who specialize in this type of photography.</p>"
+      },
+      {
+        "q": "Who is a headshot photographer?",
+        "a": "<p>A headshot photographer is a professional photographer who specializes in capturing high-quality, close-up portraits of individuals, typically from the shoulders up. These photographs are often used for personal branding, LinkedIn profiles, actor headshots, or executive portraits. A skilled headshot photographer will create a flattering and natural-looking image that showcases the subject's personality, features, and professionalism. They will work with the subject to understand their style and preferences, and use expert lighting, posing, and editing techniques to produce a stylish and effective headshot.</p>"
+      },
+      {
+        "q": "Do you need a photographer for headshots?",
+        "a": "<p>If you want high-quality headshots for professional or commercial purposes, hiring a professional photographer with experience in headshot photography is generally recommended. They can provide guidance on poses, lighting, and composition to ensure that the headshots look polished and professional. Additionally, professional photographers have high-end cameras and equipment that can produce high-quality images with the proper lighting and settings. However, if you are just looking for casual headshots for personal use, you can take your own headshots with a good camera or smartphone or ask a friend to help you. It's essential to make sure that the lighting is good, the background is appropriate, and that the images are in focus and properly exposed.</p>"
+      },
+      {
+        "q": "What is the pricing or package for corporate Headshot photography?",
+        "a": "<p>Corporate and team headshots are always custom quoted. Tell us the location, the date and time, how many people, how many looks or outfits, and how many days, and we will send you a quote.</p><p>We also understand clients' requirements who want a corporate-style on-location photoshoot at their premises. This also will be a customised package.</p>"
+      }
+    ]
+  },
+  {
+    "page": "female-fitness",
+    "label": "Female fitness",
+    "faqs": [
+      {
+        "q": "Where do female fitness photoshoots take place?",
+        "a": "<p>In our studio in Banaswadi, Bangalore, or at your own gym anywhere in the city. The studio gives clean, controlled lighting; your gym adds the equipment and setting your clients and followers recognise.</p>"
+      },
+      {
+        "q": "When is the best time to book?",
+        "a": "<p>Plan the shoot near your peak condition, after a competition prep, a transformation or a training block, before your body settles back to normal. For brand and content shoots, choose a week when your training and sleep are consistent.</p>"
+      },
+      {
+        "q": "How much does a female fitness photoshoot cost?",
+        "a": "<p>Our Fitness Photography Studio package is {{fitness.priceText}} for a 1-hour session at Nevervoid Studio, Bengaluru: every photo from the session, your best 30 professionally edited, and 4–5 outfit changes. <a href=\"/Fitness-Photography#package\">See the full package</a>.</p>"
+      },
+      {
+        "q": "What should I wear?",
+        "a": "<p>Bring 4–5 outfits for your outfit changes: sports bras and crop tops, shorts or leggings, and one coordinated set if you have it. Avoid busy prints and large logos. See our <a href=\"/blog/how-to-prepare-for-a-fitness-photoshoot\">fitness photoshoot preparation guide</a>.</p>"
+      },
+      {
+        "q": "I have never done a photoshoot. Will I know how to pose?",
+        "a": "<p>You do not need any experience. You get posing guidance based on your references, your coach or a friend you bring along throughout the session, and you can see the photos as we shoot.</p>"
+      },
+      {
+        "q": "Do you provide hair and makeup?",
+        "a": "<p>We do not provide makeup and styling at the moment. If you would like it, book a makeup artist for the morning of your shoot.</p>"
+      },
+      {
+        "q": "How soon will I get my photos?",
+        "a": "<p>Edited photos are delivered within 4–5 days.</p>"
+      }
+    ]
+  },
+  {
+    "page": "christmas",
+    "label": "Christmas photoshoot",
+    "faqs": [
+      {
+        "q": "Where does the Christmas photoshoot take place?",
+        "a": "<p>At our studio, Nevervoid photography creative studio, in Banaswadi, Bangalore. The Christmas backdrop, tree and lights are all set up there, so you just walk in and start.</p>"
+      },
+      {
+        "q": "What should we wear?",
+        "a": "<p>Come in full red, full green or full white. Everyone can wear the same colour, or mix the three. Plain fabrics photograph best, so avoid big logos and busy prints.</p>"
+      },
+      {
+        "q": "Do we need to bring Santa hats or props?",
+        "a": "<p>No. We have Santa red hats for everyone and the full Christmas set. Bring a favourite toy or ornament if you would like it in the photos.</p>"
+      },
+      {
+        "q": "Who can be in the photos?",
+        "a": "<p>Kids, siblings, couples and families. We photograph individual portraits and group photos in the same session.</p>"
+      },
+      {
+        "q": "How much does a Christmas photoshoot cost?",
+        "a": "<p>{{christmas.priceText}} for a 30-minute session. You get 20 edited photos, all the photos from your shoot and an album from your shoot.</p>"
+      },
+      {
+        "q": "Can we get a photo from the shoot printed on a mug?",
+        "a": "<p>Yes. Add the family photo mug to your session for ₹559 (usually ₹699). We print a photo from your Christmas shoot on a mug.</p>"
+      },
+      {
+        "q": "Until when can we book?",
+        "a": "<p>Christmas sessions run until 24 December. Message us on <a href=\"https://wa.me/919880000990?text=Hi%2C%20I%E2%80%99m%20interested%20in%20a%20Christmas%20photoshoot%20in%20Bangalore\" rel=\"noopener\">WhatsApp</a> or call +91 98800 00990 to pick your date.</p>"
+      }
+    ]
+  }
+]

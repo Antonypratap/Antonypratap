@@ -1,0 +1,44 @@
+[
+  {
+    "page": "home",
+    "label": "Homepage",
+    "headline": "Headshot, corporate & fitness photographer in Bangalore",
+    "intro": "Nevervoid Photography is a Bangalore-based photography studio specialising in professional headshots, corporate team photography and fitness photography. In our Banaswadi studio or on location anywhere in the city."
+  },
+  {
+    "page": "corporate",
+    "label": "Corporate photoshoot",
+    "headline": "Corporate Photoshoot in Bangalore",
+    "intro": "Team headshots with a portable studio at your office, leadership portraits, corporate events and office spaces, photographed consistently and ready for your website, LinkedIn and company profiles."
+  },
+  {
+    "page": "branding",
+    "label": "Personal branding",
+    "headline": "Personal Branding Photography in Bangalore",
+    "intro": "Authentic portraits and visual assets for founders, entrepreneurs, executives, consultants and professionals, created for LinkedIn, websites, social media, speaking and publications."
+  },
+  {
+    "page": "female-fitness",
+    "label": "Female fitness",
+    "headline": "Photoshoots for Female Fitness Enthusiasts in Bangalore",
+    "intro": "Strong, confident photos of your training and your progress, shot in our Banaswadi studio or at your gym. For female fitness enthusiasts, athletes, coaches and trainers, and every woman proud of the work she has put in."
+  },
+  {
+    "page": "headshots",
+    "label": "Headshot photographer",
+    "headline": "Headshot Photographer in Bangalore",
+    "intro": "Rule the game with a great professional portrait headshot. Clean, confident portraits for LinkedIn, founders and teams, at our Bangalore studio or at your office."
+  },
+  {
+    "page": "fitness",
+    "label": "Gym & fitness photoshoot",
+    "headline": "Gym & Fitness Photoshoot in Bangalore",
+    "intro": "Studio and on-site gym photoshoots that showcase your dedication. Whether you're a fitness coach, bodybuilder, or simply proud of your transformation, we help you capture it professionally."
+  },
+  {
+    "page": "christmas",
+    "label": "Christmas photoshoot",
+    "headline": "Christmas Photoshoot in Bangalore",
+    "intro": "Festive portraits of you and your family in our Banaswadi studio. We have the Christmas backdrop, the Santa hats and the lights. All you have to do is come in full red, green or white."
+  }
+]
