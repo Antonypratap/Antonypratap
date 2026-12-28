@@ -7,7 +7,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import sharp from 'sharp';
 
 export const FOLDERS = {
   headshots: ['/Headshot-photographer-bangalore', 'Professional headshot'],
@@ -65,6 +64,10 @@ export async function addUploads({ root, pages, images, media }) {
   const byFolder = {};
   let count = 0;
   if (!fs.existsSync(base)) return { byFolder, count };
+  const any = Object.keys(FOLDERS).some((f) => fs.existsSync(path.join(base, f)) && fs.readdirSync(path.join(base, f)).some((x) => EXT.test(x)));
+  if (!any) return { byFolder, count };
+  // Loaded only when there are photos, so a normal build never depends on it.
+  const { default: sharp } = await import('sharp');
   for (const [folder, [gallery, label]] of Object.entries(FOLDERS)) {
     const dir = path.join(base, folder);
     if (!fs.existsSync(dir)) continue;
