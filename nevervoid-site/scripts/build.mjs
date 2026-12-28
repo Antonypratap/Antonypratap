@@ -27,6 +27,10 @@ const media = fs.existsSync(path.join(ROOT, 'data/media.json')) ? read('data/med
 for (const [id, m] of Object.entries(media)) if (images[id]) images[id].media = m;
 if (media.LPQ9Jzq) SITE.defaultOgImage = media.LPQ9Jzq.og ? `${SITE.origin}/img/${media.LPQ9Jzq.name}-og.jpg` : `${SITE.origin}/img/${media.LPQ9Jzq.name}-${media.LPQ9Jzq.widths.at(-1)}.webp`;
 const { pages, log: fixLog } = applyFixes(read('data/pages.json'), images);
+// Photos the owner added in new-photos/<service>/ (see new-photos/README.md).
+import { addUploads } from './uploads.mjs';
+const UPLOADS = await addUploads({ root: ROOT, pages, images, media });
+if (UPLOADS.count) console.log(`new-photos: ${UPLOADS.count} added`);
 let linkRoutes; // set before pages are written
 // Versioned stylesheet name: assets are cached for a year, so every CSS
 // change must get a new URL or browsers keep showing the old styles.
@@ -135,6 +139,7 @@ for (const p of pages) {
 // ---------- content helpers handed to templates ----------
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const ctx = {
+  uploads: (folder) => UPLOADS.byFolder[folder] ?? [],
   page: (p) => byPath.get(p),
   image: (id) => (images[id]?.media ? images[id] : undefined),
   imagesOf: (p) => (MIX[p] ? mixedImages(p) : ownImages(p)),

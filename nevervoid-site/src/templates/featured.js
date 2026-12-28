@@ -964,6 +964,9 @@ export function fitness(ctx) {
   // Studio = plain backdrop photos; gym = photos among real equipment (owner, Dec 2026).
   const STUDIO_FIT = [['npqHvJ8'], ['GfHrbGt'], ['khRpjst'], ['zZjbXPj'], ['HhWkBV2'], ['L7px33z'], ['nvmzksL'], ['SJ4Pn6Z'], ['zTp8sFn'], ['KNCMgR7'], ['g3JZhcD'], ['BgczRFg'], ['pMFWWhS'], ['jvvTqPV'], ['RFgzG7C'], ['6hZNRSV', '/Female-fitness-photoshoot']];
   const GYM_FIT = ['QR55d2w', 'vZht6Js', 'rqVShgS', 'qS4RHdn', 'NMLN2ZD', 'Q9mw2d8', '55RdFmK', 'R9rmChG', '3N4jXTF', 'HVzGqwg', 'szGZXfM', 'cSWXd8F', '28Cw5qf', 'Dh6kGjw', 'gcJqTxs', 'DGWdp25', 'w2hvSbb', '7SNTp9M', '93Q9VBS', '4HsmDBg', 'RGTpjFQ', '65D2wJ8', 'XGD9HXT', 'HxkqqRT', 'QB4QR92', 'LP9pvWv'].map((id) => [id]);
+  // Photos added in new-photos/fitness-studio and new-photos/fitness-gym go first.
+  STUDIO_FIT.unshift(...ctx.uploads('fitness-studio').map((id) => [id]));
+  GYM_FIT.unshift(...ctx.uploads('fitness-gym').map((id) => [id]));
   const fitGallery = (list) =>
     `<div class="gallery">${list
       .map(([id, pg = P]) => [ctx.image(id), pg])

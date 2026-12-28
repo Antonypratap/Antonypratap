@@ -1,0 +1,2 @@
+# Photos built from new-photos/ at deploy time
+public/img/*-u[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-*.webp
