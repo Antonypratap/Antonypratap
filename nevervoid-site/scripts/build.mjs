@@ -9,7 +9,7 @@ import path from 'node:path';
 import { marked } from 'marked';
 import { SITE, waLink, fullAddress, mapsLink } from '../src/config.js';
 import { applyFixes, REMOVED, RENAMED, renamePath, ALT_OVERRIDES, yearsSince } from '../src/content-fixes.js';
-import { founderImg, FOUNDER_PHOTO, shareRow, subscribeForm, pinUrl, PIN_MARK, iconLinks, PIN_ICON, PHONE_ICON as PHONE_ICON_, MAIL_ICON as MAIL_ICON_, bookBtn, layout, esc, img, href, abs, crumbs, breadcrumbLd, ctaBand, imgAbs, imgUrl, ogUrl, waIcon } from '../src/lib.js';
+import { founderImg, FOUNDER_PHOTO, FOUNDER_LINKS, shareRow, subscribeForm, pinUrl, PIN_MARK, iconLinks, PIN_ICON, PHONE_ICON as PHONE_ICON_, MAIL_ICON as MAIL_ICON_, bookBtn, layout, esc, img, href, abs, crumbs, breadcrumbLd, ctaBand, imgAbs, imgUrl, ogUrl, waIcon } from '../src/lib.js';
 import { igStrip, igAccountsFor, igPill } from '../src/templates/featured.js';
 import { home, headshots, corporate, branding, fitness, femaleFitness, clients, christmas, postCards } from '../src/templates/featured.js';
 import { resolve as resolveRedirect } from '../src/redirects.js';
@@ -451,7 +451,7 @@ function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fi
   ${p === '/About' ? `<figure class="ghero-photo">${founderImg('(max-width: 860px) 100vw, 42vw', true)}</figure>` : lead ? `<a class="ghero-photo" href="${href(imagePageFor.get(`${p}|${lead.id}`) ?? p)}">${img(lead, { eager: true, sizes: '(max-width: 860px) 100vw, 42vw' })}</a>` : ''}
 </div></section>
 ${story ? `<section class="section-tight gstory"><div class="wrap gstory-grid">
-  <div class="prose">${copyHtml ? '' : `<span class="eyebrow">${p === '/About' ? `Meet ${esc(SITE.founder)}` : 'About this session'}</span>`}${story}</div>
+  <div class="prose">${copyHtml ? '' : `<span class="eyebrow">${p === '/About' ? `Meet ${esc(SITE.founder)}` : 'About this session'}</span>`}${story}${isAbout ? `<p>Find ${esc(SITE.founder)} on ${FOUNDER_LINKS.map((l) => `<a href="${l.url}" rel="noopener me">${esc(l.label)}</a>`).join(' and ')}.</p>` : ''}</div>
   <aside class="gplan">
     <span class="eyebrow">Plan your shoot</span>
     <h2>Talk to us about your session</h2>
