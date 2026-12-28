@@ -64,6 +64,7 @@
     ]
   },
   "christmas": {
+    "showOnSite": false,
     "name": "Christmas Photoshoot",
     "price": 6899,
     "duration": "30 minutes",

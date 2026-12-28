@@ -28,6 +28,10 @@ Every **Save** goes live on www.nevervoid.com in 3–5 minutes.
 - **Prices in text:** type `{{headshot.priceText}}`, `{{fitness.priceText}}` or
   `{{christmas.priceText}}` in any text and the current price appears there.
   Then you never have to hunt down old prices.
+- **Christmas season:** in the editor, open Packages → Christmas photoshoot and
+  tick **Show Christmas on the website** in November. That brings back the
+  homepage block, the menu links and booking on the Christmas page. Untick it
+  after Christmas; the page stays at its address with the photos only.
 - **Photo descriptions** are what Google reads. Describe the photo in a few
   words (who, what, where), and skip client names unless they agreed.
 - **Headlines:** keep the service and "Bangalore" in them.

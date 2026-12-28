@@ -2,7 +2,7 @@
 // (data/pages.json) so the ranking content survives; layout is new.
 import { SITE, BUSINESS, waLink } from '../config.js';
 import { yearsSince } from '../content-fixes.js';
-import { PACKAGES, listText, PRICES_UPDATED } from '../packages.js';
+import { PACKAGES, listText, PRICES_UPDATED, XMAS_ON } from '../packages.js';
 const updatedLine = () => `<p class="meta price-updated">Prices and package details updated <time datetime="${PRICES_UPDATED.iso}">${PRICES_UPDATED.text}</time>.</p>`;
 const HS_PKG = PACKAGES.headshot;
 const FIT_PKG = PACKAGES.fitness;
@@ -142,7 +142,7 @@ export function home(ctx) {
     </div>
   </div>
 </section>
-${christmasPromo(ctx)}
+${XMAS_ON ? christmasPromo(ctx) : ''}
 ${logoStrip(ctx)}
 ${featureBlock(ctx, {
   id: 'headshots',
@@ -247,7 +247,7 @@ ${featureBlock(ctx, {
     <li><a href="/Baby-photography/Naming-Ceremony-in-Bangalore">Naming ceremonies</a></li>
     <li><a href="/Baby-Shower-Photography">Baby showers</a></li>
     <li><a href="/Candid-Wedding-Photography/Engagement-Photography">Engagements</a></li>
-    <li><a href="/christmas-photoshoot-bangalore">Christmas photoshoot</a></li>
+    ${XMAS_ON ? '<li><a href="/christmas-photoshoot-bangalore">Christmas photoshoot</a></li>' : ''}
     <li><a href="/Corporate-event-photoshoot">Corporate events</a></li>
     <li><a href="/Interiors-architecture-photography">Interiors &amp; architecture</a></li>
     <li><a href="/Online-printing-and-framing-photos">Printing &amp; framing</a></li>
@@ -1369,6 +1369,39 @@ ${storeSection()}
 ${igStrip(['nevervoidphotography', 'nevervoidstore'])}
 ${ctaBand({ heading: 'Make this Christmas one to remember.', text: `${XM_PKG.priceText} for a ${XM_PKG.durationAdj} session, ${XM_PKG.edited} edited photos and an album. Sessions until ${XM_PKG.lastDate}: pick your date.`, topic })}
 </div>`;
+  // Out of season (showOnSite off): the page stays at its URL, so it keeps its
+  // Google ranking for next year, but shows no price or booking, only the photos.
+  if (!XMAS_ON) {
+    const nextTopic = "next year's Christmas photoshoot";
+    const a = body.indexOf('<section class="section" id="portfolio">');
+    const portfolio = body.slice(a, body.indexOf('</div></section>', a) + '</div></section>'.length);
+    return {
+      path: P,
+      title: 'Christmas Photoshoot in Bangalore | Festive Family Portraits - Nevervoid Photography',
+      description: 'Christmas portraits of families, kids and couples at our Banaswadi studio in Bangalore. This season has ended; Christmas sessions open again in November.',
+      ogImage: abs('/img/christmas/christmas-photoshoot-og.jpg'),
+      body: `<div class="xmas">
+<section class="hero xmas-hero">
+  ${img(hero, { cls: 'hero-bg', eager: true, sizes: '(max-width: 860px) 100vw, 54vw', alt: '' })}
+  <div class="xmas-lights" aria-hidden="true"></div>
+  <div class="wrap">
+    ${crumbs(trail).replace('class="crumbs"', 'class="crumbs" style="color:#d9cfc0"')}
+    <span class="eyebrow">Christmas · Family · Kids · Couples</span>
+    <h1>${ctx.hero('christmas').h1}</h1>
+    <p class="lede">Thank you to every family who joined us this Christmas. This season's sessions have ended, and we open bookings again in November.</p>
+    <div class="actions">
+      <a class="btn btn-xmas" href="${waLink(nextTopic)}" rel="noopener">${waIcon} Tell me when bookings open</a>
+      <a class="btn btn-ghost" href="#portfolio">See the photos</a>
+    </div>
+  </div>
+</section>
+${portfolio}
+${ctaBand({ heading: 'Looking for a family portrait now?', text: 'Our studio is open all year for family, kids and couple portraits.', topic: 'a family photoshoot' })}
+</div>`,
+      waTopic: nextTopic,
+      ld: [breadcrumbLd(trail), { '@type': 'ImageGallery', name: 'Christmas photoshoots in Bangalore', url: abs(P), image: galLd.map((x) => ({ '@type': 'ImageObject', ...x, creator: { '@id': `${SITE.origin}/#business` } })) }],
+    };
+  }
   return {
     path: P,
     title: 'Christmas Photoshoot in Bangalore | Festive Family Portraits - Nevervoid Photography',

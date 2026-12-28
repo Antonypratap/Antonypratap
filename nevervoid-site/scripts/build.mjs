@@ -21,12 +21,12 @@ const PAGE_COPY = Object.fromEntries(
     c.path,
     {
       lede: c.lede ? oneLine(rich(c.lede, c.path)) : undefined,
-      sections: (c.sections ?? []).map((s) => ({ h: plain(s.h, c.path), p: s.p?.length ? s.p.map((t) => rich(t, c.path)) : undefined, list: s.list?.length ? s.list.map((t) => rich(t, c.path)) : undefined })),
+      sections: (c.sections ?? []).map((s) => ({ h: plain(s.h, c.path), p: s.p?.length ? s.p.filter((t) => XMAS_ON || !t.includes('/christmas-photoshoot-bangalore')).map((t) => rich(t, c.path)) : undefined, list: s.list?.length ? s.list.map((t) => rich(t, c.path)) : undefined })),
       faqs: c.faqs?.length ? c.faqs.map((f) => ({ q: plain(f.q, c.path), a: rich(f.a, c.path) })) : undefined,
     },
   ]),
 );
-import { fillPackageTokens, PACKAGES, PRICES_UPDATED } from '../src/packages.js';
+import { fillPackageTokens, PACKAGES, PRICES_UPDATED, XMAS_ON } from '../src/packages.js';
 import { faqHtml, faqLd } from '../src/lib.js';
 import { GROUPS, ARTICLES, LEGAL, KEYWORD_REDIRECTS, LEGACY, CASE_COLLISIONS } from '../src/site-map.js';
 
@@ -580,7 +580,7 @@ ${GROUPS.filter((g) => g.hub)
             .map((p) => `<li><a href="${href(p)}">${esc(short(byPath.get(p).title))}</a></li>`)
             .join('')}</ul>`
         : ''
-    }${g.extra ? `<ul class="chips" style="margin-top:12px">${g.extra.map(([u, t]) => `<li><a href="${href(u)}">${esc(t)}</a></li>`).join('')}</ul>` : ''}</div></section>`,
+    }${g.extra ? `<ul class="chips" style="margin-top:12px">${g.extra.filter(([u]) => XMAS_ON || u !== '/christmas-photoshoot-bangalore').map(([u, t]) => `<li><a href="${href(u)}">${esc(t)}</a></li>`).join('')}</ul>` : ''}</div></section>`,
   )
   .join('')}
 <section class="section-tight" id="studio"><div class="wrap"><div class="section-head" style="margin-bottom:24px"><h2>Studio, reviews &amp; locations</h2><p>Who we are, what clients say, and where we shoot.</p></div><ul class="chips">${[
@@ -842,7 +842,7 @@ fs.writeFileSync(path.join(DIST, 'sitemap-index.xml'), `<?xml version="1.0" enco
 {
   const H = PACKAGES.headshot, F = PACKAGES.fitness, X = PACKAGES.christmas, CQ = PACKAGES.corporate;
   const u = (p) => `${SITE.origin}${p === '/' ? '/' : p}`;
-  const xmasOpen = new Date() <= new Date(`${X.lastDateIso}T23:59:59+05:30`);
+  const xmasOpen = XMAS_ON && new Date() <= new Date(`${X.lastDateIso}T23:59:59+05:30`);
   const lines = [
     `# ${SITE.name}`,
     '',
