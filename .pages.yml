@@ -217,6 +217,7 @@ content:
         label: Christmas photoshoot
         type: object
         fields:
+          - { name: showOnSite, label: Show Christmas on the website, type: boolean, description: "Turn on in November to show the homepage block, menu links and booking. Turn off after Christmas." }
           - { name: name, label: Package name, type: string }
           - { name: price, label: "Price (₹, digits only)", type: number, required: true }
           - { name: duration, label: Session length, type: string }

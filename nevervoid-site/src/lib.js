@@ -1,4 +1,5 @@
 import { SITE, waLink, fullAddress, mapsLink, BOOKING } from './config.js';
+import { XMAS_ON } from './packages.js';
 
 export const esc = (s = '') =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -181,7 +182,7 @@ function footer() {
         ['/Baby-Shower-Photography', 'Baby showers & ceremonies'],
         ['/Couple-photography', 'Couples & pre-wedding'],
         ['/Candid-wedding-photography', 'Weddings & engagements'],
-        ['/christmas-photoshoot-bangalore', 'Christmas photoshoot'],
+        ...(XMAS_ON ? [['/christmas-photoshoot-bangalore', 'Christmas photoshoot']] : []),
         ['/Food-photography', 'Food & interiors'],
         ['/Photo-editing-services', 'Photo editing & prints'],
         ['/browse', 'Full portfolio'],
