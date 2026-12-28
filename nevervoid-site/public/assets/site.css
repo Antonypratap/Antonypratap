@@ -3147,3 +3147,13 @@ figure.ghero-photo {
 .ig-card {
   border-color: rgba(225, 48, 108, 0.18);
 }
+
+/* Headshot page: price and Book button on the first phone screen */
+@media (max-width: 640px) {
+  .hero.hero-book img.hero-bg { height: 46vw; min-height: 170px; max-height: 240px; object-position: center 32%; }
+  .hero.hero-book .wrap { padding-bottom: 36px; }
+  .hero.hero-book .crumbs { display: none; }
+  .hero.hero-book h1 { font-size: 2rem; margin-bottom: 0; }
+  .hero.hero-book .badges { margin-top: 12px; }
+  .hero.hero-book .lede { margin-top: 18px; }
+}

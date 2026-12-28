@@ -798,32 +798,33 @@ export function headshots(ctx) {
   }
   const trail = [[P, 'Headshot photographer Bangalore']];
   const body = `
-<section class="hero">
+<section class="hero hero-book">
   ${img(hero, { cls: 'hero-bg', eager: true, sizes: '100vw', alt: '' })}
   <div class="wrap">
     ${crumbs(trail).replace('class="crumbs"', 'class="crumbs" style="color:#cfc7bb"')}
     <span class="eyebrow">Corporate &amp; LinkedIn headshots · Studio or on-site</span>
     <h1>${ctx.hero('headshots').h1}</h1>
-    <p class="lede">${ctx.hero('headshots').lede}</p>
-    <ul class="badges"><li>Delivery in ${HS_PKG.delivery}</li><li>No watermarks</li><li>Poses assisted</li><li>Comfort prioritised</li><li>Wardrobe guidance</li><li>Expression coaching</li></ul>
+    <ul class="badges"><li><strong>${HS_PKG.priceText}</strong> all-inclusive</li><li>${HS_PKG.durationAdj} session</li><li>Every photo + ${HS_PKG.retouched} retouched</li><li>Ready in ${HS_PKG.delivery}</li><li>Poses assisted</li></ul>
     <div class="actions">
-      ${bookBtn('headshots', 'btn-light', 'Book a headshot session')}
-      <a class="btn btn-ghost" href="#pricing">Pricing ${HS_PKG.priceText}</a>
+      ${bookBtn('headshots', 'btn-light', `Book now · ${HS_PKG.priceText}`)}
+      <a class="btn btn-ghost" href="#pricing">What's included</a>
       ${iconLinks({ topic: 'professional headshots', email: false, cls: 'on-dark' })}
     </div>
+    <p class="lede">${ctx.hero('headshots').lede}</p>
     ${igPill('headshot.photographer')}
   </div>
 </section>
 
-<section class="section" id="why"><div class="wrap split">
-  <div>
-    <p class="wwh-label">Why</p>
-    <h2>Your first impression online matters</h2>
-    <p>We provide high-quality, professional headshot photography services that help individuals and businesses to create a strong, positive first impression and establish credibility in their industry.</p>
-    <ul class="ticks">${importance.map((b) => `<li>${b.html}</li>`).join('')}</ul>
+<section class="section-tight" id="reviews"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">★★★★★ on Google</span><h2>What our headshot clients say</h2></div>
+  <div class="quotes">
+    <figure class="quote"><p>“A very pleasant and efficient session. I am camera shy but Mr Antony put me at my ease and made me feel comfortable. I asked for natural looking headshots, and I got them without wasting too much time.”</p><cite>Kavitha Rao · Google review</cite></figure>
+    <figure class="quote"><p>“I had my first corporate headshot photo with Nevervoid. Mr. Antony is really awesome and professional in work.”</p><cite>Pandiyan Sanakiyan · Google review</cite></figure>
+    <figure class="quote"><p>“A quick, professional and collaborative experience.”</p><cite>Krutarth M P · Google review</cite></figure>
   </div>
-  <div>${img(ims[2] ?? hero)}</div>
+  <p class="meta" style="margin-top:16px"><a href="/Portrait-headshot-photography-reviews">More headshot reviews</a>${SITE.googleBusiness ? ` · <a href="${SITE.googleBusiness}" rel="noopener">See us on Google</a>` : ''}</p>
 </div></section>
+
 
 <section class="section alt" id="what"><div class="wrap">
   <div class="section-head"><p class="wwh-label">What</p><h2>Headshot photograph session</h2><p>Who it's for: professionals updating their LinkedIn, founders and leadership teams, doctors, lawyers and consultants, and actors and creators.</p></div>
@@ -870,6 +871,16 @@ export function headshots(ctx) {
     <li><a href="/Professional-branding-portraits">Personal branding portraits</a></li>
     <li><a href="/Portrait-headshot-photography-reviews">Headshot reviews</a></li>
   </ul>
+</div></section>
+
+<section class="section" id="why"><div class="wrap split">
+  <div>
+    <p class="wwh-label">Why</p>
+    <h2>Your first impression online matters</h2>
+    <p>We provide high-quality, professional headshot photography services that help individuals and businesses to create a strong, positive first impression and establish credibility in their industry.</p>
+    <ul class="ticks">${importance.map((b) => `<li>${b.html}</li>`).join('')}</ul>
+  </div>
+  <div>${img(ims[2] ?? hero)}</div>
 </div></section>
 
 <section class="section alt"><div class="wrap split">
