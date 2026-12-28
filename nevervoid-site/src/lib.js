@@ -201,7 +201,7 @@ function footer() {
     </div>
     <div class="footer-base">
       <span>© ${new Date().getFullYear()} ${SITE.name}, ${SITE.localityAlt}, India. All images and content are protected by copyright.</span>
-      <span><a href="/Privacy-policy">Privacy</a> · <a href="/Terms-and-conditions">Terms</a> · <a href="/Cancelation-and-refunds">Cancellation &amp; refunds</a></span>
+      <span><a href="/Privacy-policy">Privacy</a> · <a href="/Terms-and-conditions">Terms</a> · <a href="/Cancelation-and-refunds">Cancellation &amp; refunds</a> · Website by <a href="https://antonypratap.com/" rel="noopener">Antony Pratap</a></span>
     </div>
   </div>
 </footer>`;
