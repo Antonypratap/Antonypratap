@@ -48,11 +48,12 @@ Corporate and team headshots are always **custom quoted**. Tell us {{corporate.q
 
 ## How payment works
 
-To keep booking simple, payment is split into three steps:
+For a headshot studio session, payment is simple:
 
-1. **50%** to book and hold your slot
-2. **40%** on location, after the shoot
-3. **10%** to receive all your photos
+1. A **₹1,000 deposit** to book and hold your slot
+2. **The balance** on the day, after the shoot
+
+Corporate, team and other shoots are quoted separately, with their own payment terms.
 
 ## Is a professional headshot worth it?
 

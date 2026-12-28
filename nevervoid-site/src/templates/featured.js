@@ -775,6 +775,9 @@ ${ctaBand({ heading: 'Photography your company can rely on.', text: 'Team headsh
 }
 
 /* -------------------------------------------------------------- HEADSHOTS */
+// Headshot studio sessions: a small deposit to book (owner, 28 Dec 2026), balance after the shoot.
+const HS_DEPOSIT = 1000;
+const inr = (n) => '₹' + n.toLocaleString('en-IN');
 export function headshots(ctx) {
   const P = '/Headshot-photographer-bangalore';
   const page = ctx.page(P);
@@ -804,7 +807,7 @@ export function headshots(ctx) {
     ${crumbs(trail).replace('class="crumbs"', 'class="crumbs" style="color:#cfc7bb"')}
     <span class="eyebrow">Corporate &amp; LinkedIn headshots · Studio or on-site</span>
     <h1>${ctx.hero('headshots').h1}</h1>
-    <ul class="badges"><li><strong>${HS_PKG.priceText}</strong> all-inclusive</li><li>${HS_PKG.durationAdj} session</li><li>Every photo + ${HS_PKG.retouched} retouched</li><li>Ready in ${HS_PKG.delivery}</li><li>Poses assisted</li></ul>
+    <ul class="badges"><li><strong>${HS_PKG.priceText}</strong> all-inclusive</li><li>${HS_PKG.durationAdj} session</li><li>Every photo + ${HS_PKG.retouched} retouched</li><li>Ready in ${HS_PKG.delivery}</li><li>Book with a ₹1,000 deposit</li></ul>
     <div class="actions">
       ${bookBtn('headshots', 'btn-light', `Book now · ${HS_PKG.priceText}`)}
       <a class="btn btn-ghost" href="#pricing">What's included</a>
@@ -840,7 +843,7 @@ export function headshots(ctx) {
         <li>100% satisfaction guarantee: re-edit if needed</li>
       </ul>
       <p class="meta"><strong>Bring:</strong> ${listText(HS_PKG.bring)}.</p>
-      <p class="meta"><strong>Payment terms:</strong> 50% transfer to book the slot · 40% on location post the shoot · 10% to receive all the photos from us.</p>
+      <p class="meta"><strong>Payment terms:</strong> ₹1,000 deposit to book your slot · the balance of ${inr(HS_PKG.price - HS_DEPOSIT)} after the shoot, on the day.</p>
       ${updatedLine()}
       <div class="actions" style="margin-top:8px">${bookBtn('headshots', 'btn-primary', 'Book your session')}${iconLinks({ topic: 'professional headshots', email: false })}</div>
     </div>
