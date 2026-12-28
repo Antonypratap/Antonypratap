@@ -55,6 +55,9 @@ export function fixRules(years) {
     // ---- cancellation & refunds (owner, 3 Nov 2026: state the final payment) ----
     { re: /40% has to be made on location as soon as the photoshoot session is complete\.$/, to: '40% has to be made on location as soon as the photoshoot session is complete. The remaining 10% is paid to receive the edited photos, which completes the project.', paths: ['/Cancelation-and-refunds'] },
     { re: /^T he photographer/, to: 'The photographer', paths: ['/Cancelation-and-refunds'] },
+    // ---- headshot deposit (owner, 28 Dec 2026: ₹1,000 deposit for headshot studio sessions) ----
+    { re: /^For all photoshoot sessions; a 50% advance is required/, to: 'For headshot studio sessions, a ₹1,000 deposit books your slot and the balance is paid on the day, after the shoot. For all other photoshoot sessions, a 50% advance is required', paths: ['/Cancelation-and-refunds'] },
+
     // ---- delivery times ----
     // ---- headshot package (approved 11 Nov 2026, src/packages.js) ----
     { re: /You will get your photos the next day via a link/g, to: `You will get your photos in ${HSP.delivery} via a link`, paths: ['/Headshot-photographer-bangalore'] },
