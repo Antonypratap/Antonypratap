@@ -791,6 +791,11 @@ const write = (pg) => {
   const f = fileFor(pg.path);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   const igGroup = groupOf.get(pg.path) ?? groupOf.get(pg.path.replace(/\/i-[^/]+$/, ''));
+  // Where "Book a session" leads: calendar, WhatsApp, or a choice menu.
+  if (pg.book === undefined) {
+    const gp = igGroup ? (groupOf.get(pg.path) ? pg.path : pg.path.replace(/\/i-[^/]+$/, '')) : null;
+    pg.book = gp ? (groupOf.get(gp)?.key === 'studio' ? null : bookFor(gp) ?? 'wa') : /^\/(Fitness-Photography|Female-fitness-photoshoot)/.test(pg.path) ? 'fitness' : /^\/Headshot-photographer-bangalore/.test(pg.path) ? 'headshots' : /christmas|Corporate-photoshoot|Professional-branding/i.test(pg.path) ? 'wa' : null;
+  }
   pg.ig ??= igAccountsFor(igGroup?.key)?.[0] ?? (/fitness/i.test(pg.path) ? 'fitness.portraits' : /headshot|corporate|linkedin/i.test(pg.path) ? 'headshot.photographer' : 'nevervoidphotography');
   fs.writeFileSync(f, withShare(pg, pinButtons(uniformCards(fixLinks(layout(pg))))));
 };

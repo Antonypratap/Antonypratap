@@ -89,7 +89,7 @@ export function businessLd() {
   };
 }
 
-export function layout({ path, title, description, ogImage, ogImageMeta, ogType = 'website', ld = [], body, noindex = false, waTopic = 'a photoshoot', waNumber, ig = 'nevervoidphotography' }) {
+export function layout({ path, title, description, ogImage, ogImageMeta, ogType = 'website', ld = [], body, noindex = false, waTopic = 'a photoshoot', waNumber, ig = 'nevervoidphotography', book }) {
   // A page may extend the business node (same @id); merge rather than duplicate it.
   const ext = ld.filter((x) => x['@id'] === businessId);
   const biz = Object.assign(businessLd(), ...ext);
@@ -125,9 +125,9 @@ ${description ? `<meta property="og:description" content="${esc(description)}">`
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="/">NEVERVOID<span>PHOTOGRAPHY · BANGALORE</span></a>
-    <nav class="nav" aria-label="Main">${navHtml}<a class="btn btn-primary btn-sm" href="/contact">Book a session</a></nav>
+    <nav class="nav" aria-label="Main">${navHtml}${bookHeader(book, waTopic, waNumber)}</nav>
     <a class="hdr-ig" href="https://www.instagram.com/${ig}/" rel="noopener" target="_blank" aria-label="Follow @${ig} on Instagram" title="Follow @${ig} on Instagram">${IG_ICON}<span>Follow</span></a>
-    <details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Mobile">${navHtml}<a href="/contact">Book a session</a></nav></details>
+    <details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Mobile">${navHtml}${bookLinks(book, waTopic, waNumber)}</nav></details>
   </div>
 </header>
 <main id="main">
@@ -278,4 +278,28 @@ export function faqHtml(items) {
 export const stripTags = (s) => s.replace(/<[^>]+>/g, '');
 export function faqLd(items) {
   return { '@type': 'FAQPage', mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: stripTags(f.a.replace(/<\/p>\s*<p>/g, '</p> <p>')) } })) };
+}
+
+// "Book a session" goes straight to booking: the online calendar for
+// headshot and fitness pages, WhatsApp for quoted shoots, and on general
+// pages (home, about, journal…) a small menu with all three choices.
+const BOOK_CHOICES = (topic, number) => [
+  ['Headshot session', BOOKING.headshots, 'Book online'],
+  ['Fitness photoshoot', BOOKING.fitness, 'Book online'],
+  ['Any other shoot', waLink(topic && topic !== 'a photoshoot' ? topic : 'a photoshoot', number), 'Ask on WhatsApp'],
+].filter(([, url]) => url);
+const bookTarget = (book, topic, number) => (book === 'wa' ? waLink(topic, number) : BOOKING[book]);
+export function bookMenu(cls = 'btn btn-primary btn-sm', topic, number) {
+  return `<details class="book-menu"><summary class="${cls}">Book a session</summary><div class="book-panel">${BOOK_CHOICES(topic, number)
+    .map(([n, url, how]) => `<a href="${url}" rel="noopener"><strong>${n}</strong><span>${how}</span></a>`)
+    .join('')}</div></details>`;
+}
+function bookHeader(book, topic, number) {
+  const url = bookTarget(book, topic, number);
+  return url ? `<a class="btn btn-primary btn-sm" href="${url}" rel="noopener">Book a session</a>` : bookMenu('btn btn-primary btn-sm', topic, number);
+}
+function bookLinks(book, topic, number) {
+  const url = bookTarget(book, topic, number);
+  if (url) return `<a href="${url}" rel="noopener">Book a session</a>`;
+  return BOOK_CHOICES(topic, number).map(([n, u]) => `<a href="${u}" rel="noopener">Book: ${n.toLowerCase()}</a>`).join('');
 }

@@ -9,7 +9,7 @@ const FIT_PKG = PACKAGES.fitness;
 const CORP_PKG = PACKAGES.corporate;
 const XM_PKG = PACKAGES.christmas;
 const XM_ADD = XM_PKG.addon;
-import { founderImg, iconLinks, bookBtn, reserveAction, ogUrl, imgUrl as imgUrlOf, imgAbs as imgAbsOf, esc, img, href, ctaBand, faqHtml, faqLd, waIcon, crumbs, breadcrumbLd, abs } from '../lib.js';
+import { bookMenu, founderImg, iconLinks, bookBtn, reserveAction, ogUrl, imgUrl as imgUrlOf, imgAbs as imgAbsOf, esc, img, href, ctaBand, faqHtml, faqLd, waIcon, crumbs, breadcrumbLd, abs } from '../lib.js';
 
 const gallery = (ctx, page, n = 24) =>
   `<div class="gallery">${ctx
@@ -126,7 +126,7 @@ export function home(ctx) {
       <h1>${ctx.hero('home').h1}</h1>
       <p class="lede">${ctx.hero('home').lede}</p>
       <div class="actions">
-        <a class="btn btn-light" href="/contact">Book a session</a>
+        ${bookMenu('btn btn-light')}
         <a class="btn btn-ghost" href="/Headshot-photographer-bangalore#pricing">Headshots from ${HS_PKG.priceText}</a>
       </div>
       <ul class="hero-facts">
