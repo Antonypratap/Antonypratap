@@ -1,4 +1,5 @@
 import { SITE, waLink, fullAddress, mapsLink, BOOKING } from './config.js';
+import { XMAS_ON } from './packages.js';
 
 export const esc = (s = '') =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -10,6 +11,11 @@ export const href = (p) => encodeURI(p);
 // `widths` are longest-edge sizes; srcset needs each file's real pixel width.
 const realWidth = (m, w) => Math.round((m.width * w) / Math.max(m.width, m.height));
 // Founder portrait (supplied Dec 2026), self-hosted in public/img/.
+// The founder's own profiles, linked from the About page and the founder's structured data.
+export const FOUNDER_LINKS = [
+  { label: 'LinkedIn', url: 'https://www.linkedin.com/in/antonypratap/' },
+  { label: 'antonypratap.com', url: 'https://antonypratap.com/' },
+];
 export const FOUNDER_PHOTO = { base: '/img/antony-pratap-founder-photographer', w: 1086, h: 1448, jpg: '/img/antony-pratap-founder-photographer.jpg' };
 export const founderImg = (sizes = '(max-width: 860px) 100vw, 42vw', eager = false, alt = `${SITE.founder}, founder and lead photographer at Nevervoid Photography, Bangalore`) =>
   `<img src="${FOUNDER_PHOTO.base}-800.webp" srcset="${[400, 800, 1086].map((w) => `${FOUNDER_PHOTO.base}-${w}.webp ${w}w`).join(', ')}" sizes="${sizes}" width="${FOUNDER_PHOTO.w}" height="${FOUNDER_PHOTO.h}" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
@@ -74,7 +80,7 @@ export function businessLd() {
     telephone: '+' + SITE.phone,
     alternateName: SITE.studioName,
     hasMap: mapsLink(),
-    founder: { '@type': 'Person', name: SITE.founder, jobTitle: 'Founder and lead photographer', image: `${SITE.origin}${FOUNDER_PHOTO.jpg}`, url: `${SITE.origin}/About`, worksFor: { '@id': businessId } },
+    founder: { '@type': 'Person', name: SITE.founder, jobTitle: 'Founder and lead photographer', image: `${SITE.origin}${FOUNDER_PHOTO.jpg}`, url: `${SITE.origin}/About`, sameAs: FOUNDER_LINKS.map((l) => l.url), worksFor: { '@id': businessId } },
     foundingDate: String(SITE.foundingYear),
     address: {
       '@type': 'PostalAddress',
@@ -181,7 +187,7 @@ function footer() {
         ['/Baby-Shower-Photography', 'Baby showers & ceremonies'],
         ['/Couple-photography', 'Couples & pre-wedding'],
         ['/Candid-wedding-photography', 'Weddings & engagements'],
-        ['/christmas-photoshoot-bangalore', 'Christmas photoshoot'],
+        ...(XMAS_ON ? [['/christmas-photoshoot-bangalore', 'Christmas photoshoot']] : []),
         ['/Food-photography', 'Food & interiors'],
         ['/Photo-editing-services', 'Photo editing & prints'],
         ['/browse', 'Full portfolio'],
@@ -200,7 +206,7 @@ function footer() {
     </div>
     <div class="footer-base">
       <span>© ${new Date().getFullYear()} ${SITE.name}, ${SITE.localityAlt}, India. All images and content are protected by copyright.</span>
-      <span><a href="/Privacy-policy">Privacy</a> · <a href="/Terms-and-conditions">Terms</a> · <a href="/Cancelation-and-refunds">Cancellation &amp; refunds</a></span>
+      <span><a href="/Privacy-policy">Privacy</a> · <a href="/Terms-and-conditions">Terms</a> · <a href="/Cancelation-and-refunds">Cancellation &amp; refunds</a> · Website by <a href="https://antonypratap.com/" rel="noopener">Antony Pratap</a></span>
     </div>
   </div>
 </footer>`;

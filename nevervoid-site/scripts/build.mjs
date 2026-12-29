@@ -9,7 +9,7 @@ import path from 'node:path';
 import { marked } from 'marked';
 import { SITE, waLink, fullAddress, mapsLink } from '../src/config.js';
 import { applyFixes, REMOVED, RENAMED, renamePath, ALT_OVERRIDES, yearsSince } from '../src/content-fixes.js';
-import { founderImg, FOUNDER_PHOTO, shareRow, subscribeForm, pinUrl, PIN_MARK, iconLinks, PIN_ICON, PHONE_ICON as PHONE_ICON_, MAIL_ICON as MAIL_ICON_, bookBtn, layout, esc, img, href, abs, crumbs, breadcrumbLd, ctaBand, imgAbs, imgUrl, ogUrl, waIcon } from '../src/lib.js';
+import { founderImg, FOUNDER_PHOTO, FOUNDER_LINKS, shareRow, subscribeForm, pinUrl, PIN_MARK, iconLinks, PIN_ICON, PHONE_ICON as PHONE_ICON_, MAIL_ICON as MAIL_ICON_, bookBtn, layout, esc, img, href, abs, crumbs, breadcrumbLd, ctaBand, imgAbs, imgUrl, ogUrl, waIcon } from '../src/lib.js';
 import { igStrip, igAccountsFor, igPill } from '../src/templates/featured.js';
 import { home, headshots, corporate, branding, fitness, femaleFitness, clients, christmas, postCards } from '../src/templates/featured.js';
 import { resolve as resolveRedirect } from '../src/redirects.js';
@@ -21,12 +21,12 @@ const PAGE_COPY = Object.fromEntries(
     c.path,
     {
       lede: c.lede ? oneLine(rich(c.lede, c.path)) : undefined,
-      sections: (c.sections ?? []).map((s) => ({ h: plain(s.h, c.path), p: s.p?.length ? s.p.map((t) => rich(t, c.path)) : undefined, list: s.list?.length ? s.list.map((t) => rich(t, c.path)) : undefined })),
+      sections: (c.sections ?? []).map((s) => ({ h: plain(s.h, c.path), p: s.p?.length ? s.p.filter((t) => XMAS_ON || !t.includes('/christmas-photoshoot-bangalore')).map((t) => rich(t, c.path)) : undefined, list: s.list?.length ? s.list.map((t) => rich(t, c.path)) : undefined })),
       faqs: c.faqs?.length ? c.faqs.map((f) => ({ q: plain(f.q, c.path), a: rich(f.a, c.path) })) : undefined,
     },
   ]),
 );
-import { fillPackageTokens, PACKAGES, PRICES_UPDATED } from '../src/packages.js';
+import { fillPackageTokens, PACKAGES, PRICES_UPDATED, XMAS_ON } from '../src/packages.js';
 import { faqHtml, faqLd } from '../src/lib.js';
 import { GROUPS, ARTICLES, LEGAL, KEYWORD_REDIRECTS, LEGACY, CASE_COLLISIONS } from '../src/site-map.js';
 
@@ -451,7 +451,7 @@ function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fi
   ${p === '/About' ? `<figure class="ghero-photo">${founderImg('(max-width: 860px) 100vw, 42vw', true)}</figure>` : lead ? `<a class="ghero-photo" href="${href(imagePageFor.get(`${p}|${lead.id}`) ?? p)}">${img(lead, { eager: true, sizes: '(max-width: 860px) 100vw, 42vw' })}</a>` : ''}
 </div></section>
 ${story ? `<section class="section-tight gstory"><div class="wrap gstory-grid">
-  <div class="prose">${copyHtml ? '' : `<span class="eyebrow">${p === '/About' ? `Meet ${esc(SITE.founder)}` : 'About this session'}</span>`}${story}</div>
+  <div class="prose">${copyHtml ? '' : `<span class="eyebrow">${p === '/About' ? `Meet ${esc(SITE.founder)}` : 'About this session'}</span>`}${story}${isAbout ? `<p>Find ${esc(SITE.founder)} on ${FOUNDER_LINKS.map((l) => `<a href="${l.url}" rel="noopener me">${esc(l.label)}</a>`).join(' and ')}.</p>` : ''}</div>
   <aside class="gplan">
     <span class="eyebrow">Plan your shoot</span>
     <h2>Talk to us about your session</h2>
@@ -580,7 +580,7 @@ ${GROUPS.filter((g) => g.hub)
             .map((p) => `<li><a href="${href(p)}">${esc(short(byPath.get(p).title))}</a></li>`)
             .join('')}</ul>`
         : ''
-    }${g.extra ? `<ul class="chips" style="margin-top:12px">${g.extra.map(([u, t]) => `<li><a href="${href(u)}">${esc(t)}</a></li>`).join('')}</ul>` : ''}</div></section>`,
+    }${g.extra ? `<ul class="chips" style="margin-top:12px">${g.extra.filter(([u]) => XMAS_ON || u !== '/christmas-photoshoot-bangalore').map(([u, t]) => `<li><a href="${href(u)}">${esc(t)}</a></li>`).join('')}</ul>` : ''}</div></section>`,
   )
   .join('')}
 <section class="section-tight" id="studio"><div class="wrap"><div class="section-head" style="margin-bottom:24px"><h2>Studio, reviews &amp; locations</h2><p>Who we are, what clients say, and where we shoot.</p></div><ul class="chips">${[
@@ -794,7 +794,7 @@ const write = (pg) => {
   // Where "Book a session" leads: calendar, WhatsApp, or a choice menu.
   if (pg.book === undefined) {
     const gp = igGroup ? (groupOf.get(pg.path) ? pg.path : pg.path.replace(/\/i-[^/]+$/, '')) : null;
-    pg.book = gp ? (groupOf.get(gp)?.key === 'studio' ? null : bookFor(gp) ?? 'wa') : /^\/(Fitness-Photography|Female-fitness-photoshoot)/.test(pg.path) ? 'fitness' : /^\/Headshot-photographer-bangalore/.test(pg.path) ? 'headshots' : /christmas|Corporate-photoshoot|Professional-branding/i.test(pg.path) ? 'wa' : null;
+    pg.book = gp ? (groupOf.get(gp)?.key === 'studio' ? null : bookFor(gp) ?? 'wa') : /^\/(Fitness-Photography|Female-fitness-photoshoot)/.test(pg.path) ? 'fitness' : /^\/Headshot-photographer-bangalore/.test(pg.path) ? 'headshots' : /Corporate-photoshoot|Professional-branding/i.test(pg.path) || (XMAS_ON && /christmas/i.test(pg.path)) ? 'wa' : null;
   }
   pg.ig ??= igAccountsFor(igGroup?.key)?.[0] ?? (/fitness/i.test(pg.path) ? 'fitness.portraits' : /headshot|corporate|linkedin/i.test(pg.path) ? 'headshot.photographer' : 'nevervoidphotography');
   fs.writeFileSync(f, withShare(pg, pinButtons(uniformCards(fixLinks(layout(pg))))));
@@ -847,7 +847,7 @@ fs.writeFileSync(path.join(DIST, 'sitemap-index.xml'), `<?xml version="1.0" enco
 {
   const H = PACKAGES.headshot, F = PACKAGES.fitness, X = PACKAGES.christmas, CQ = PACKAGES.corporate;
   const u = (p) => `${SITE.origin}${p === '/' ? '/' : p}`;
-  const xmasOpen = new Date() <= new Date(`${X.lastDateIso}T23:59:59+05:30`);
+  const xmasOpen = XMAS_ON && new Date() <= new Date(`${X.lastDateIso}T23:59:59+05:30`);
   const lines = [
     `# ${SITE.name}`,
     '',

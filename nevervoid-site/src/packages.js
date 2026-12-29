@@ -23,6 +23,9 @@ for (const p of Object.values(PACKAGES)) {
   }
 }
 // "24 December" -> ISO date in the year of the price update.
+// Christmas is seasonal: content/packages.json christmas.showOnSite turns the
+// homepage block, menu links and booking on the Christmas page on or off.
+export const XMAS_ON = PACKAGES.christmas?.showOnSite !== false;
 if (PACKAGES.christmas?.lastDate && !PACKAGES.christmas.lastDateIso) {
   const d = new Date(`${PACKAGES.christmas.lastDate} ${upd.slice(0, 4)} 12:00 UTC`);
   if (!isNaN(d)) PACKAGES.christmas.lastDateIso = d.toISOString().slice(0, 10);
