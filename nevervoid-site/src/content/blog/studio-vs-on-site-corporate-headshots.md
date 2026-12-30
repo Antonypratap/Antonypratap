@@ -4,7 +4,17 @@ description: Comparing studio and on-location corporate headshots for Bangalore 
 date: 2026-11-02
 author: Antony Pratap
 category: Corporate
-image: Studio-corporate-portrait-photography
+image: Headshot-photographer-bangalore
+photos:
+  - 4BWHNBz
+  - 2FcJxV9
+  - mBNHhsr
+  - 3xSrG3x
+  - tXZcwKN
+  - gfdr2pQ
+  - ZBSQF9t
+  - FRcfqxJ
+  - pzbnXLf
 related:
   - /Headshot-photographer-bangalore
   - /Studio-corporate-portrait-photography

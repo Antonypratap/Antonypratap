@@ -13,6 +13,7 @@ export const GROUPS = [
     paths: [
       '/Headshot-photographer-bangalore',
       '/Professional-studio-headshots',
+      '/Headshot-retouching-before-after',
       '/Headshot-linkedIn-photography',
       '/Professional-branding-portraits',
       '/Professional-Personal-Branding-Portraits',

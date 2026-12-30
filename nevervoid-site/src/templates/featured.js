@@ -26,7 +26,7 @@ const card = (ctx, path, heading, text, { feature = false, image } = {}) => {
 const postCards = (ctx, posts) =>
   `<div class="cards">${posts
     .map((p) => {
-      const im = ctx.imagesOf(p.imagePage ?? '')[0];
+      const im = ctx.postImages(p)[0];
       return `<a class="card" href="${href(p.path)}">${im ? img(im, { sizes: '(max-width: 640px) 100vw, 33vw' }) : ''}<div class="card-body"><span class="eyebrow" style="margin-bottom:8px">${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div></a>`;
     })
     .join('')}</div>`;

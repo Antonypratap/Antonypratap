@@ -4,7 +4,17 @@ description: Why trust-based professionals need a great headshot, and how to cho
 date: 2026-11-04
 author: Antony Pratap
 category: Headshots
-image: Studio-corporate-portrait-photography
+image: Headshot-photographer-bangalore
+photos:
+  - 8B6C4BL
+  - S7QWnQb
+  - r5PWvWR
+  - HXgxdGs
+  - vT4nKKT
+  - 7H22tGF
+  - H87WNDQ
+  - p4V57Lg
+  - k5Rdj7M
 related:
   - /Headshot-photographer-bangalore
   - /Studio-corporate-portrait-photography

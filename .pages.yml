@@ -336,6 +336,7 @@ content:
             - Couple-photography
             - Christmas-theme-photoshoots
             - Food-photography
+      - { name: photos, label: "Specific photos (optional photo codes, e.g. 8B6C4BL; first one is the cover)", type: string, list: true }
       - { name: related, label: "Related pages (e.g. /Headshot-photographer-bangalore)", type: string, list: true }
       - { name: draft, label: Draft (not published), type: boolean, default: false }
       - name: body

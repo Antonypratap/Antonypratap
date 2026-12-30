@@ -4,7 +4,17 @@ description: What you actually pay for a professional headshot in Bangalore, wha
 date: 2026-11-04
 author: Antony Pratap
 category: Headshots
-image: Professional-studio-headshots
+image: Headshot-photographer-bangalore
+photos:
+  - 2FRLXGc
+  - 2N4SsZd
+  - 5mCQpxP
+  - BfBXvdr
+  - DL8sZDQ
+  - QDW5tcf
+  - krfK82Q
+  - CrhcdVp
+  - VqkbVTK
 related:
   - /Headshot-photographer-bangalore
   - /Professional-studio-headshots

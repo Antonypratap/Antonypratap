@@ -38,6 +38,14 @@ const ROOT = path.join(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const images = read('data/images.json');
+// Studio-vs-edited-office-background comparisons: shown only on the before/after page.
+const RETOUCH_PAGE = '/Headshot-retouching-before-after';
+const BEFORE_AFTER = ['ZkKcbSR', 'w5TPxMZ', 'tjLVHrd'];
+// Galleries whose own SmugMug photos were only those comparisons: real headshots instead.
+const CURATED = {
+  '/Professional-studio-headshots': ["2FcJxV9", "2FRLXGc", "2N4SsZd", "2XPmJPH", "3NmKM4M", "3xSrG3x", "5mCQpxP", "8B6C4BL", "BfBXvdr", "bsRsKsH", "CrhcdVp", "DL8sZDQ", "gfdr2pQ", "H87WNDQ", "hjrTGJC", "k5Rdj7M", "krfK82Q", "nFc897g", "PFhr9Dk", "PzP4Jnr", "QDW5tcf", "qqnZMpK", "rNd2NGv", "VqkbVTK", "W3VJKSh", "WrtZHqt", "X7SGWmD", "xkS3FwS", "xTpwp3G"],
+  '/Studio-corporate-portrait-photography': ["2N4SsZd", "4BWHNBz", "4mRrHMN", "7H22tGF", "85pQLPD", "8kxPXVW", "953t8bB", "ckQcT6T", "DJvRDtx", "gvL8gmv", "L9HRPkN", "LdJdKPH", "mBNHhsr", "P2DnCJq", "prHNZnR", "pzbnXLf", "qmCMDTT", "Qr4Sg3B", "r5PWvWR", "rdCqnT8", "rFxkJLR", "tXZcwKN", "vT4nKKT", "VvjDn33", "wmW5wtw", "WQfHdS3", "ZBSQF9t"],
+};
 // Photos self-hosted by scripts/images.mjs; only these are shown on the site.
 const media = fs.existsSync(path.join(ROOT, 'data/media.json')) ? read('data/media.json') : {};
 for (const [id, m] of Object.entries(media)) if (images[id]) images[id].media = m;
@@ -47,6 +55,12 @@ const { pages, log: fixLog } = applyFixes(read('data/pages.json'), images);
 import { addUploads } from './uploads.mjs';
 const UPLOADS = await addUploads({ root: ROOT, pages, images, media });
 if (UPLOADS.count) console.log(`new-photos: ${UPLOADS.count} added`);
+// Pages that are not on SmugMug, made from existing photos.
+pages.push({ path: RETOUCH_PAGE, title: 'Headshot retouching: before and after | Nevervoid Photography', description: '', blocks: [], images: [...BEFORE_AFTER], imagePages: [], status: 200 });
+for (const [p, ids] of Object.entries(CURATED)) {
+  const pg = pages.find((x) => x.path === p);
+  if (pg) pg.images = ids.filter((id) => images[id]);
+}
 let linkRoutes; // set before pages are written
 // Versioned stylesheet name: assets are cached for a year, so every CSS
 // change must get a new URL or browsers keep showing the old styles.
@@ -90,11 +104,12 @@ for (const [id, im] of Object.entries(images)) {
 // Galleries are for photographs. Graphics (price lists, process charts,
 // review cards, logos, mockups, screenshots) only show where they are the
 // content. Checked by eye on 4 Nov 2026.
-const NEVER_IN_GALLERIES = new Set(['zsWsPFn', 'vVzb6NJ', 'BFfQXs5', 'SW2FwDC']); // price lists, package collage, process graphic
+const NEVER_IN_GALLERIES = new Set(['zsWsPFn', 'vVzb6NJ', 'BFfQXs5', 'SW2FwDC', 'dmBZwNf']); // price lists, package collage, process graphic, a 'proof' watermarked frame
 const REVIEW_PAGES = new Set(['/Reviews', '/Testimonials', '/Portrait-headshot-photography-reviews']);
 const FRAME_MOCKUPS = new Set(['kDP2mZL', 'mRXnMtG', '7WV2c3D', 'brbbbvc']);
 function allowedOn(im, page) {
   if (NEVER_IN_GALLERIES.has(im.id)) return false;
+  if (BEFORE_AFTER.includes(im.id)) return page === RETOUCH_PAGE;
   if (/review|testimonial/i.test(im.file)) return REVIEW_PAGES.has(page);
   if (/logo/i.test(im.file)) return page === '/Clients';
   if (/screenshot/i.test(im.file)) return page === '/Press';
@@ -176,6 +191,8 @@ const ctx = {
   page: (p) => byPath.get(p),
   image: (id) => (images[id]?.media ? images[id] : undefined),
   imagesOf: (p) => (MIX[p] ? mixedImages(p) : ownImages(p)),
+  // A post's photos: its own `photos:` list if it has one, else its gallery's.
+  postImages: (post) => (post.photos?.length ? post.photos.map((id) => images[id]).filter((im) => im?.media) : ctx.imagesOf(post.imagePage ?? '')),
   // A photo mixed in from another album links to its own photo page there.
   imagePageOf: (gallery, id) => imagePageFor.get(`${gallery}|${id}`) ?? (images[id]?.pages ?? []).map((g) => imagePageFor.get(`${g}|${id}`)).find(Boolean),
   // blocks strictly between the block whose text starts with `start` and the one starting with `end`
@@ -226,6 +243,7 @@ const posts = fs
       author: fm.author,
       category: fm.category,
       imagePage: '/' + String(fm.image ?? '').replace(/^\//, ''),
+      photos: Array.isArray(fm.photos) ? fm.photos.map(String) : [],
       related: (Array.isArray(fm.related) ? fm.related : String(fm.related ?? '').split(',')).map((s) => String(s).trim()).filter(Boolean),
       html: marked.parse(md),
     };
@@ -655,7 +673,7 @@ function blogIndex() {
 }
 
 function blogPost(post) {
-  const ims = ctx.imagesOf(post.imagePage);
+  const ims = ctx.postImages(post);
   const trail = [['/blog', 'Journal'], [post.path, post.title]];
   const rel = post.related.filter((r) => byPath.has(r));
   const fit = post.category === 'Fitness';
@@ -665,7 +683,7 @@ function blogPost(post) {
 ${ims[0] ? `<div class="wrap narrow" style="margin-top:32px">${img(ims[0], { eager: true, sizes: '(max-width: 800px) 100vw, 760px', cls: 'post-cover' })}</div>` : ''}
 <section class="section-tight"><div class="wrap narrow"><div class="prose">${post.html}</div></div></section>
 </article>
-${ims.length > 1 ? `<section class="section-tight"><div class="wrap"><div class="strip">${ims.slice(1, 9).map((im) => `<a href="${href(imagePageFor.get(`${post.imagePage}|${im.id}`) ?? post.imagePage)}">${img(im, { sizes: '260px' })}</a>`).join('')}</div></div></section>` : ''}
+${ims.length > 1 ? `<section class="section-tight"><div class="wrap"><div class="strip">${ims.slice(1, 9).map((im) => `<a href="${href(ctx.imagePageOf(post.imagePage, im.id) ?? post.imagePage)}">${img(im, { sizes: '260px' })}</a>`).join('')}</div></div></section>` : ''}
 <section class="section-tight"><div class="wrap narrow"><div class="subscribe-card"><h2>Get new guides by email</h2><p>Occasional emails with photoshoot tips, new work and seasonal offers. Unsubscribe anytime.</p>${subscribeForm({ source: 'blog-post' })}</div></div></section>
 ${rel.length ? `<section class="section-tight"><div class="wrap"><h2 style="font-size:1.4rem">Related</h2><ul class="chips">${rel.map((r) => `<li><a href="${href(r)}">${esc(short(byPath.get(r).title))}</a></li>`).join('')}</ul></div></section>` : ''}
 ${ctaBand({ topic: fit ? 'fitness photography' : 'professional headshots', number: fit ? SITE.phone : undefined, book: fit ? 'fitness' : post.category === 'Headshots' ? 'headshots' : undefined })}`;

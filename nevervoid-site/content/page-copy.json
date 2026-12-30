@@ -44,6 +44,28 @@
     ]
   },
   {
+    "path": "/Headshot-retouching-before-after",
+    "title": "Headshot Retouching Before and After | Office Background Edits - Nevervoid Photography",
+    "description": "See headshot edits side by side: the studio photo on the left, the same photo with a digitally edited office background on the right. Included with every studio headshot session in Bangalore.",
+    "headline": "Headshot retouching: before and after",
+    "lede": "Each comparison shows the same studio headshot twice: on the left as photographed in our Banaswadi studio, on the right with a digitally edited office background.",
+    "sections": [
+      {
+        "h": "What changes in the edit",
+        "p": [
+          "The pose, expression and lighting stay exactly as they were in the studio. The plain studio backdrop is replaced with an office setting, such as a window, glass walls or bookshelves, so the same photo can work on a company website or LinkedIn as well as on a clean background.",
+          "Retouching keeps you looking like you: the aim is a polished, natural result, not a different face."
+        ]
+      },
+      {
+        "h": "Included with a studio headshot session",
+        "p": [
+          "A studio headshot session is {{headshot.priceText}} and includes {{headshot.deliverables}}, delivered in {{headshot.delivery}}. See <a href=\"/Headshot-photographer-bangalore#pricing\">what is included</a>, or browse more <a href=\"/Professional-studio-headshots\">studio headshots</a>."
+        ]
+      }
+    ]
+  },
+  {
     "path": "/Christmas-theme-photoshoots",
     "lede": "Festive Christmas portraits of kids and families at our studio in Banaswadi, Bangalore.",
     "sections": [
@@ -64,7 +86,7 @@
         "h": "Why choose a studio headshot",
         "p": [
           "A studio gives full control over light and background, so every frame is sharp, evenly lit and free of distractions. It is the most dependable choice when your photo has to work everywhere: LinkedIn, company websites, speaker bios, press releases and ID badges.",
-          "Our studio session is the same one described on our <a href=\"/Headshot-photographer-bangalore\">headshot photography in Bangalore</a> page: every photo from the session, grey and white backgrounds, standing and sitting poses, posing and expression coaching, and 5 professionally retouched photos, plus 2 additional photos with digitally edited office backgrounds (7 images in total), delivered in 2–3 days."
+          "Our studio session is the same one described on our <a href=\"/Headshot-photographer-bangalore\">headshot photography in Bangalore</a> page: every photo from the session, grey and white backgrounds, standing and sitting poses, posing and expression coaching, and 5 professionally retouched photos, plus 2 additional photos with digitally edited office backgrounds (7 images in total; see <a href=\"/Headshot-retouching-before-after\">before and after examples</a>), delivered in 2–3 days."
         ]
       },
       {
@@ -156,7 +178,7 @@
         "h": "For leadership, profiles and press",
         "p": [
           "Studio corporate portraits suit founders, leadership teams and professionals who need an authoritative, consistent image for company websites, annual reports, press releases and LinkedIn.",
-          "These portraits show the same person photographed in the studio and in an office setting, so you can compare the two styles before you decide."
+          "To see how the same studio photo looks with a digitally edited office background, see <a href=\"/Headshot-retouching-before-after\">headshot retouching: before and after</a>."
         ]
       },
       {

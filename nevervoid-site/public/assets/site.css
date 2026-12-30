@@ -1003,6 +1003,10 @@ p {
   background: radial-gradient(120% 90% at 85% 10%, #2a2420 0%, var(--night) 55%);
   color: var(--on-night);
   overflow: hidden;
+  /* clip sideways only, so the Book a session menu can open below the hero */
+  overflow: clip visible;
+  position: relative;
+  z-index: 2;
 }
 .hero-x-grid {
   display: grid;
