@@ -36,5 +36,10 @@ export const mapsLink = () => `https://www.google.com/maps/search/?api=1&query=$
 export const waLink = (topic, number = SITE.phone) =>
   `https://wa.me/${number}?text=${encodeURIComponent(`Hi, I’m interested in ${topic} in Bangalore`)}`;
 
+// Family portraits in the studio are quoted on WhatsApp: the visitor tells us
+// how many people are coming and we reply with the price (owner, Dec 2026).
+export const familyWaLink = (number = SITE.phone) =>
+  `https://wa.me/${number}?text=${encodeURIComponent('Hi, I’d like a family portrait session at your Banaswadi studio. We are __ people (adults: __, children: __). Could you share the pricing?')}`;
+
 // Online booking (Cal.com), owner, 3 Nov 2026.
 export const BOOKING = B.booking;

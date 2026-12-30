@@ -11,7 +11,7 @@ import { SITE, waLink, fullAddress, mapsLink } from '../src/config.js';
 import { applyFixes, REMOVED, RENAMED, renamePath, ALT_OVERRIDES, yearsSince } from '../src/content-fixes.js';
 import { founderImg, FOUNDER_PHOTO, FOUNDER_LINKS, shareRow, subscribeForm, pinUrl, PIN_MARK, iconLinks, PIN_ICON, PHONE_ICON as PHONE_ICON_, MAIL_ICON as MAIL_ICON_, bookBtn, layout, esc, img, href, abs, crumbs, breadcrumbLd, ctaBand, imgAbs, imgUrl, ogUrl, waIcon } from '../src/lib.js';
 import { igStrip, igAccountsFor, igPill } from '../src/templates/featured.js';
-import { home, headshots, corporate, branding, fitness, femaleFitness, clients, christmas, postCards } from '../src/templates/featured.js';
+import { home, headshots, corporate, branding, fitness, femaleFitness, clients, christmas, familyStudio, postCards } from '../src/templates/featured.js';
 import { resolve as resolveRedirect } from '../src/redirects.js';
 import { readContent, rich, plain, para, oneLine } from '../src/content-store.js';
 import YAML from 'yaml';
@@ -440,7 +440,7 @@ function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fi
   // Personal work (travel, street, art, dance): shown as a passion, with an
   // Instagram follow instead of a booking push. "personal-with-enquiry" keeps
   // a quiet WhatsApp button for people who want a session like it.
-  const style = copy?.style ?? (g?.key === 'personal' || PERSONAL_PATH.test(p) ? 'personal' : null);
+  const style = copy?.style ?? (g?.key === 'personal' || g?.key === 'maternity' || PERSONAL_PATH.test(p) ? 'personal' : null);
   // "How it works" (shoot steps) only where a visitor can book a shoot: not on
   // personal work, editing, printing/framing, gown rental, gifts or reviews.
   const noSteps = NO_STEPS.test(p);
@@ -592,7 +592,7 @@ function imagePage({ path: p, id, gallery }) {
 </div></section>
 <script>(()=>{const q=(s)=>document.querySelector(s),p=q('a[rel=prev]'),n=q('a[rel=next]'),b=q('.photo-back');addEventListener('keydown',(e)=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft'&&p)location=p.href;else if(e.key==='ArrowRight'&&n)location=n.href;else if(e.key==='Escape'&&b)location=b.href});let x=null,y=null;const s=q('.photo-stage');s.addEventListener('touchstart',(e)=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});s.addEventListener('touchend',(e)=>{if(x===null)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){const t=dx>0?p:n;if(t)location=t.href}},{passive:true});const c=q('.filmstrip [aria-current]');if(c)c.scrollIntoView({block:'nearest',inline:'center'})})()</script>
 <section class="section-tight"><div class="wrap narrow"><h1 style="font-size:clamp(1.6rem,3vw,2.2rem)">${esc(im.alt)}</h1><p>From <a href="${href(gallery)}">${esc(gName)}</a> by ${SITE.name}, Bangalore.</p></div></section>
-${ctaBand({ topic: topicFor(gallery), number: groupOf.get(gallery)?.key === 'fitness' ? SITE.phone : undefined, book: bookFor(gallery) })}`;
+${['personal', 'maternity'].includes(groupOf.get(gallery)?.key) ? '' : ctaBand({ topic: topicFor(gallery), number: groupOf.get(gallery)?.key === 'fitness' ? SITE.phone : undefined, book: bookFor(gallery) })}`;
   return {
     path: p,
     title,
@@ -643,7 +643,7 @@ ${GROUPS.filter((g) => g.hub)
     .map(([u, t]) => `<li><a href="${href(u)}">${esc(t)}</a></li>`)
     .join('')}</ul></div></section>
 ${ctaBand()}`;
-  return { path: '/services', title: 'Photography Services in Bangalore | Headshots, Fitness, Maternity - Nevervoid Photography', description: 'Professional photography services in Bangalore: corporate and LinkedIn headshots, gym and fitness photoshoots, personal branding, maternity, newborn, family, wedding and photo editing.', body, ld: [breadcrumbLd([['/services', 'Services']])], template: 'new' };
+  return { path: '/services', title: 'Photography Services in Bangalore | Headshots, Corporate, Fitness & Family - Nevervoid Photography', description: 'Professional photography services in Bangalore: corporate and LinkedIn headshots, gym and fitness photoshoots, personal branding, family portraits in our studio, weddings and photo editing.', body, ld: [breadcrumbLd([['/services', 'Services']])], template: 'new' };
 }
 
 function browsePage() {
@@ -711,7 +711,7 @@ ${ctaBand({ topic: fit ? 'fitness photography' : 'professional headshots', numbe
 function contactPage() {
   const body = `
 <section class="page-hero"><div class="wrap">${crumbs([['/contact', 'Contact']])}<span class="eyebrow">Book a session</span><h1>Contact Nevervoid Photography</h1>
-<p class="lede">Book a headshot or fitness shoot online in a minute, or message us about anything else: corporate teams, branding, maternity and more.</p>
+<p class="lede">Book a headshot or fitness shoot online in a minute, or message us about anything else: corporate teams, branding, family portraits and more.</p>
 <div class="actions">${bookBtn('headshots', 'btn-primary', 'Book a headshot')}${bookBtn('fitness', 'btn-primary', 'Book a fitness shoot')}</div></div></section>
 <section class="section-tight"><div class="wrap contact-grid">
   <div>
@@ -743,7 +743,7 @@ function notFound() {
 }
 
 // ---------- assemble ----------
-const FEATURED = { '/': home, '/Headshot-photographer-bangalore': headshots, '/Corporate-photoshoot': corporate, '/Professional-branding-portraits': branding, '/Fitness-Photography': fitness, '/Female-fitness-photoshoot': femaleFitness, '/Clients': clients };
+const FEATURED = { '/': home, '/Headshot-photographer-bangalore': headshots, '/Corporate-photoshoot': corporate, '/Professional-branding-portraits': branding, '/Fitness-Photography': fitness, '/Female-fitness-photoshoot': femaleFitness, '/Clients': clients, '/Family-photography-studio-bangalore': familyStudio };
 const out = [];
 for (const p of pages) {
   if (FEATURED[p.path]) out.push({ ...FEATURED[p.path](ctx), template: 'featured', h1: null, descSource: p.path === '/Fitness-Photography' ? 'shortened (was ~600 chars)' : p.path === '/Corporate-photoshoot' || p.path === '/Female-fitness-photoshoot' ? 'new (rewritten)' : 'existing' });

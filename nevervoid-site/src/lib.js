@@ -1,4 +1,4 @@
-import { SITE, waLink, fullAddress, mapsLink, BOOKING } from './config.js';
+import { SITE, waLink, familyWaLink, fullAddress, mapsLink, BOOKING } from './config.js';
 import { XMAS_ON } from './packages.js';
 
 export const esc = (s = '') =>
@@ -181,9 +181,7 @@ function footer() {
         ['/Modelling-portfolio-photography', 'Modelling portfolios'],
       ])}
       ${col('More services', [
-        ['/Maternity-Photography', 'Maternity'],
-        ['/Newborn-Photography', 'Newborn & baby'],
-        ['/Family-photography-studio-bangalore', 'Family portraits'],
+        ['/Family-photography-studio-bangalore', 'Family portraits in studio'],
         ['/Baby-Shower-Photography', 'Baby showers & ceremonies'],
         ['/Couple-photography', 'Couples & pre-wedding'],
         ['/Candid-wedding-photography', 'Weddings & engagements'],
@@ -292,9 +290,10 @@ export function faqLd(items) {
 const BOOK_CHOICES = (topic, number) => [
   ['Headshot session', BOOKING.headshots, 'Book online'],
   ['Fitness photoshoot', BOOKING.fitness, 'Book online'],
+  ['Family portrait (studio)', familyWaLink(), 'Ask the price on WhatsApp'],
   ['Any other shoot', waLink(topic && topic !== 'a photoshoot' ? topic : 'a photoshoot', number), 'Ask on WhatsApp'],
 ].filter(([, url]) => url);
-const bookTarget = (book, topic, number) => (book === 'wa' ? waLink(topic, number) : BOOKING[book]);
+const bookTarget = (book, topic, number) => (book === 'wa' ? waLink(topic, number) : book === 'wa-family' ? familyWaLink() : BOOKING[book]);
 export function bookMenu(cls = 'btn btn-primary btn-sm', topic, number) {
   return `<details class="book-menu"><summary class="${cls}">Book a session</summary><div class="book-panel">${BOOK_CHOICES(topic, number)
     .map(([n, url, how]) => `<a href="${url}" rel="noopener"><strong>${n}</strong><span>${how}</span></a>`)

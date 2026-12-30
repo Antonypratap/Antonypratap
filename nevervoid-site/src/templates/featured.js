@@ -1,6 +1,6 @@
 // Hand-designed Why / What / How pages. Copy is taken from the live pages
 // (data/pages.json) so the ranking content survives; layout is new.
-import { SITE, BUSINESS, waLink } from '../config.js';
+import { SITE, BUSINESS, waLink, familyWaLink } from '../config.js';
 import { yearsSince } from '../content-fixes.js';
 import { PACKAGES, listText, PRICES_UPDATED, XMAS_ON } from '../packages.js';
 const updatedLine = () => `<p class="meta price-updated">Prices and package details updated <time datetime="${PRICES_UPDATED.iso}">${PRICES_UPDATED.text}</time>.</p>`;
@@ -69,8 +69,9 @@ function featureBlock(ctx, f) {
     <dl class="facts">${f.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <div class="actions">
       ${f.book ? bookBtn(f.book, f.tone === 'dark' ? 'btn-light' : 'btn-primary') : ''}
-      <a class="btn ${f.book ? 'btn-ghost' : f.tone === 'dark' ? 'btn-light' : 'btn-primary'}" href="${href(f.link)}">${esc(f.linkLabel)}</a>
-      ${iconLinks({ topic: f.topic, phone: false, email: false, cls: f.tone === 'dark' ? 'on-dark' : '' })}
+      ${f.waHref ? `<a class="btn ${f.tone === 'dark' ? 'btn-light' : 'btn-primary'}" href="${f.waHref}" rel="noopener">${waIcon} ${esc(f.waLabel)}</a>` : ''}
+      <a class="btn ${f.book || f.waHref ? 'btn-ghost' : f.tone === 'dark' ? 'btn-light' : 'btn-primary'}" href="${href(f.link)}">${esc(f.linkLabel)}</a>
+      ${f.waHref ? iconLinks({ topic: f.topic, whatsapp: false, email: false, cls: f.tone === 'dark' ? 'on-dark' : '' }) : iconLinks({ topic: f.topic, phone: false, email: false, cls: f.tone === 'dark' ? 'on-dark' : '' })}
     </div>
   </div>
 </div></section>`;
@@ -110,6 +111,7 @@ export function home(ctx) {
   const corp = pick(ctx, ['N5P4mpP', 'GX9tjxT', 'NtD7JBW'], '/Corporate-photoshoot', 3);
   const fitImgs = ctx.imagesOf('/Fitness-Photography');
   const fit = pick(ctx, ['npqHvJ8', fitImgs[3]?.id, fitImgs[5]?.id].filter(Boolean), '/Fitness-Photography', 3);
+  const fam = pick(ctx, ['kJzJvkd', 't7FmqHQ', 'L2Q85Tn'], '/Family-photography-studio-bangalore', 3);
   const long = ctx.blocksAfter('/', 'BEST PHOTOGRAPHY SERVICES FROM BANGALORE', 'HISTORY OF NEVERVOID PHOTOGRAPHY');
   const history = ctx.blocksAfter('/', 'HISTORY OF NEVERVOID PHOTOGRAPHY', 'Book your photography session with confidence!');
   const panel = (num, label, sub, link, im, eager) =>
@@ -134,7 +136,7 @@ export function home(ctx) {
         <li><strong>${HS_PKG.delivery}</strong>headshot delivery</li>
         <li><strong>Studio + on-site</strong>anywhere in Bangalore</li>
       </ul>
-      <p class="hero-more"><a href="/services">Also maternity, newborn, family, weddings, events and more: see all services →</a></p>
+      <p class="hero-more"><a href="/Family-photography-studio-bangalore">Family portraits in our studio</a> · <a href="/services">weddings, events and more: see all services →</a></p>
     </div>
     <div class="triptych">
       ${panel('01', 'Headshots', 'LinkedIn · founders · actors', '/Headshot-photographer-bangalore', hs[0], true)}
@@ -204,6 +206,26 @@ ${featureBlock(ctx, {
   topic: 'fitness photography',
   images: fit,
 })}
+${featureBlock(ctx, {
+  id: 'family',
+  eyebrow: 'Family portraits',
+  reverse: true,
+  title: 'The whole family, in one frame',
+  text: 'Children grow up faster than anyone is ready for. Bring parents, children and grandparents to our Banaswadi studio for family portraits you will frame, gift and keep looking back at.',
+  bullets: [
+    'Parents and little ones, siblings, and three generations together',
+    'Group portraits and smaller groupings in the same session',
+    'Gentle, guided posing that keeps children relaxed',
+    'Portraits made to be printed and framed',
+  ],
+  facts: [['Where', 'Banaswadi studio'], ['Who', 'The whole family'], ['Pricing', 'By number of people']],
+  link: '/Family-photography-studio-bangalore',
+  linkLabel: 'Family portraits',
+  waHref: familyWaLink(),
+  waLabel: 'Ask for the price',
+  topic: 'a family portrait session in the studio',
+  images: fam,
+})}
 
 <section class="section" id="why"><div class="wrap split">
   <div>
@@ -234,8 +256,8 @@ ${featureBlock(ctx, {
   <div class="section-head"><span class="eyebrow">Also photographing</span><h2>Portraits, families and celebrations</h2><p>Alongside our three specialisations, we also photograph these sessions.</p></div>
   <div class="minis">
     ${mini('/Professional-branding-portraits', 'Personal branding')}
-    ${mini('/Maternity-Photography', 'Maternity')}
-    ${mini('/Newborn-Photography', 'Newborn & family')}
+    ${mini('/Family-photography-studio-bangalore', 'Family portraits')}
+    ${mini('/Family-photoshoot-at-home', 'Family at home')}
     ${mini('/Couple-photography', 'Couples & pre-wedding')}
     ${mini('/Candid-wedding-photography', 'Weddings')}
     ${mini('/Modelling-portfolio-photography', 'Portfolios & fashion')}
@@ -1224,6 +1246,141 @@ const storeSection = () => `<section class="section alt xmas-store" id="gifts"><
   <p class="store-more"><a class="btn btn-xmas" href="${storeLink('')}" rel="noopener" target="_blank">Shop all Christmas gifts ↗</a></p>
 </div></section>
 `;
+
+// Family portraits in the studio (owner, Dec 2026): a main, sentimental
+// service. No price is published: visitors tell us on WhatsApp how many people
+// are coming and we reply with a quote.
+const FAMILY_LOCAL = [
+  ['family-christmas-portrait-red-tshirts', 'Smiling family of three in matching red t-shirts, family portrait in our Bangalore studio'],
+  ['parents-kiss-daughter-christmas', 'Parents kissing their daughter on both cheeks, studio family portrait'],
+  ['three-siblings-christmas-library', 'Three siblings in festive outfits posing together, studio portrait'],
+  ['mother-daughter-christmas-hug', 'Mother hugging her little daughter, studio family photography Bangalore'],
+  ['family-of-five-christmas-chandelier', 'Family of five in festive outfits under a chandelier, studio family photoshoot'],
+  ['sister-brother-christmas-fireplace', 'Sister and brother smiling together by the fireplace set'],
+  ['mother-two-daughters-santa-hats', 'Mother and her two daughters in red, family portrait in the studio'],
+  ['family-of-three-christmas-tree', 'Family of three in matching red t-shirts in the studio'],
+  ['mother-daughter-christmas-wreath', 'Mother and daughter smiling together, studio portrait'],
+  ['couple-santa-hats-christmas-tree', 'Couple smiling together in the studio'],
+];
+export function familyStudio(ctx) {
+  const P = '/Family-photography-studio-bangalore';
+  const page = ctx.page(P);
+  const byId = (id) => ctx.image(id);
+  const wa = familyWaLink();
+  const local = (f, w) => `/img/christmas/christmas-${f}-${w}.webp`;
+  const localImg = ([f, alt], sizes = '(max-width: 640px) 100vw, 33vw', cls = '') => `<img${cls ? ` class="${cls}"` : ''} src="${local(f, 800)}" srcset="${local(f, 400)} 400w, ${local(f, 800)} 800w, ${local(f, 1200)} 1200w" sizes="${sizes}" width="1200" height="1800" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+  const fromSite = ['kJzJvkd', 'L2Q85Tn', 't7FmqHQ', 'JMrVbgR'].map(byId).filter(Boolean);
+  const walls = ['zW98Ns2', 'hVZg374', 'twR2ZZW', 'k6MSNVL'].map(byId).filter(Boolean);
+  // Gallery: studio sessions, with the site's own photos mixed in.
+  const gallery = [];
+  FAMILY_LOCAL.forEach((x, i) => {
+    gallery.push(`<a href="${local(x[0], 1200)}">${localImg(x)}</a>`);
+    if (i % 3 === 1 && fromSite.length) { const im = fromSite.shift(); gallery.push(`<a href="${href(ctx.imagePageOf(P, im.id) ?? P)}">${img(im, { sizes: '(max-width: 640px) 100vw, 33vw' })}</a>`); }
+  });
+  for (const im of fromSite) gallery.push(`<a href="${href(ctx.imagePageOf(P, im.id) ?? P)}">${img(im, { sizes: '(max-width: 640px) 100vw, 33vw' })}</a>`);
+  const who = [
+    ['Parents and little ones', 'Babies, toddlers and growing children, photographed with the people who love them most.', FAMILY_LOCAL[1]],
+    ['Grandparents and three generations', 'Everyone in one frame, for the portrait the whole family asks for a copy of.', FAMILY_LOCAL[4]],
+    ['Brothers and sisters', 'The bond between siblings, captured while they still sit still long enough for it.', FAMILY_LOCAL[2]],
+  ];
+  const faqs = [
+    { q: 'Where does the family photoshoot take place?', a: `<p>At our studio, ${esc(SITE.studioName)}, in Banaswadi, Bangalore. The lights, backdrops and seating are ready, so you can simply walk in with the family.</p>` },
+    { q: 'How much does a family portrait session cost?', a: `<p>It depends on how many people are in the photos. <a href="${wa}" rel="noopener">Message us on WhatsApp</a> with the number of adults and children and we will reply with the price.</p>` },
+    { q: 'Who can be in the photos?', a: '<p>The whole family: parents, children, grandparents, brothers and sisters. We take group photos and smaller groupings in the same session, so everyone gets a portrait with the people they want.</p>' },
+    { q: 'What should we wear?', a: '<p>Colours that sit well together, such as matching or complementary solid colours. Plain fabrics photograph best, so avoid big logos and busy prints. We are happy to help you plan on WhatsApp.</p>' },
+    { q: 'Our children are very young. Will that be a problem?', a: '<p>Not at all. Little ones set the pace in the studio. We keep things relaxed and playful and photograph the real smiles in between.</p>' },
+    { q: 'How do we book?', a: `<p>Send us a message on <a href="${wa}" rel="noopener">WhatsApp</a> or call ${SITE.phoneDisplay}. Tell us how many people are coming and the dates that suit you, and we will send the price and available slots.</p>` },
+  ];
+  const trail = [['/services', 'Services'], [P, 'Family portraits']];
+  const waBtn = (cls, label = 'Ask for the price on WhatsApp') => `<a class="btn ${cls}" href="${wa}" rel="noopener">${waIcon} ${label}</a>`;
+  const body = `
+<section class="hero hero-dim">
+  ${localImg(FAMILY_LOCAL[0], '100vw', 'hero-bg hero-right').replace('loading="lazy"', 'loading="eager" fetchpriority="high"').replace(/alt="[^"]*"/, 'alt=""')}
+  <div class="wrap">
+    ${crumbs(trail).replace('class="crumbs"', 'class="crumbs" style="color:#cfc7bb"')}
+    <span class="eyebrow">Parents · Children · Grandparents · Siblings</span>
+    <h1>${ctx.hero('family').h1}</h1>
+    <p class="lede">${ctx.hero('family').lede}</p>
+    <ul class="badges"><li>In our Banaswadi studio</li><li>The whole family in one frame</li><li>Relaxed with little ones</li></ul>
+    <div class="actions">
+      ${waBtn('btn-light')}
+      <a class="btn btn-ghost" href="#portfolio">See family portraits</a>
+    </div>
+    <p class="hero-note" style="color:#e6ded3;margin-top:14px">Tell us how many people are coming and we will reply with the price.</p>
+  </div>
+</section>
+
+<section class="section" id="why"><div class="wrap split">
+  <div>
+    <span class="eyebrow">Why a family portrait</span>
+    <h2>The photo you will be glad you took</h2>
+    <p>Phones are full of photos, yet the whole family is rarely in one of them together. Someone is always behind the camera, and the little ones never stay still long enough for a good one.</p>
+    <p>A family portrait in the studio is different. Everyone is in the frame, dressed up and looking their best, in light that flatters every face from the youngest to the oldest. It is the photo that goes up on the wall, gets sent to grandparents and is looked at again years later, when the children are taller than their parents.</p>
+    <ul class="ticks">
+      <li>Group portraits of the whole family, and smaller groupings in the same session</li>
+      <li>Guided, gentle posing so everyone looks natural, children included</li>
+      <li>Studio lighting and backdrops, whatever the weather outside</li>
+      <li>Portraits that print beautifully for your walls and albums</li>
+    </ul>
+  </div>
+  <div>${byId('kJzJvkd') ? img(byId('kJzJvkd'), { sizes: '(max-width: 860px) 100vw, 50vw' }) : localImg(FAMILY_LOCAL[3], '(max-width: 860px) 100vw, 50vw')}</div>
+</div></section>
+
+<section class="section alt" id="who"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Who it's for</span><h2>Every family, every stage</h2><p>New parents, growing families and three generations together. Every family has its own story, and every session is planned around yours.</p></div>
+  <div class="cards">${who.map(([t, d, x]) => `<div class="card">${localImg(x, '(max-width: 640px) 100vw, 33vw')}<div class="card-body"><h3>${esc(t)}</h3><p>${esc(d)}</p></div></div>`).join('')}</div>
+</div></section>
+
+<section class="section" id="portfolio"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Portfolio</span><h2>Family portraits from our studio</h2></div>
+  <div class="gallery">${gallery.join('')}</div>
+</div></section>
+
+${walls.length ? `<section class="section alt" id="walls"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">On your wall</span><h2>Made to be printed and framed</h2><p>Family portraits from our studio, framed in our clients' homes.</p></div>
+  <div class="gallery">${walls.map((im) => `<a href="${href(ctx.imagePageOf(P, im.id) ?? P)}">${img(im, { sizes: '(max-width: 640px) 100vw, 25vw' })}</a>`).join('')}</div>
+</div></section>` : ''}
+
+<section class="section dark" id="quote"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Pricing</span><h2>Get the price on WhatsApp</h2><p>Family sessions are priced by the number of people. Send us a message with:</p></div>
+  <ol class="steps">
+    <li><strong>How many people</strong><p>The number of adults and children in the photos.</p></li>
+    <li><strong>Your dates</strong><p>The days and times that suit the family.</p></li>
+    <li><strong>The occasion</strong><p>Anything special: a birthday, an anniversary, a visit from grandparents, or just because.</p></li>
+  </ol>
+  <div class="actions" style="margin-top:28px">${waBtn('btn-light')}${iconLinks({ topic: 'a family portrait session in the studio', whatsapp: false, email: false, cls: 'on-dark' })}</div>
+</div></section>
+
+<section class="section" id="faq"><div class="wrap narrow">
+  <div class="section-head"><span class="eyebrow">FAQs</span><h2>Family photoshoot questions</h2></div>
+  ${faqHtml(ctx.faqs('family', faqs))}
+  <ul class="chips" style="margin-top:28px">
+    <li><a href="/Family-photoshoot-at-home">Family photoshoot at home</a></li>
+    <li><a href="/Baby-family-photoshoots">Baby and family photoshoots</a></li>
+    <li><a href="/Baby-photography/Birthday-photoshoot">Birthday photoshoots</a></li>
+    <li><a href="/Couple-photography">Couple portraits</a></li>
+  </ul>
+</div></section>
+${igStrip(['nevervoidphotography'])}
+<section class="section-tight"><div class="wrap"><div class="cta-band">
+  <div><h2>Bring the whole family in.</h2><p>Tell us how many people are coming, and we will send you the price and available dates.</p></div>
+  <div class="actions">${waBtn('btn-light', 'Chat on WhatsApp')}</div>
+</div></div></section>`;
+  return {
+    path: P,
+    title: 'Family Photography Studio in Bangalore | Family Portraits in Banaswadi - Nevervoid Photography',
+    description: 'Family portraits in our Banaswadi studio, Bangalore: parents, children, grandparents and siblings in one frame. Message us on WhatsApp with how many people are coming for the price.',
+    ogImage: abs(local(FAMILY_LOCAL[0][0], 1200)),
+    body,
+    book: 'wa-family',
+    waTopic: 'a family portrait session in the studio',
+    ld: [
+      breadcrumbLd(trail),
+      { '@type': 'Service', '@id': abs(P) + '#service', name: 'Family portrait photography in Bangalore', serviceType: 'Family photography', provider: { '@id': `${SITE.origin}/#business` }, areaServed: { '@type': 'City', name: SITE.locality } },
+      faqLd(ctx.faqs('family', faqs)),
+    ],
+  };
+}
 
 // Seasonal landing page. Festive styling is scoped to .xmas so no other page
 // changes. No price or dates are stated (none approved); visitors are sent
