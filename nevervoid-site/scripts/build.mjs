@@ -410,13 +410,18 @@ ${isLegal ? '' : ctaBand({ topic: topicFor(p), number: fitnessy ? SITE.phone : u
 const GROUP_HUB = { headshots: '/Headshot-photographer-bangalore', corporate: '/Corporate-photoshoot', fitness: '/Fitness-Photography' };
 const hubFor = (g) => (g && g.hub !== false ? GROUP_HUB[g.key] ?? `/services#${g.key}` : '/services');
 const hubLabel = (g) => (g && g.hub !== false ? (GROUP_HUB[g.key] ? `All ${g.name.toLowerCase()}` : `All ${g.name.toLowerCase()} services`) : 'All services');
+const PERSONAL_PATH = /^\/(Travel|Street-Scenes)(\/|$)|^\/Art\/(Fine-art-photography|Kalaripayattu)/;
+const NO_STEPS = /editing|printing|framing|frames|Framed|Mat-editing|Rent-maternity-gowns|Gift-a-photography-session|reviews|^\/(Homepage|Other|Temp)(\/|$)/i;
 function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fitnessy, g }) {
   const desc = describe(p);
   if (copy?.description) Object.assign(desc, { text: copy.description, source: 'page-copy' });
   // Personal work (travel, street, art, dance): shown as a passion, with an
   // Instagram follow instead of a booking push. "personal-with-enquiry" keeps
   // a quiet WhatsApp button for people who want a session like it.
-  const style = copy?.style ?? (g?.key === 'personal' ? 'personal' : null);
+  const style = copy?.style ?? (g?.key === 'personal' || PERSONAL_PATH.test(p) ? 'personal' : null);
+  // "How it works" (shoot steps) only where a visitor can book a shoot: not on
+  // personal work, editing, printing/framing, gown rental, gifts or reviews.
+  const noSteps = NO_STEPS.test(p);
   const personal = style === 'personal' || style === 'personal-with-enquiry';
   const intro = lede || esc((desc.text || g?.blurb || '').replace(/\s*(?:Contact|Call|WhatsApp)(?: us)?:?\s*\+?[\d\s-]{10,}\.?\s*$/i, ''));
   const lead = ims[0];
@@ -484,7 +489,7 @@ ${ims.length && !isAbout ? `<section class="section-tight ggallery" id="gallery"
 </div></section>` : ''}
 ${kids.length ? `<section class="section-tight"><div class="wrap"><div class="ggallery-head"><div><span class="eyebrow">Collection</span><h2>In this collection</h2></div></div><div class="cards">${kids.map((k) => cardFor(k.path)).join('')}</div></div></section>` : ''}
 ${copy?.faqs?.length ? `<section class="section-tight"><div class="wrap narrow"><h2>Questions</h2>${faqHtml(copy.faqs.map((f) => ({ q: f.q, a: para(f.a) })))}</div></section>` : ''}
-${isStudio || personal ? '' : `<section class="section-tight gsteps"><div class="wrap">
+${isStudio || personal || noSteps ? '' : `<section class="section-tight gsteps"><div class="wrap">
   <div class="ggallery-head"><div><span class="eyebrow">How it works</span><h2>From first message to final photos</h2></div></div>
   <ol class="steps">
     <li><strong>Talk to us</strong><p>A quick chat on WhatsApp or the phone about what the photos are for.</p></li>
