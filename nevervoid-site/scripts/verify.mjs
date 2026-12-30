@@ -15,6 +15,8 @@ const ORIGIN = 'https://www.nevervoid.com';
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const oldPages = read('data/pages.json');
 const fixedTitle = new Map(applyFixes(read('data/pages.json')).pages.map((p) => [p.path, p.title]));
+// Titles the owner set in the website editor (content/page-copy.json) are approved changes.
+for (const c of read('content/page-copy.json')) if (c.title) fixedTitle.set(c.path, c.title.trim());
 const unlisted = fs.existsSync(path.join(ROOT, 'data/unlisted-links.json')) ? read('data/unlisted-links.json') : [];
 const manifest = JSON.parse(fs.readFileSync(path.join(DIST, '_manifest.json'), 'utf8'));
 const gscFile = path.join(ROOT, 'data/gsc-pages.csv'); // optional Search Console export (Pages tab)

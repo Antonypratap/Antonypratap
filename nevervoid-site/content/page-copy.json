@@ -1,5 +1,49 @@
 [
   {
+    "path": "/Travel-Photography",
+    "style": "personal",
+    "title": "Travel Photography by Antony Pratap | Personal Work - Nevervoid Photography",
+    "description": "Travel and street photography by Antony Pratap, founder of Nevervoid Photography: Himalayan valleys in Sikkim, west-coast sunsets, and the streets of Kolkata and Bangalore.",
+    "headline": "Travel photography: the work I shoot for myself",
+    "lede": "Away from client shoots, Antony Pratap, founder of Nevervoid Photography, travels with a camera: Himalayan valleys in Sikkim, Mount Agung in Bali, beaches on the west coast, and the streets of Kolkata and Bangalore. These photos are personal work, made for the love of it.",
+    "sections": [
+      {
+        "h": "Mountains, coastline and city streets",
+        "p": [
+          "The collection moves between snow on Himalayan peaks, a volcano rising over a Balinese village, prayer flags strung across a green valley, sunsets over the sea, a painted tram in Kolkata and a vendor on M.G. Road in Bangalore. Most frames are about light, weather and everyday life on the road."
+        ]
+      },
+      {
+        "h": "Where it meets the studio",
+        "p": [
+          "The same attention to natural light and honest expressions goes into every headshot, family and fitness session at the studio. Read <a href=\"/About\">Antony's story</a>, or see the <a href=\"/services\">photography services</a> Nevervoid offers in Bangalore."
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/Dance-photographer-bangalore",
+    "style": "personal-with-enquiry",
+    "title": "Dance Photography in Bangalore | Odissi & Classical Dance Portraits - Nevervoid",
+    "description": "Odissi and classical dance portraits by Antony Pratap of Nevervoid Photography, Bangalore: mudras, expression and costume, photographed outdoors in parks and in the studio.",
+    "headline": "Dance photography: Odissi and classical dance portraits",
+    "lede": "Dance is one of Antony Pratap's personal passions behind the camera: Odissi and classical dancers photographed among fallen leaves in Bangalore's parks and against dark studio backdrops, with every mudra, expression and costume detail held in the frame.",
+    "sections": [
+      {
+        "h": "Movement, mudras and expression",
+        "p": [
+          "Classical dance lives in the hands, the eyes and the line of the body. These sessions slow it down: deep stances on a carpet of dry leaves, a raised arm against dark green, a mudra framed beside the face."
+        ]
+      },
+      {
+        "h": "For dancers and performers",
+        "p": [
+          "Dancers, students and performers who would like portraits like these, for a portfolio, a performance poster or an Arangetram, can ask about a session using the WhatsApp button on this page. See also <a href=\"/Art/Arangetram-Photography\">Arangetram photography</a> and <a href=\"/Dance-photography\">more dance photography</a>."
+        ]
+      }
+    ]
+  },
+  {
     "path": "/Christmas-theme-photoshoots",
     "lede": "Festive Christmas portraits of kids and families at our studio in Banaswadi, Bangalore.",
     "sections": [
@@ -177,19 +221,6 @@
         "p": [
           "Anniversaries, challenges and community classes are where a gym brand comes alive. We capture the movement, the trainers leading from the front and the crowd energy, in images ready for Instagram, posters and the website.",
           "Want individual photos for trainers or members as well? See <a href=\"/Fitness-Photography\">gym &amp; fitness photoshoots</a>, studio or on-site at your gym, with edited photos delivered within 4–5 days."
-        ]
-      }
-    ]
-  },
-  {
-    "path": "/Dance-photographer-bangalore",
-    "lede": "Dance photography in Bangalore for dancers, students and performers: movement, expression and costume captured at the peak of every pose.",
-    "sections": [
-      {
-        "h": "Freeze the moment the dance is about",
-        "p": [
-          "Dance happens in fractions of a second. We time each frame for the height of a jump, the line of an arm or the turn of a skirt, and light it so costume detail and expression both come through.",
-          "Sessions suit portfolios, performance posters, Arangetram memories and social media. See also <a href=\"/Art/Arangetram-Photography\">Arangetram photography</a> and <a href=\"/Dance-photography\">more dance photography</a>."
         ]
       }
     ]

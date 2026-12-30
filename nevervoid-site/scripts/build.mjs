@@ -23,6 +23,10 @@ const PAGE_COPY = Object.fromEntries(
       lede: c.lede ? oneLine(rich(c.lede, c.path)) : undefined,
       sections: (c.sections ?? []).map((s) => ({ h: plain(s.h, c.path), p: s.p?.length ? s.p.filter((t) => XMAS_ON || !t.includes('/christmas-photoshoot-bangalore')).map((t) => rich(t, c.path)) : undefined, list: s.list?.length ? s.list.map((t) => rich(t, c.path)) : undefined })),
       faqs: c.faqs?.length ? c.faqs.map((f) => ({ q: plain(f.q, c.path), a: rich(f.a, c.path) })) : undefined,
+      title: c.title ? plain(c.title, c.path) : undefined,
+      description: c.description ? plain(c.description, c.path) : undefined,
+      headline: c.headline ? plain(c.headline, c.path) : undefined,
+      style: c.style || undefined,
     },
   ]),
 );
@@ -331,7 +335,7 @@ function topicFor(p) {
 
 function genericPage(p) {
   const pg = byPath.get(p);
-  const h1 = stem(pg.title);
+  const h1 = PAGE_COPY[p]?.headline ?? stem(pg.title);
   const ims = ctx.imagesOf(p);
   const first = pg.blocks.find((b) => b.tag === 'p' && b.text.length > 30);
   const skip = new Set([norm(h1), norm(pg.title)]);
@@ -408,6 +412,12 @@ const hubFor = (g) => (g && g.hub !== false ? GROUP_HUB[g.key] ?? `/services#${g
 const hubLabel = (g) => (g && g.hub !== false ? (GROUP_HUB[g.key] ? `All ${g.name.toLowerCase()}` : `All ${g.name.toLowerCase()} services`) : 'All services');
 function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fitnessy, g }) {
   const desc = describe(p);
+  if (copy?.description) Object.assign(desc, { text: copy.description, source: 'page-copy' });
+  // Personal work (travel, street, art, dance): shown as a passion, with an
+  // Instagram follow instead of a booking push. "personal-with-enquiry" keeps
+  // a quiet WhatsApp button for people who want a session like it.
+  const style = copy?.style ?? (g?.key === 'personal' ? 'personal' : null);
+  const personal = style === 'personal' || style === 'personal-with-enquiry';
   const intro = lede || esc((desc.text || g?.blurb || '').replace(/\s*(?:Contact|Call|WhatsApp)(?: us)?:?\s*\+?[\d\s-]{10,}\.?\s*$/i, ''));
   const lead = ims[0];
   const book = bookFor(p);
@@ -415,9 +425,11 @@ function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fi
   const actions = book
     ? `${bookBtn(book, 'btn-primary')}${iconLinks({ topic, number: fitnessy ? SITE.phone : undefined, email: false })}`
     : `<a class="btn btn-primary" href="${waLink(topic, fitnessy ? SITE.phone : undefined)}" rel="noopener">${waIcon} Enquire on WhatsApp</a>${iconLinks({ topic, whatsapp: false, email: false })}`;
+  const IG_HANDLE = 'nevervoidphotography';
+  const personalActions = `<a class="btn btn-primary" href="https://www.instagram.com/${IG_HANDLE}/" rel="noopener" target="_blank">Follow @${IG_HANDLE}</a><a class="btn btn-ghost" href="/About">About ${esc(SITE.founder)}</a>${style === 'personal-with-enquiry' ? `<a class="btn btn-ghost" href="${waLink(topic)}" rel="noopener">${waIcon} Ask about a session</a>` : ''}`;
   const facts = [
     p === '/About' ? [SITE.founder, 'founder and lead photographer'] : g?.key === 'studio' ? null : ims.length ? [String(ims.length), ims.length === 1 ? 'photo in this gallery' : 'photos in this gallery'] : null,
-    ['Banaswadi', 'studio, Bangalore'],
+    personal ? [SITE.founder, 'behind the camera'] : ['Banaswadi', 'studio, Bangalore'],
     [`Since ${SITE.foundingYear}`, `${yearsSince()}+ years of photography`],
   ].filter(Boolean);
   const isStudio = g?.key === 'studio';
@@ -444,30 +456,35 @@ function galleryLanding(p, { pg, h1, ims, trail, prose, copy, copyHtml, lede, fi
     ${g ? `<span class="eyebrow">${esc(g.name)}</span>` : ''}
     <h1>${esc(h1)}</h1>
     ${intro ? `<p class="lede">${intro}</p>` : ''}
-    <div class="actions">${actions}</div>
-    ${igAccountsFor(g?.key) ? igPill(igAccountsFor(g.key)[0]) : ''}
+    <div class="actions">${personal ? personalActions : actions}</div>
+    ${!personal && igAccountsFor(g?.key) ? igPill(igAccountsFor(g.key)[0]) : ''}
     <ul class="gfacts">${facts.map(([k, v]) => `<li><strong>${esc(k)}</strong>${esc(v)}</li>`).join('')}</ul>
   </div>
   ${p === '/About' ? `<figure class="ghero-photo">${founderImg('(max-width: 860px) 100vw, 42vw', true)}</figure>` : lead ? `<a class="ghero-photo" href="${href(imagePageFor.get(`${p}|${lead.id}`) ?? p)}">${img(lead, { eager: true, sizes: '(max-width: 860px) 100vw, 42vw' })}</a>` : ''}
 </div></section>
 ${story ? `<section class="section-tight gstory"><div class="wrap gstory-grid">
   <div class="prose">${copyHtml ? '' : `<span class="eyebrow">${p === '/About' ? `Meet ${esc(SITE.founder)}` : 'About this session'}</span>`}${story}${isAbout ? `<p>Find ${esc(SITE.founder)} on ${FOUNDER_LINKS.map((l) => `<a href="${l.url}" rel="noopener me">${esc(l.label)}</a>`).join(' and ')}.</p>` : ''}</div>
-  <aside class="gplan">
+  ${personal ? `<aside class="gplan">
+    <span class="eyebrow">Follow along</span>
+    <h2>New work goes up on Instagram first</h2>
+    <p>Travel, street and personal projects from ${esc(SITE.founder)}, between client shoots.</p>
+    <div class="actions">${personalActions}</div>
+  </aside>` : `<aside class="gplan">
     <span class="eyebrow">Plan your shoot</span>
     <h2>Talk to us about your session</h2>
     <p>Tell us what the photos are for, and we will plan the shoot around it.</p>
     <div class="actions">${actions}</div>
     <p class="meta"><strong>${esc(SITE.studioName)}</strong><br>${esc(fullAddress())}</p>
     <p class="meta"><a href="${href(hubFor(g))}">${esc(hubLabel(g))} →</a></p>
-  </aside>
+  </aside>`}
 </div></section>` : ''}
 ${ims.length && !isAbout ? `<section class="section-tight ggallery" id="gallery"><div class="wrap">
-  <div class="ggallery-head"><div><span class="eyebrow">${isStudio ? 'From the studio' : 'Portfolio'}</span><h2>${isStudio ? esc({ '/Reviews': 'What clients say', '/Testimonials': 'Client testimonials', '/Press': 'In the press', '/Clients': 'Our clients' }[p] ?? h1) : `${esc(h1)}: the gallery`}</h2></div><p class="meta">${isStudio ? 'Tap any image to enlarge it' : `${ims.length} ${ims.length === 1 ? 'photo' : 'photos'} · tap any photo to view it full screen`}</p></div>
+  <div class="ggallery-head"><div><span class="eyebrow">${isStudio ? 'From the studio' : 'Portfolio'}</span><h2>${isStudio ? esc({ '/Reviews': 'What clients say', '/Testimonials': 'Client testimonials', '/Press': 'In the press', '/Clients': 'Our clients' }[p] ?? h1) : `${esc(copy?.headline ? short(pg.title) : h1)}: the gallery`}</h2></div><p class="meta">${isStudio ? 'Tap any image to enlarge it' : `${ims.length} ${ims.length === 1 ? 'photo' : 'photos'} · tap any photo to view it full screen`}</p></div>
   ${galleryHtml(p, ims)}
 </div></section>` : ''}
 ${kids.length ? `<section class="section-tight"><div class="wrap"><div class="ggallery-head"><div><span class="eyebrow">Collection</span><h2>In this collection</h2></div></div><div class="cards">${kids.map((k) => cardFor(k.path)).join('')}</div></div></section>` : ''}
 ${copy?.faqs?.length ? `<section class="section-tight"><div class="wrap narrow"><h2>Questions</h2>${faqHtml(copy.faqs.map((f) => ({ q: f.q, a: para(f.a) })))}</div></section>` : ''}
-${isStudio ? '' : `<section class="section-tight gsteps"><div class="wrap">
+${isStudio || personal ? '' : `<section class="section-tight gsteps"><div class="wrap">
   <div class="ggallery-head"><div><span class="eyebrow">How it works</span><h2>From first message to final photos</h2></div></div>
   <ol class="steps">
     <li><strong>Talk to us</strong><p>A quick chat on WhatsApp or the phone about what the photos are for.</p></li>
@@ -477,8 +494,8 @@ ${isStudio ? '' : `<section class="section-tight gsteps"><div class="wrap">
   </ol>
 </div></section>`}
 ${sibCards.length ? `<section class="section-tight"><div class="wrap"><div class="ggallery-head"><div><span class="eyebrow">Explore</span><h2>${isStudio ? 'More about the studio' : `More ${esc(g.name.toLowerCase())}`}</h2></div>${isStudio ? '' : `<a class="btn btn-ghost btn-sm" href="${href(hubFor(g))}">${esc(hubLabel(g))}</a>`}</div><div class="cards">${sibCards.map(cardFor).join('')}</div>${sibChips.length ? `<ul class="chips" style="margin-top:20px">${sibChips.map((x) => `<li><a href="${href(x)}">${esc(short(byPath.get(x).title))}</a></li>`).join('')}</ul>` : ''}</div></section>` : ''}
-${igAccountsFor(g?.key) ? igStrip(igAccountsFor(g.key)) : ''}
-${ctaBand({ topic, number: fitnessy ? SITE.phone : undefined, book })}
+${personal ? "" : igAccountsFor(g?.key) ? igStrip(igAccountsFor(g.key)) : ''}
+${personal ? '' : ctaBand({ topic, number: fitnessy ? SITE.phone : undefined, book })}
 ${ims.length && !isAbout ? GALLERY_VIEWER : ''}`;
   const ld = [breadcrumbLd(trail)];
   if (copy?.faqs?.length) ld.push(faqLd(copy.faqs.map((f) => ({ q: f.q, a: f.a }))));
@@ -491,9 +508,10 @@ ${ims.length && !isAbout ? GALLERY_VIEWER : ''}`;
     });
   return {
     path: p,
-    title: pg.title,
+    title: copy?.title ?? pg.title,
     description: desc.text,
     descSource: desc.source,
+    book: personal ? (style === 'personal-with-enquiry' ? 'wa' : null) : undefined,
     ogImage: p === '/About' ? abs(FOUNDER_PHOTO.jpg) : ogUrl(ims[0]),
     body,
     ld,

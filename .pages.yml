@@ -124,6 +124,17 @@ content:
     operations: false
     fields:
       - { name: path, label: Page address, type: string, readonly: true }
+      - { name: title, label: Title in Google (optional), type: string, description: "About 60 characters. Leave empty to keep the current one." }
+      - { name: description, label: Description in Google (optional), type: text, description: "About 150 characters." }
+      - { name: headline, label: Headline (H1) (optional), type: string }
+      - name: style
+        label: Page style
+        type: select
+        options:
+          placeholder: Service page (booking buttons)
+          values:
+            - { value: personal, label: "Personal work: Instagram follow, no booking" }
+            - { value: personal-with-enquiry, label: "Personal work, with a quiet WhatsApp button" }
       - name: lede
         label: Intro
         type: rich-text
