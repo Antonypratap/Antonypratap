@@ -138,8 +138,12 @@ function renamedLegacy() {
 const MIX = {
   '/Candid-wedding-photography': [...byPath.keys()].filter((k) => k.startsWith('/Candid-Wedding-Photography/') || k === '/Subbu-wedding').sort(),
 };
-const ownImages = (p) => (byPath.get(p)?.images ?? []).map((id) => images[id]).filter((im) => im?.media && allowedOn(im, p));
-function mixedImages(p, max = 160) {
+// Wedding albums show only hand-picked, distinct moments (data/wedding-picks.json),
+// not runs of near-identical frames from one event (owner, Dec 2026).
+const WEDDING_PICKS = new Set(fs.existsSync(path.join(ROOT, 'data/wedding-picks.json')) ? read('data/wedding-picks.json') : []);
+const isWeddingAlbum = (p) => p === '/Candid-wedding-photography' || p === '/Subbu-wedding' || p.startsWith('/Candid-Wedding-Photography/');
+const ownImages = (p) => (byPath.get(p)?.images ?? []).map((id) => images[id]).filter((im) => im?.media && allowedOn(im, p) && (!WEDDING_PICKS.size || !isWeddingAlbum(p) || WEDDING_PICKS.has(im.id)));
+function mixedImages(p, max = 300) {
   // Each round: three of the gallery's own photos, then one from each album.
   const own = ownImages(p);
   const lists = [own, ...MIX[p].map(ownImages)].filter((l) => l.length);

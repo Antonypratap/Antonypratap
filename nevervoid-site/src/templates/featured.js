@@ -62,7 +62,7 @@ function featureBlock(ctx, f) {
     ${c ? `<a class="m-c" href="${href(f.link)}">${img(c, { sizes: '(max-width: 860px) 50vw, 17vw' })}</a>` : ''}
   </div>
   <div class="feature-copy">
-    <div class="feature-kicker"><span class="feature-num">${f.num}</span><span class="eyebrow">${esc(f.eyebrow)}</span></div>
+    <div class="feature-kicker"><span class="eyebrow">${esc(f.eyebrow)}</span></div>
     <h2>${f.title}</h2>
     <p class="feature-lede">${f.text}</p>
     <ul class="ticks">${f.bullets.map((x) => `<li>${x}</li>`).join('')}</ul>
@@ -113,7 +113,7 @@ export function home(ctx) {
   const long = ctx.blocksAfter('/', 'BEST PHOTOGRAPHY SERVICES FROM BANGALORE', 'HISTORY OF NEVERVOID PHOTOGRAPHY');
   const history = ctx.blocksAfter('/', 'HISTORY OF NEVERVOID PHOTOGRAPHY', 'Book your photography session with confidence!');
   const panel = (num, label, sub, link, im, eager) =>
-    `<a class="tri" href="${href(link)}">${img(im, { sizes: '(max-width: 860px) 70vw, 20vw', eager, alt: `${label} photography by Nevervoid, Bangalore` })}<span class="tri-label"><small>${num}</small>${esc(label)}<em>${esc(sub)} →</em></span></a>`;
+    `<a class="tri" href="${href(link)}">${img(im, { sizes: '(max-width: 860px) 70vw, 20vw', eager, alt: `${label} photography by Nevervoid, Bangalore` })}<span class="tri-label">${esc(label)}<em>${esc(sub)} →</em></span></a>`;
   const mini = (path, label, id) => {
     const im = (id && ctx.image(id)) || ctx.imagesOf(path)[0];
     return `<a class="mini" href="${href(path)}">${im ? img(im, { sizes: '(max-width: 640px) 45vw, 22vw' }) : ''}<span>${esc(label)}</span></a>`;
@@ -134,6 +134,7 @@ export function home(ctx) {
         <li><strong>${HS_PKG.delivery}</strong>headshot delivery</li>
         <li><strong>Studio + on-site</strong>anywhere in Bangalore</li>
       </ul>
+      <p class="hero-more"><a href="/services">Also maternity, newborn, family, weddings, events and more: see all services →</a></p>
     </div>
     <div class="triptych">
       ${panel('01', 'Headshots', 'LinkedIn · founders · actors', '/Headshot-photographer-bangalore', hs[0], true)}
