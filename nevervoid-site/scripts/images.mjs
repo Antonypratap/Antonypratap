@@ -77,9 +77,11 @@ const TRIM = new Set(['f45Phsp', 'MRhLfFg', 'nzGcRN4', 'F3n3nXx', 'Z22SfjF']);
 const popular = fs.existsSync(path.join(ROOT, 'data/popular.json')) ? read('data/popular.json') : [];
 // Hand-picked wedding moments (data/wedding-picks.json) are always kept.
 const weddingPicks = fs.existsSync(path.join(ROOT, 'data/wedding-picks.json')) ? read('data/wedding-picks.json') : [];
+// Fitness photos sorted into the Studio and Gym tabs (data/fitness-picks.json).
+const fitnessPicks = fs.existsSync(path.join(ROOT, 'data/fitness-picks.json')) ? Object.values(read('data/fitness-picks.json')).flat() : [];
 
 const selected = new Map(); // id -> reason
-for (const id of [...PINNED, ...popular, ...weddingPicks]) if (images[id] || id === 'LPQ9Jzq') selected.set(id, 'pinned');
+for (const id of [...PINNED, ...popular, ...weddingPicks, ...fitnessPicks]) if (images[id] || id === 'LPQ9Jzq') selected.set(id, 'pinned');
 for (const p of pages) for (const id of (p.images ?? []).slice(0, capFor(p))) if (!selected.has(id)) selected.set(id, p.path);
 for (const p of pages) for (const id of spread(p.images ?? [], fullCapFor(p))) if (!selected.has(id)) selected.set(id, p.path);
 

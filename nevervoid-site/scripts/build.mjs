@@ -192,6 +192,8 @@ const ctx = {
     return x?.faqs?.length ? x.faqs.map((f) => ({ q: plain(f.q, key), a: /^\s*<p[\s>]/.test(f.a) ? para(rich(f.a, key)) : rich(f.a, key) })) : defaults;
   },
   uploads: (folder) => UPLOADS.byFolder[folder] ?? [],
+  // Fitness photos sorted into the Studio and Gym tabs, after the hand-placed ones.
+  fitnessPicks: fs.existsSync(path.join(ROOT, 'data/fitness-picks.json')) ? read('data/fitness-picks.json') : { studio: [], gym: [] },
   page: (p) => byPath.get(p),
   image: (id) => (images[id]?.media ? images[id] : undefined),
   imagesOf: (p) => (MIX[p] ? mixedImages(p) : ownImages(p)),

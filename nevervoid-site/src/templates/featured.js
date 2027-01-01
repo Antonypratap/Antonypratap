@@ -996,6 +996,10 @@ export function fitness(ctx) {
   // Photos added in new-photos/fitness-studio and new-photos/fitness-gym go first.
   STUDIO_FIT.unshift(...ctx.uploads('fitness-studio').map((id) => [id]));
   GYM_FIT.unshift(...ctx.uploads('fitness-gym').map((id) => [id]));
+  // The rest of the fitness portfolio, sorted into the two tabs (data/fitness-picks.json).
+  const placed = new Set([...STUDIO_FIT, ...GYM_FIT].map(([id]) => id));
+  STUDIO_FIT.push(...ctx.fitnessPicks.studio.filter((id) => !placed.has(id)).map((id) => [id]));
+  GYM_FIT.push(...ctx.fitnessPicks.gym.filter((id) => !placed.has(id)).map((id) => [id]));
   const fitGallery = (list) =>
     `<div class="gallery">${list
       .map(([id, pg = P]) => [ctx.image(id), pg])
